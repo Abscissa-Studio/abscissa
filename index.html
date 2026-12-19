@@ -6996,7 +6996,9 @@ function welcomeOpenFile() {
   triggerImport();
 }
 
+window._studioFromWelcome = false;
 function welcomeOpenStudio(mode) {
+  window._studioFromWelcome = true;
   closeWelcomeOverlay(true);
   openStudio(mode);
 }
@@ -10110,7 +10112,10 @@ window.openStudio=(m,skipWelcome)=>{
  studioMode(m);
  if(m=='schema'&&!skipWelcome&&!_scSessionStarted){openSchemaWelcome();}
  else{$('scWelcomeOverlay').hidden=true;}
-};window.closeStudio=()=>$('stu').classList.remove('on');
+};window.closeStudio=()=>{
+ $('stu').classList.remove('on');
+ if(window._studioFromWelcome){window._studioFromWelcome=false;if(typeof openWelcomeOverlay==='function')openWelcomeOverlay();}
+};
 /* Previous schema is loaded on demand from Schema Welcome screen */
 hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
 })();
