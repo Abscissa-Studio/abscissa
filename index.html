@@ -7786,6 +7786,10 @@ window.addEventListener('DOMContentLoaded', () => {
           <input type="checkbox" id="bioAutoSwitch" checked />
           <span>Ekleyince otomatik şemaya geç</span>
         </label>
+        <label style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:10.5px;opacity:.85;cursor:pointer;user-select:none">
+          <input type="checkbox" id="bioRemoveBg" checked />
+          <span>Beyaz arkaplanı şeffaf yap (PNG)</span>
+        </label>
         <input id="bioArtFileInp" type="file" accept=".svg,.png,.jpg,.jpeg,.webp,image/*" multiple style="display:none"/>
       </div>
 
@@ -8264,6 +8268,58 @@ window.clearBioImported=()=>{
  renderBioImportedGrid();
 };
 
+function makeTransparentPngDataUrl(img){
+ const w=img.naturalWidth||240,h=img.naturalHeight||240;
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+ const c=cv.getContext('2d');c.drawImage(img,0,0,w,h);
+ const id=c.getImageData(0,0,w,h),d=id.data;
+ // Skip if image already has transparent border pixels
+ let transEdges=0,edgeCount=0;
+ for(let x=0;x<w;x++){
+  edgeCount+=2;
+  if(d[(x)*4+3]<200)transEdges++;
+  if(d[((h-1)*w+x)*4+3]<200)transEdges++;
+ }
+ if(transEdges>edgeCount*0.08)return null;
+ // Sample corner background color (must be light/neutral or uniform edge)
+ const corners=[[0,0],[w-1,0],[0,h-1],[w-1,h-1]].map(([cx,cy])=>{const p=(cy*w+cx)*4;return[d[p],d[p+1],d[p+2],d[p+3]];});
+ const bg=corners[0];
+ if(bg[3]<200)return null;
+ const isLightBg=(bg[0]>215&&bg[1]>215&&bg[2]>215);
+ const cornersMatch=corners.every(k=>Math.abs(k[0]-bg[0])+Math.abs(k[1]-bg[1])+Math.abs(k[2]-bg[2])<45);
+ if(!isLightBg&&!cornersMatch)return null;
+ // BFS flood-fill from all 4 outer edges so inner white highlights stay intact!
+ const tol=36,softTol=64,n=w*h;
+ const vis=new Uint8Array(n),bgMask=new Uint8Array(n);
+ const q=new Int32Array(n);let qh=0,qt=0;
+ const distAt=idx=>{const p=idx*4;return Math.max(Math.abs(d[p]-bg[0]),Math.abs(d[p+1]-bg[1]),Math.abs(d[p+2]-bg[2]));};
+ const pushSeed=idx=>{if(!vis[idx]&&distAt(idx)<=tol){vis[idx]=1;bgMask[idx]=1;q[qt++]=idx;}};
+ for(let x=0;x<w;x++){pushSeed(x);pushSeed((h-1)*w+x);}
+ for(let y=0;y<h;y++){pushSeed(y*w);pushSeed(y*w+w-1);}
+ while(qh<qt){
+  const cur=q[qh++],cx=cur%w,cy=(cur-cx)/w;
+  if(cx>0)pushSeed(cur-1);
+  if(cx<w-1)pushSeed(cur+1);
+  if(cy>0)pushSeed(cur-w);
+  if(cy<h-1)pushSeed(cur+w);
+ }
+ // Apply transparency + soft anti-aliased edge feathering on 1px boundary
+ for(let i=0;i<n;i++){
+  if(bgMask[i]){d[i*4+3]=0;continue;}
+  const cx=i%w,cy=(i-cx)/w;
+  const touchesBg=(cx>0&&bgMask[i-1])||(cx<w-1&&bgMask[i+1])||(cy>0&&bgMask[i-w])||(cy<h-1&&bgMask[i+w]);
+  if(touchesBg){
+   const dist=distAt(i);
+   if(dist<softTol){
+    const factor=Math.max(0,Math.min(1,(dist-tol*0.5)/(softTol-tol*0.5)));
+    d[i*4+3]=Math.round(d[i*4+3]*factor);
+   }
+  }
+ }
+ c.putImageData(id,0,0);
+ return cv.toDataURL('image/png');
+}
+
 function importBioArtFile(file,x,y,switchToSchema){
  if(!file)return;
  const name=(file.name||'BioArt').replace(/\.[^/.]+$/,'');
@@ -8289,14 +8345,17 @@ function importBioArtFile(file,x,y,switchToSchema){
  }else if((file.type||'').startsWith('image/')){
   const fr=new FileReader();
   fr.onload=()=>{
-   const dataUrl=String(fr.result||'');
+   const origUrl=String(fr.result||'');
    const img=new Image();
    img.onload=()=>{
     const iw=img.naturalWidth||240,ih=img.naturalHeight||240;
-    const raw=`<image href="${dataUrl}" x="${-iw/2}" y="${-ih/2}" width="${iw}" height="${ih}" preserveAspectRatio="none"/>`;
+    const remBg=!$('bioRemoveBg')||$('bioRemoveBg').checked;
+    let finalUrl=origUrl;
+    if(remBg){try{const cleaned=makeTransparentPngDataUrl(img);if(cleaned)finalUrl=cleaned;}catch(e){}}
+    const raw=`<image href="${finalUrl}" x="${-iw/2}" y="${-ih/2}" width="${iw}" height="${ih}" preserveAspectRatio="none"/>`;
     placeBioRaw(raw,iw,ih,name,x,y,switchToSchema);
    };
-   img.src=dataUrl;
+   img.src=origUrl;
   };
   fr.readAsDataURL(file);
  }
