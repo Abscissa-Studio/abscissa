@@ -7737,24 +7737,67 @@ window.addEventListener('DOMContentLoaded', () => {
  </div>
 </div>
  <div id="pB" class="pane" style="flex-direction:column;background:#0f172a;color:#e2e8f0">
+  <!-- Top Search & Controls Bar -->
   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:#1e293b;border-bottom:1px solid #334155">
-    <span style="font-weight:700;font-size:12.5px;color:#7dd3fc">🎨 NIH BioArt (2000+ Kamu Malı SVG/PNG)</span>
-    <input id="bioTabQuery" type="text" placeholder="Ara: macrophage, mouse, cell, syringe..." style="flex:1;min-width:180px;max-width:340px;padding:5px 9px;background:#0f172a;border:1px solid #475569;color:#f1f5f9;border-radius:7px;font-size:12px" onkeydown="if(event.key==='Enter')bioTabSearch()"/>
-    <button type="button" onclick="bioTabSearch()" style="background:#0284c7;border-color:#0284c7;color:#fff;font-weight:600">Ara</button>
-    <button type="button" onclick="bioTabOpenExternal()" style="background:#334155;border-color:#475569;color:#f8fafc">↗ Tarayıcıda Aç</button>
-    <button type="button" onclick="$('bioArtFileInp').click()" style="background:#10b981;border-color:#10b981;color:#fff;font-weight:600">📂 İndirilen SVG/PNG'yi Şemaya Ekle</button>
-    <button type="button" onclick="studioMode('schema')" style="margin-left:auto">← Şemaya Dön</button>
+    <span style="font-weight:700;font-size:12.5px;color:#7dd3fc;display:inline-flex;align-items:center;gap:6px">
+      <span>🎨 NIH BioArt</span>
+      <span style="font-size:10px;padding:2px 6px;border-radius:999px;background:rgba(14,165,233,.18);color:#38bdf8">2000+ Public Domain SVG</span>
+    </span>
+    <div style="display:flex;align-items:center;gap:5px;flex:1;min-width:210px;max-width:420px">
+      <input id="bioTabQuery" type="text" placeholder="İngilizce terim ara: macrophage, mouse, syringe..." style="flex:1;min-width:0;padding:5px 9px;background:#0f172a;border:1px solid #475569;color:#f1f5f9;border-radius:7px;font-size:12px" onkeydown="if(event.key==='Enter')bioTabSearch()"/>
+      <button type="button" onclick="bioTabSearch()" style="background:#0284c7;border-color:#0284c7;color:#fff;font-weight:600;padding:5px 11px">Ara</button>
+    </div>
+    <button type="button" onclick="bioTabHome()" title="NIH BioArt Ana Sayfa" style="background:#334155;border-color:#475569;color:#f8fafc">⌂ Ana Sayfa</button>
+    <button type="button" onclick="bioTabOpenExternal()" title="Yeni pencerede aç" style="background:#334155;border-color:#475569;color:#f8fafc">↗ Tarayıcıda Aç</button>
+    <button type="button" onclick="studioMode('schema')" style="margin-left:auto;background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600">← Şemaya Dön</button>
   </div>
-  <div id="bioTabDropZone"
-    ondragover="event.preventDefault();this.style.borderColor='#38bdf8';this.style.background='rgba(56,189,248,.16)'"
-    ondragleave="this.style.borderColor='rgba(56,189,248,.38)';this.style.background='rgba(14,165,233,.08)'"
-    ondrop="bioTabHandleDrop(event)"
-    style="margin:8px 12px 0;padding:8px 12px;border-radius:9px;border:1.5px dashed rgba(56,189,248,.38);background:rgba(14,165,233,.08);font-size:11.5px;display:flex;align-items:center;justify-content:space-between;gap:10px;transition:all .15s">
-    <span>⬇ İndirdiğin <b>.svg / .png</b> dosyasını buraya sürükle-bırak veya siteden <b>Resmi Kopyala → Ctrl+V</b> yap — otomatik olarak <b>Şema Stüdyosuna</b> eklenir.</span>
-    <span style="font-size:10.5px;opacity:.75;white-space:nowrap">Çerçeve açılmazsa "↗ Tarayıcıda Aç" butonunu kullan</span>
+
+  <!-- Quick Category Chips -->
+  <div id="bioCatChips" style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:6px 12px;background:#162033;border-bottom:1px solid #26354d;font-size:11px">
+    <span style="opacity:.65;margin-right:4px;font-weight:600">Hızlı Kategoriler:</span>
   </div>
-  <div style="flex:1;min-height:0;padding:8px 12px 12px;display:flex">
-    <iframe id="bioArtFrame" src="about:blank" style="flex:1;width:100%;height:100%;border:1px solid #334155;border-radius:10px;background:#fff" referrerpolicy="no-referrer"></iframe>
+
+  <!-- Main Split: Embedded BioArt Browser + Collection / Drop Tray -->
+  <div style="flex:1;min-height:0;display:flex;overflow:hidden">
+    <!-- Left: Live NIH BioArt Browser -->
+    <div style="flex:1;min-width:0;padding:10px;display:flex;flex-direction:column;gap:6px">
+      <iframe id="bioArtFrame" src="about:blank" style="flex:1;width:100%;height:100%;border:1px solid #334155;border-radius:10px;background:#fff" referrerpolicy="no-referrer"></iframe>
+      <div style="font-size:10.5px;opacity:.65;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <span>İpucu: Beğendiğin görseli <b>SVG</b> veya <b>PNG</b> indirip sağdaki kutuya sürükle, ya da görsele sağ tıklayıp <b>Resmi Kopyala → Ctrl+V</b> yap.</span>
+        <span>Çerçeve açılmazsa üstteki <b>↗ Tarayıcıda Aç</b> butonunu kullanabilirsin.</span>
+      </div>
+    </div>
+
+    <!-- Right: Drop Zone & Reusable BioArt Collection Tray -->
+    <div style="width:270px;flex-shrink:0;border-left:1px solid #334155;background:#162033;display:flex;flex-direction:column;padding:10px;gap:10px;overflow-y:auto">
+      <div id="bioTabDropZone"
+        ondragover="event.preventDefault();this.style.borderColor='#38bdf8';this.style.background='rgba(56,189,248,.18)'"
+        ondragleave="this.style.borderColor='rgba(56,189,248,.4)';this.style.background='rgba(14,165,233,.08)'"
+        ondrop="bioTabHandleDrop(event)"
+        style="padding:14px 10px;border-radius:11px;border:1.5px dashed rgba(56,189,248,.4);background:rgba(14,165,233,.08);text-align:center;display:flex;flex-direction:column;gap:8px;transition:all .15s">
+        <div style="font-size:20px;line-height:1">⬇</div>
+        <div style="font-size:12px;font-weight:700;color:#e0f2fe">SVG / PNG Buraya Sürükle</div>
+        <div style="font-size:10.5px;opacity:.75;line-height:1.35">İndirdiğin BioArt dosyalarını bırak veya aşağıdan seç</div>
+        <div style="display:flex;flex-direction:column;gap:5px;margin-top:2px">
+          <button type="button" onclick="$('bioArtFileInp').click()" style="width:100%;padding:7px 8px;background:#10b981;border-color:#10b981;color:#fff;font-weight:600;font-size:11.5px">📂 Dosya Seç (SVG / PNG)</button>
+          <button type="button" onclick="bioTabPasteFromClipboard()" style="width:100%;padding:6px 8px;background:#334155;border-color:#475569;color:#e2e8f0;font-size:11px">📋 Panodan Yapıştır (Ctrl+V)</button>
+        </div>
+        <label style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:10.5px;opacity:.85;cursor:pointer;user-select:none;margin-top:2px">
+          <input type="checkbox" id="bioAutoSwitch" checked />
+          <span>Ekleyince otomatik şemaya geç</span>
+        </label>
+        <input id="bioArtFileInp" type="file" accept=".svg,.png,.jpg,.jpeg,.webp,image/*" multiple style="display:none"/>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8">Koleksiyonum (<span id="bioSavedCount">0</span>)</span>
+        <button type="button" onclick="clearBioImported()" id="bioClearBtn" style="display:none;padding:2px 7px;font-size:10px;background:transparent;border-color:#475569;color:#94a3b8">Temizle</button>
+      </div>
+      <div id="bioArtSavedGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:7px"></div>
+      <div id="bioSavedEmpty" style="font-size:11px;opacity:.55;text-align:center;padding:12px 6px;border:1px solid rgba(148,163,184,.18);border-radius:8px">
+        Henüz görsel eklenmedi. İçe aktardığın BioArt görselleri burada birikir ve tek tıkla şemaya eklenebilir.
+      </div>
+    </div>
   </div>
 </div>
 <div id="pC" class="pane">
@@ -8073,60 +8116,64 @@ svg.addEventListener('drop',e=>{
  e.preventDefault();
  if(e.dataTransfer.files&&e.dataTransfer.files.length){
   const p=pt(e);
-  [...e.dataTransfer.files].forEach((f,idx)=>importBioArtFile(f,p[0]+idx*24,p[1]+idx*24));
+  [...e.dataTransfer.files].forEach((f,idx)=>importBioArtFile(f,p[0]+idx*24,p[1]+idx*24,false));
   return;
  }
  const k=e.dataTransfer.getData('text/plain');
  if(ICON[k]){const p=pt(e);addIcon(k,p[0],p[1]);}
 });
 
-// ===== NIH BioArt Source (bioart.niaid.nih.gov) Search + SVG/PNG Import + Paste =====
-const _bioImported=[];
-function addBioArtBoxToSidebar(){
- const libEl=$('lib');
- if(!libEl||$('bioArtBox'))return;
- const box=document.createElement('div');
- box.id='bioArtBox';
- box.style.cssText='margin:0 0 8px;padding:8px;border-radius:8px;background:rgba(14,165,233,.10);border:1px solid rgba(56,189,248,.28);display:flex;flex-direction:column;gap:6px';
- box.innerHTML=`
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:4px">
-   <span style="font-size:11px;font-weight:700;color:#7dd3fc">🧬 NIH BioArt (2000+ SVG)</span>
-   <a href="https://bioart.niaid.nih.gov/" target="_blank" rel="noopener" style="font-size:10px;color:#38bdf8;text-decoration:none">Siteyi Aç ↗</a>
-  </div>
-  <div style="display:flex;gap:4px">
-   <input id="bioArtQuery" type="text" placeholder="Ara: macrophage, mouse..." style="flex:1;min-width:0;padding:4px 6px;font-size:11px" onkeydown="if(event.key==='Enter')openBioArtSearch()"/>
-   <button type="button" onclick="openBioArtSearch()" style="padding:4px 7px;font-size:11px;white-space:nowrap">Ara ↗</button>
-  </div>
-  <div style="display:flex;gap:4px">
-   <button type="button" onclick="$('bioArtFileInp').click()" style="flex:1;padding:5px 6px;font-size:11px;font-weight:600;background:#0284c7;border-color:#0284c7;color:#fff">📂 SVG / PNG İçe Aktar</button>
-  </div>
-  <div style="font-size:10px;opacity:.72;line-height:1.35">İpucu: İndirdiğin <b>.svg/.png</b> dosyasını tuvale sürükle veya siteden <b>Resmi Kopyala → Ctrl+V</b> yap.</div>
-  <input id="bioArtFileInp" type="file" accept=".svg,.png,.jpg,.jpeg,.webp,image/*" multiple style="display:none"/>
-  <div id="bioArtSavedWrap" style="display:none">
-   <div style="font-size:10px;font-weight:700;opacity:.7;margin-bottom:4px">İçe Aktarılanlar</div>
-   <div id="bioArtSavedGrid" class="grid"></div>
-  </div>`;
- libEl.parentNode.insertBefore(box,libEl);
- $('bioArtFileInp').onchange=e=>{
-  const files=[...(e.target.files||[])];
-  if(files.length)studioMode('schema');
-  const W=svg.clientWidth||900,H=svg.clientHeight||600,cx=cam.x+W/cam.z/2,cy=cam.y+H/cam.z/2;
-  files.forEach((f,idx)=>importBioArtFile(f,cx+idx*28,cy+idx*28));
-  e.target.value='';
- };
+// ===== NIH BioArt Tab Engine (Categories + Drop Zone + Persistent Collection) =====
+const BIO_TRAY_KEY='abscissa_bioart_tray_v1';
+let _bioImported=[];
+try{const s=JSON.parse(localStorage.getItem(BIO_TRAY_KEY)||'[]');if(Array.isArray(s))_bioImported=s;}catch(e){}
+
+function saveBioTray(){
+ try{localStorage.setItem(BIO_TRAY_KEY,JSON.stringify(_bioImported.slice(-24)));}catch(e){}
 }
 
-window.openBioArtSearch=()=>{
- const q=(($('bioArtQuery')||{}).value||'').trim();
- const url=q?('https://bioart.niaid.nih.gov/discover?q='+encodeURIComponent(q)):'https://bioart.niaid.nih.gov/discover';
- window.open(url,'_blank','noopener');
+const BIO_CATS=[
+ ['Hücreler','cell'],['Makrofaj / T-Hücre','immune cell'],['Fare / İn Vivo','mouse'],
+ ['Bakteri','bacteria'],['Virüs','virus'],['Antikor','antibody'],
+ ['Lab Ekipmanı','pipette'],['Organlar','organ'],['DNA / RNA','dna'],['Nanopartikül','nanoparticle']
+];
+
+function initBioArtTab(){
+ const chipBar=$('bioCatChips');
+ if(chipBar&&!chipBar.dataset.init){
+  chipBar.dataset.init='1';
+  BIO_CATS.forEach(([lbl,q])=>{
+   const b=document.createElement('button');
+   b.type='button';
+   b.textContent=lbl;
+   b.style.cssText='padding:3px 9px;border-radius:999px;font-size:11px;background:#1e293b;border:1px solid #334155;color:#cbd5e1';
+   b.onclick=()=>{if($('bioTabQuery'))$('bioTabQuery').value=q;bioTabSearch();};
+   chipBar.appendChild(b);
+  });
+ }
+ const inp=$('bioArtFileInp');
+ if(inp&&!inp.dataset.init){
+  inp.dataset.init='1';
+  inp.onchange=e=>{
+   const files=[...(e.target.files||[])];
+   const autoSw=!!($('bioAutoSwitch')&&$('bioAutoSwitch').checked);
+   const W=svg.clientWidth||900,H=svg.clientHeight||600,cx=cam.x+W/cam.z/2,cy=cam.y+H/cam.z/2;
+   files.forEach((f,idx)=>importBioArtFile(f,cx+idx*28,cy+idx*28,autoSw&&idx===files.length-1));
+   e.target.value='';
+  };
+ }
+ renderBioImportedGrid();
+}
+
+window.bioTabHome=()=>{
+ if($('bioTabQuery'))$('bioTabQuery').value='';
+ const fr=$('bioArtFrame');if(fr)fr.src='https://bioart.niaid.nih.gov/discover';
 };
 
 window.bioTabSearch=()=>{
  const q=(($('bioTabQuery')||{}).value||'').trim();
  const url=q?('https://bioart.niaid.nih.gov/discover?q='+encodeURIComponent(q)):'https://bioart.niaid.nih.gov/discover';
- const fr=$('bioArtFrame');
- if(fr)fr.src=url;
+ const fr=$('bioArtFrame');if(fr)fr.src=url;
 };
 
 window.bioTabOpenExternal=()=>{
@@ -8138,39 +8185,86 @@ window.bioTabOpenExternal=()=>{
 window.bioTabHandleDrop=e=>{
  e.preventDefault();
  const dz=$('bioTabDropZone');
- if(dz){dz.style.borderColor='rgba(56,189,248,.38)';dz.style.background='rgba(14,165,233,.08)';}
+ if(dz){dz.style.borderColor='rgba(56,189,248,.4)';dz.style.background='rgba(14,165,233,.08)';}
  const files=[...(e.dataTransfer?.files||[])];
  if(!files.length)return;
- studioMode('schema');
+ const autoSw=!!($('bioAutoSwitch')&&$('bioAutoSwitch').checked);
  const W=svg.clientWidth||900,H=svg.clientHeight||600,cx=cam.x+W/cam.z/2,cy=cam.y+H/cam.z/2;
- files.forEach((f,idx)=>importBioArtFile(f,cx+idx*28,cy+idx*28));
+ files.forEach((f,idx)=>importBioArtFile(f,cx+idx*28,cy+idx*28,autoSw&&idx===files.length-1));
 };
 
-function placeBioRaw(raw,rw,rh,label,x,y){
+window.bioTabPasteFromClipboard=async()=>{
+ try{
+  if(!navigator.clipboard||!navigator.clipboard.read){
+   showToast('Tarayıcı doğrudan pano okumayı desteklemiyor — Ctrl+V kullanın');return;
+  }
+  const itemsClip=await navigator.clipboard.read();
+  for(const ci of itemsClip){
+   const imgType=ci.types.find(t=>t.startsWith('image/'));
+   if(imgType){
+    const blob=await ci.getType(imgType);
+    const f=new File([blob],'BioArt_Pasted.'+(imgType.includes('svg')?'svg':'png'),{type:imgType});
+    const autoSw=!!($('bioAutoSwitch')&&$('bioAutoSwitch').checked);
+    const W=svg.clientWidth||900,H=svg.clientHeight||600;
+    importBioArtFile(f,cam.x+W/cam.z/2,cam.y+H/cam.z/2,autoSw);
+    return;
+   }
+  }
+  showToast('Panoda görsel bulunamadı — önce BioArt sitesinde Resmi Kopyala yapın');
+ }catch(err){
+  showToast('Panodan yapıştırmak için Ctrl+V tuşlarına basın');
+ }
+};
+
+function placeBioRaw(raw,rw,rh,label,x,y,switchToSchema){
  const maxDim=240,k=Math.min(maxDim/Math.max(rw,rh,1),2.5);
  const w=Math.max(24,rw*k),h=Math.max(24,rh*k);
  const it=base({type:'raw',raw,rw,rh,w,h,x,y});
  items.push(it);sel=new Set([it.id]);commit();
  if(!_bioImported.some(b=>b.label===label&&b.raw===raw)){
   _bioImported.push({raw,rw,rh,label});
+  saveBioTray();
   renderBioImportedGrid();
  }
+ if(switchToSchema)studioMode('schema');
 }
 
 function renderBioImportedGrid(){
- const wrap=$('bioArtSavedWrap'),grid=$('bioArtSavedGrid');
- if(!wrap||!grid)return;
- wrap.style.display=_bioImported.length?'block':'none';
- grid.innerHTML=_bioImported.map((b,idx)=>`<button type="button" title="${esc(b.label)} (ekle)" onclick="stampBioImported(${idx})"><svg viewBox="${-b.rw/2} ${-b.rh/2} ${b.rw} ${b.rh}">${b.raw}</svg></button>`).join('');
+ const grid=$('bioArtSavedGrid'),empty=$('bioSavedEmpty'),cnt=$('bioSavedCount'),clr=$('bioClearBtn');
+ if(!grid)return;
+ if(cnt)cnt.textContent=String(_bioImported.length);
+ if(empty)empty.style.display=_bioImported.length?'none':'block';
+ if(clr)clr.style.display=_bioImported.length?'inline-block':'none';
+ grid.innerHTML=_bioImported.map((b,idx)=>`
+  <div style="background:#0f172a;border:1px solid #334155;border-radius:9px;padding:6px;display:flex;flex-direction:column;gap:4px;position:relative">
+   <button type="button" onclick="removeBioImported(${idx})" title="Kaldır" style="position:absolute;top:3px;right:3px;width:18px;height:18px;padding:0;font-size:11px;line-height:1;border-radius:5px;background:rgba(15,23,42,.8);border-color:#475569;color:#94a3b8">&times;</button>
+   <div onclick="stampBioImported(${idx})" title="Şemaya ekle" style="height:64px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#fff;border-radius:6px;padding:4px;overflow:hidden">
+    <svg viewBox="${-b.rw/2} ${-b.rh/2} ${b.rw} ${b.rh}" style="max-width:100%;max-height:100%">${b.raw}</svg>
+   </div>
+   <div style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85" title="${esc(b.label)}">${esc(b.label)}</div>
+   <button type="button" onclick="stampBioImported(${idx})" style="padding:3px 5px;font-size:10px;font-weight:600;background:#2563eb;border-color:#2563eb;color:#fff">+ Şemaya Ekle</button>
+  </div>`).join('');
 }
 
 window.stampBioImported=idx=>{
  const b=_bioImported[idx];if(!b)return;
  const W=svg.clientWidth||900,H=svg.clientHeight||600;
- placeBioRaw(b.raw,b.rw,b.rh,b.label,cam.x+W/cam.z/2,cam.y+H/cam.z/2);
+ placeBioRaw(b.raw,b.rw,b.rh,b.label,cam.x+W/cam.z/2,cam.y+H/cam.z/2,true);
 };
 
-function importBioArtFile(file,x,y){
+window.removeBioImported=idx=>{
+ _bioImported.splice(idx,1);
+ saveBioTray();
+ renderBioImportedGrid();
+};
+
+window.clearBioImported=()=>{
+ _bioImported=[];
+ saveBioTray();
+ renderBioImportedGrid();
+};
+
+function importBioArtFile(file,x,y,switchToSchema){
  if(!file)return;
  const name=(file.name||'BioArt').replace(/\.[^/.]+$/,'');
  if(/\.svg$/i.test(file.name)||file.type==='image/svg+xml'){
@@ -8189,7 +8283,7 @@ function importBioArtFile(file,x,y){
    const uidPfx='ba'+Date.now().toString(36)+Math.floor(Math.random()*999)+'_';
    let inner=docSvg.innerHTML.replace(/\bid="([^"]+)"/g,`id="${uidPfx}$1"`).replace(/url\(#([^)]+)\)/g,`url(#${uidPfx}$1)`).replace(/href="#([^"]+)"/g,`href="#${uidPfx}$1"`);
    const raw=`<svg x="${-vw/2}" y="${-vh/2}" width="${vw}" height="${vh}" viewBox="${vx} ${vy} ${vw} ${vh}" overflow="visible">${inner}</svg>`;
-   placeBioRaw(raw,vw,vh,name,x,y);
+   placeBioRaw(raw,vw,vh,name,x,y,switchToSchema);
   };
   fr.readAsText(file);
  }else if((file.type||'').startsWith('image/')){
@@ -8200,7 +8294,7 @@ function importBioArtFile(file,x,y){
    img.onload=()=>{
     const iw=img.naturalWidth||240,ih=img.naturalHeight||240;
     const raw=`<image href="${dataUrl}" x="${-iw/2}" y="${-ih/2}" width="${iw}" height="${ih}" preserveAspectRatio="none"/>`;
-    placeBioRaw(raw,iw,ih,name,x,y);
+    placeBioRaw(raw,iw,ih,name,x,y,switchToSchema);
    };
    img.src=dataUrl;
   };
@@ -8221,14 +8315,14 @@ document.addEventListener('paste',e=>{
   const f=imgItem.getAsFile();
   if(f){
    e.preventDefault();
-   if(inBio)studioMode('schema');
+   const autoSw=inBio&&!!($('bioAutoSwitch')&&$('bioAutoSwitch').checked);
    const W=svg.clientWidth||900,H=svg.clientHeight||600;
-   importBioArtFile(f,cam.x+W/cam.z/2,cam.y+H/cam.z/2);
+   importBioArtFile(f,cam.x+W/cam.z/2,cam.y+H/cam.z/2,autoSw);
   }
  }
 });
 
-addBioArtBoxToSidebar();
+initBioArtTab();
 $('lib').ondragstart=e=>{const b=e.target.closest('button');if(b)e.dataTransfer.setData('text/plain',b.dataset.k);};
 function addIcon(k,x,y){const it=base({type:'icon',k,fill:DEF[k],x,y,w:110,h:110});items.push(it);sel=new Set([it.id]);commit();}
 window._c2s=()=>{if(!lastChem)chemDraw();if(!lastChem)return;const k=Math.min(1.3,300/Math.max(lastChem.w,lastChem.h)),it=base({type:'raw',raw:lastChem.inner,rw:lastChem.w,rh:lastChem.h,w:lastChem.w*k,h:lastChem.h*k,x:doc.w/2,y:doc.h/2});items.push(it);sel=new Set([it.id]);studioMode('schema');commit();};
