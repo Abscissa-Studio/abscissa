@@ -112,7 +112,6 @@
       <div onclick="openWelcomeOverlay()" title="Abscissa — Başlangıç Ekranı" style="cursor:pointer" class="flex items-center gap-2 font-semibold tracking-tight text-slate-900 dark:text-white">
         <svg id="abscissaHeaderLogo" class="w-6 h-6 shrink-0" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="border-radius:7px;box-shadow:0 2px 8px -2px rgba(37,99,235,.55)"><defs><linearGradient id="absG1" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#2563eb"/><stop offset=".55" stop-color="#0ea5e9"/><stop offset="1" stop-color="#10b981"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#absG1)"/><path d="M5.5 22.5H26.5M23.5 20L26.5 22.5L23.5 25" stroke="rgba(255,255,255,0.7)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.2 22.5L16 7.6L22.8 22.5" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.4" y1="17.5" x2="20.6" y2="17.5" stroke="rgba(255,255,255,0.9)" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7.6" r="2.2" fill="#ffffff"/><circle cx="16" cy="17.5" r="2" fill="#a7f3d0"/></svg>
         <span style="letter-spacing:-0.02em">Absc<span class="text-blue-600 dark:text-blue-400 font-bold">issa</span></span>
-        <span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-200/80 dark:border-blue-500/30 font-mono">v2026.2</span>
       </div>
 
       <!-- Menu Bar -->
@@ -8002,6 +8001,99 @@ window.addEventListener('DOMContentLoaded', () => {
 #stu.stu-light #pC .kv{background:#f8fafc!important;border-color:#cbd5e1!important;color:#334155!important}
 #stu.stu-light select,#stu.stu-light option{background-color:#ffffff!important;color:#0f172a!important}
 </style>
+<style>
+#scWelcomeOverlay{position:fixed;inset:0;z-index:92;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 20% 20%,rgba(37,99,235,.18),transparent 45%),radial-gradient(circle at 80% 80%,rgba(16,185,129,.14),transparent 45%),rgba(10,14,24,.94);backdrop-filter:blur(12px);animation:stuFadeIn .22s cubic-bezier(.16,1,.3,1) both}
+#stu.stu-light #scWelcomeOverlay{background:radial-gradient(circle at 20% 20%,rgba(37,99,235,.12),transparent 45%),radial-gradient(circle at 80% 80%,rgba(16,185,129,.10),transparent 45%),rgba(241,245,249,.95)}
+#scWelcomeOverlay .scw-card{width:100%;max-width:880px;border-radius:20px;background:#161b26;color:#e2e8f0;border:1px solid #2b3549;box-shadow:0 28px 70px rgba(0,0,0,.6);overflow:hidden}
+#stu.stu-light #scWelcomeOverlay .scw-card{background:#ffffff;color:#0f172a;border-color:#cbd5e1;box-shadow:0 24px 60px rgba(15,23,42,.18)}
+#scWelcomeOverlay .scw-top{height:3px;background:linear-gradient(90deg,#2563eb,#0ea5e9,#10b981)}
+#scWelcomeOverlay .scw-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid #252e40}
+#stu.stu-light #scWelcomeOverlay .scw-hd{border-color:#e2e8f0}
+#scWelcomeOverlay .scw-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:22px}
+@media(max-width:780px){#scWelcomeOverlay .scw-grid{grid-template-columns:1fr}}
+#scWelcomeOverlay .scw-box{display:flex;flex-direction:column;justify-content:space-between;padding:18px;border-radius:15px;background:#11151e;border:1.5px solid #262e3f;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+#stu.stu-light #scWelcomeOverlay .scw-box{background:#f8fafc;border-color:#cbd5e1}
+#scWelcomeOverlay .scw-box:hover{transform:translateY(-3px);border-color:#3b82f6;box-shadow:0 14px 28px -12px rgba(37,99,235,.32)}
+#scWelcomeOverlay .scw-box.res:hover{border-color:#6366f1}
+#scWelcomeOverlay .scw-box.open:hover{border-color:#10b981}
+#scWelcomeOverlay .scw-box.empty{opacity:.78}
+#scWelcomeOverlay .scw-ico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px}
+#scWelcomeOverlay .scw-box h3{margin:0 0 6px;font-size:15px;font-weight:700}
+#scWelcomeOverlay .scw-box p{margin:0 0 14px;font-size:12px;opacity:.74;line-height:1.45}
+#scWelcomeOverlay .scw-meta{font-family:monospace;font-size:11px;padding:6px 9px;border-radius:8px;margin-bottom:12px;background:rgba(99,102,241,.14);border:1px solid rgba(99,102,241,.28);color:#a5b4fc}
+#stu.stu-light #scWelcomeOverlay .scw-meta{color:#4338ca;background:rgba(99,102,241,.08)}
+#scWelcomeOverlay .scw-cta{width:100%;padding:9px 12px;border-radius:9px;border:0;font-weight:600;font-size:12.5px;cursor:pointer;color:#fff}
+#scWelcomeOverlay .scw-cta:disabled{opacity:.42;cursor:not-allowed}
+#scWelcomeOverlay .scw-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+#scWelcomeOverlay .scw-pills button{padding:4px 8px;font-size:10.5px;border-radius:7px}
+</style>
+<div id="scWelcomeOverlay" hidden onclick="if(event.target===this)document.getElementById('scWelcomeOverlay').hidden=true">
+  <div class="scw-card">
+    <div class="scw-top"></div>
+    <div class="scw-hd">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:18px">🧬</span>
+        <div>
+          <div id="scwTitle" style="font-size:15.5px;font-weight:700">Abscissa Şema Stüdyosu</div>
+          <div id="scwSub" style="font-size:11.5px;opacity:.68">Nasıl başlamak istersiniz?</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="button" onclick="closeStudio()" id="scwBackApp" style="padding:5px 10px;font-size:11.5px">← Ana Ekrana Dön</button>
+      </div>
+    </div>
+    <div class="scw-grid">
+      <!-- Card 1: Blank Schema -->
+      <div class="scw-box">
+        <div>
+          <div class="scw-ico" style="background:rgba(37,99,235,.18);color:#60a5fa">✦</div>
+          <h3 id="scwBlankH">Boş Şema Oluştur</h3>
+          <p id="scwBlankP">Temiz bir tuvalle sıfırdan bilimsel diyagram, akış şeması veya görsel özet oluştur.</p>
+        </div>
+        <div>
+          <button type="button" onclick="scWelcomeBlank(1000,620)" id="scwBlankBtn" class="scw-cta" style="background:linear-gradient(135deg,#2563eb,#0284c7)">+ Boş Şema (1000×620)</button>
+          <div class="scw-pills">
+            <button type="button" onclick="scWelcomeBlank(1050,700)">Nature</button>
+            <button type="button" onclick="scWelcomeBlank(1200,675)">16:9</button>
+            <button type="button" onclick="scWelcomeBlank(1000,1000)">1:1 Kare</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Resume Previous Schema -->
+      <div id="scwResBox" class="scw-box res">
+        <div>
+          <div class="scw-ico" style="background:rgba(99,102,241,.2);color:#a5b4fc">↺</div>
+          <h3 id="scwResH">Son Şemaya Devam Et</h3>
+          <p id="scwResP">Önceki oturumda üzerinde çalıştığın şemayı kaldığın yerden aç.</p>
+          <div id="scwResMeta" class="scw-meta" style="display:none"></div>
+        </div>
+        <div>
+          <button type="button" onclick="scWelcomeResume()" id="scwResBtn" class="scw-cta" style="background:linear-gradient(135deg,#4f46e5,#4338ca)">↺ Son Şemayı Yükle</button>
+          <div id="scwResSub" class="scw-pills" style="display:none">
+            <button type="button" onclick="scWelcomeClearSaved()" id="scwResClearBtn">🗑 Kayıtlı Şemayı Sil</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Open File / BioArt / SMILES -->
+      <div class="scw-box open">
+        <div>
+          <div class="scw-ico" style="background:rgba(16,185,129,.18);color:#34d399">📂</div>
+          <h3 id="scwOpenH">Dosya Aç veya Kütüphane</h3>
+          <p id="scwOpenP">Kayıtlı bir <b>.json</b> şema dosyasını içe aktar veya doğrudan NIH BioArt / SMILES'a geç.</p>
+        </div>
+        <div>
+          <button type="button" onclick="scWelcomeOpenFile()" id="scwOpenBtn" class="scw-cta" style="background:linear-gradient(135deg,#059669,#047857)">📂 Şema Dosyası Aç (.json)</button>
+          <div class="scw-pills">
+            <button type="button" onclick="document.getElementById('scWelcomeOverlay').hidden=true;studioMode('bioart')">🎨 NIH BioArt</button>
+            <button type="button" onclick="document.getElementById('scWelcomeOverlay').hidden=true;studioMode('chem')">⚗️ SMILES</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 <div id="scHelpModal" hidden onclick="if(event.target===this)this.hidden=true" style="position:fixed;inset:0;z-index:95;background:rgba(9,14,26,.68);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px">
   <div style="width:100%;max-width:520px;background:#161b26;border:1px solid #303b52;border-radius:16px;padding:18px;color:#e2e8f0;box-shadow:0 24px 60px rgba(0,0,0,.6);font-size:12px">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #262e3f;padding-bottom:8px;margin-bottom:12px">
@@ -9118,7 +9210,7 @@ initBioArtTab();
 $('lib').ondragstart=e=>{const b=e.target.closest('button');if(b)e.dataTransfer.setData('text/plain',b.dataset.k);};
 function addIcon(k,x,y){const it=base({type:'icon',k,fill:DEF[k],x,y,w:110,h:110});items.push(it);sel=new Set([it.id]);commit();}
 window._c2s=()=>{if(!lastChem)chemDraw();if(!lastChem)return;const k=Math.min(1.3,300/Math.max(lastChem.w,lastChem.h)),it=base({type:'raw',raw:lastChem.inner,rw:lastChem.w,rh:lastChem.h,w:lastChem.w*k,h:lastChem.h*k,x:doc.w/2,y:doc.h/2});items.push(it);sel=new Set([it.id]);studioMode('schema');commit();};
-window._g2s=(url,gw,gh)=>{const w=Math.min(540,doc.w*0.58),h=w*(gh/gw),raw=`<image href="${url}" x="${-gw/2}" y="${-gh/2}" width="${gw}" height="${gh}" preserveAspectRatio="none"/>`,it=base({type:'raw',raw,rw:gw,rh:gh,w,h,x:doc.w/2,y:doc.h/2});items.push(it);sel=new Set([it.id]);openStudio('schema');commit();};
+window._g2s=(url,gw,gh)=>{const w=Math.min(540,doc.w*0.58),h=w*(gh/gw),raw=`<image href="${url}" x="${-gw/2}" y="${-gh/2}" width="${gw}" height="${gh}" preserveAspectRatio="none"/>`,it=base({type:'raw',raw,rw:gw,rh:gh,w,h,x:doc.w/2,y:doc.h/2});items.push(it);sel=new Set([it.id]);_scSessionStarted=true;openStudio('schema',true);commit();};
 /* ===== Şema Sahneleri ===== */
 $('lib').onclick=e=>{const b=e.target.closest('button');if(b&&ICON[b.dataset.k]){const W=svg.clientWidth||900,H=svg.clientHeight||600;addIcon(b.dataset.k,cam.x+W/cam.z/2,cam.y+H/cam.z/2);}};
 
@@ -9918,8 +10010,70 @@ document.addEventListener('mousedown',e=>{const m=$('scCtxMenu');if(m&&!m.hidden
 document.addEventListener('keyup',e=>{if(e.code=='Space'){space=false;setTool(tool);}});
 window.studioMode=m=>{$('pS').classList.toggle('on',m=='schema');$('pC').classList.toggle('on',m=='chem');if($('pB'))$('pB').classList.toggle('on',m=='bioart');$('tbS').classList.toggle('act',m=='schema');$('tbC').classList.toggle('act',m=='chem');if($('tbB'))$('tbB').classList.toggle('act',m=='bioart');if(m=='bioart'){const fr=$('bioArtFrame');if(fr&&fr.src==='about:blank')fr.src='https://bioart.niaid.nih.gov/discover';}
  if(m=='chem'&&!lastChem){$('smi').value=EX.Aspirin;chemDraw();}if(m=='schema'){refresh();if(!fitted){fitted=1;scFit();}}};
-window.openStudio=m=>{$('stu').classList.add('on');if(typeof syncStudioTheme==='function')syncStudioTheme();if(typeof syncStudioLang==='function')syncStudioLang();studioMode(m);};window.closeStudio=()=>$('stu').classList.remove('on');
-try{const s=localStorage.getItem('ols_scheme');if(s){loadJ(s);}}catch(e){}
+
+let _scSessionStarted=false;
+function readSavedSchema(){
+ try{const raw=localStorage.getItem('ols_scheme');if(!raw)return null;const p=JSON.parse(raw);if(!p||!Array.isArray(p.items)||!p.items.length)return null;return p;}catch(e){return null;}
+}
+function syncSchemaWelcomeUI(){
+ const tr=state.lang==='tr';
+ const set=(id,t)=>{const el=$(id);if(el)el.textContent=t;};
+ set('scwTitle',tr?'Abscissa Şema Stüdyosu':'Abscissa Schema Studio');
+ set('scwSub',tr?'Nasıl başlamak istersiniz?':'How would you like to start?');
+ set('scwBackApp',tr?'← Ana Ekrana Dön':'← Back to Workspace');
+ set('scwBlankH',tr?'Boş Şema Oluştur':'Create Blank Schema');
+ set('scwBlankP',tr?'Temiz bir tuvalle sıfırdan bilimsel diyagram, akış şeması veya görsel özet oluştur.':'Start fresh with a clean canvas for scientific diagrams, workflows, or graphical abstracts.');
+ set('scwBlankBtn',tr?'+ Boş Şema (1000×620)':'+ Blank Schema (1000×620)');
+ set('scwResH',tr?'Son Şemaya Devam Et':'Resume Last Schema');
+ set('scwOpenH',tr?'Dosya Aç veya Kütüphane':'Open File or Library');
+ set('scwOpenBtn',tr?'📂 Şema Dosyası Aç (.json)':'📂 Open Schema File (.json)');
+ set('scwResClearBtn',tr?'🗑 Kayıtlı Şemayı Sil':'🗑 Clear Saved Schema');
+ const saved=readSavedSchema(),box=$('scwResBox'),meta=$('scwResMeta'),btn=$('scwResBtn'),sub=$('scwResSub'),p=$('scwResP');
+ if(!saved){
+  if(box)box.classList.add('empty');
+  if(p)p.textContent=tr?'Henüz kaydedilmiş bir şema oturumu yok.':'No saved schema session yet.';
+  if(meta)meta.style.display='none';if(sub)sub.style.display='none';
+  if(btn){btn.disabled=true;btn.textContent=tr?'Kayıtlı Şema Yok':'No Saved Schema';}
+ }else{
+  if(box)box.classList.remove('empty');
+  if(p)p.textContent=tr?'Önceki oturumda üzerinde çalıştığın şemayı kaldığın yerden aç.':'Pick up right where you left off in your previous schema.';
+  if(meta){meta.style.display='block';const d=saved.doc||{w:1000,h:620};meta.textContent=`${saved.items.length} ${tr?'nesne':'objects'} · ${d.w}×${d.h} px`;}
+  if(sub)sub.style.display='flex';
+  if(btn){btn.disabled=false;btn.textContent=tr?'↺ Son Şemayı Yükle':'↺ Load Last Schema';}
+ }
+}
+window.openSchemaWelcome=()=>{syncSchemaWelcomeUI();$('scWelcomeOverlay').hidden=false;};
+window.scWelcomeBlank=(w,h)=>{
+ items=[];uid=1;doc={w:w||1000,h:h||620,bg:'#ffffff'};sel.clear();selN.clear();isoGid=0;soloId=0;
+ hist=[JSON.stringify({items,uid,doc})];hi=0;_scSessionStarted=true;
+ $('scWelcomeOverlay').hidden=true;studioMode('schema');refresh();scFit();
+};
+window.scWelcomeResume=()=>{
+ const saved=readSavedSchema();if(!saved)return;
+ loadJ(saved);sel.clear();selN.clear();isoGid=0;soloId=0;
+ hist=[JSON.stringify({items,uid,doc})];hi=0;_scSessionStarted=true;
+ $('scWelcomeOverlay').hidden=true;studioMode('schema');refresh();scFit();
+ showToast(state.lang==='tr'?'Son şema yüklendi':'Loaded last schema');
+};
+window.scWelcomeClearSaved=()=>{
+ try{localStorage.removeItem('ols_scheme');}catch(e){}
+ syncSchemaWelcomeUI();
+ showToast(state.lang==='tr'?'Kayıtlı şema temizlendi':'Cleared saved schema');
+};
+window.scWelcomeOpenFile=()=>{
+ $('scWelcomeOverlay').hidden=true;_scSessionStarted=true;studioMode('schema');
+ $('scFile').click();
+};
+
+window.openStudio=(m,skipWelcome)=>{
+ $('stu').classList.add('on');
+ if(typeof syncStudioTheme==='function')syncStudioTheme();
+ if(typeof syncStudioLang==='function')syncStudioLang();if(typeof syncSchemaWelcomeUI==='function')syncSchemaWelcomeUI();
+ studioMode(m);
+ if(m=='schema'&&!skipWelcome&&!_scSessionStarted){openSchemaWelcome();}
+ else{$('scWelcomeOverlay').hidden=true;}
+};window.closeStudio=()=>$('stu').classList.remove('on');
+/* Previous schema is loaded on demand from Schema Welcome screen */
 hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
 })();
 </script>
