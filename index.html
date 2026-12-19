@@ -126,6 +126,11 @@
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
           <span>Studio</span>
         </button>
+        <button id="hdrImgLabBtn" onclick="openImageLab(false)" title="Görsel Analiz (ImageJ &amp; Contact Angle)"
+          class="px-2.5 py-1 rounded-md hover:bg-emerald-50 dark:hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+          <span id="hdrImgLabLbl">Görsel Analiz</span>
+        </button>
       </nav>
     </div>
 
@@ -1545,6 +1550,11 @@
     #welcomeOverlay .wlc-badge-ico.sky { background: #e0f2fe; color: #0284c7; }
     .dark #welcomeOverlay .wlc-badge-ico.sky { background: rgba(14,165,233,.22); color: #38bdf8; }
     #welcomeOverlay .wlc-cta.sky { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; box-shadow: 0 6px 16px -4px rgba(2,132,199,.5); }
+    #welcomeOverlay .wlc-choice.ilab:hover { border-color: #14b8a6; box-shadow: 0 18px 36px -14px rgba(20,184,166,.28); }
+    #welcomeOverlay .wlc-badge-ico.teal { background: #ccfbf1; color: #0f766e; }
+    .dark #welcomeOverlay .wlc-badge-ico.teal { background: rgba(20,184,166,.22); color: #2dd4bf; }
+    #welcomeOverlay .wlc-cta.teal { background: linear-gradient(135deg, #0d9488, #0f766e); color: #fff; box-shadow: 0 6px 16px -4px rgba(13,148,136,.5); }
+    #welcomeOverlay #wlcResumeCard { grid-column: 1 / -1; }
 
     #welcomeOverlay .wlc-choice {
       position: relative; display: flex; flex-direction: column; justify-content: space-between;
@@ -1807,7 +1817,25 @@
               </div>
             </div>
 
-            <!-- Card 4: Resume Last Session -->
+            <!-- Card 4: Görsel Analiz (ImageJ & Contact Angle) -->
+            <div class="wlc-choice ilab">
+              <div>
+                <div class="wlc-badge-ico teal">
+                  <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+                </div>
+                <h3 id="wlcIlabTitle">Görsel Analiz (ImageJ)</h3>
+                <p id="wlcIlabDesc">Temas açısı (Contact Angle), ölçek kalibrasyonu, yoğunluk profili, Western Blot dansitometrisi ve parçacık/hücre sayımı.</p>
+              </div>
+              <div>
+                <button type="button" onclick="welcomeOpenImageLab()" id="wlcIlabBtn" class="wlc-cta teal">Görsel Analizi Aç →</button>
+                <div class="wlc-sublinks">
+                  <button type="button" onclick="welcomeOpenImageLab('contact')" class="wlc-pill">Temas Açısı (θ)</button>
+                  <button type="button" onclick="welcomeOpenImageLab('particles')" class="wlc-pill">Hücre / Parçacık</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 5: Resume Last Session -->
             <div id="wlcResumeCard" class="wlc-choice res">
               <div>
                 <div class="wlc-badge-ico indigo">
@@ -7023,6 +7051,13 @@ function syncWelcomeLanguage() {
     ? 'Vektör şemalar, 2000+ NIH BioArt bilimsel görseli ve kimyasal yapı (SMILES) çizimleri için tasarım stüdyosu.'
     : 'Vector figure studio with 2,000+ NIH BioArt illustrations, Bézier tools & SMILES chemistry renderer.');
   set('wlcStuBtn', tr ? 'Studio’yu Aç →' : 'Open Studio →');
+  set('wlcIlabTitle', tr ? 'Görsel Analiz (ImageJ)' : 'Image Analysis (ImageJ)');
+  set('wlcIlabDesc', tr
+    ? 'Temas açısı (Contact Angle), ölçek kalibrasyonu, yoğunluk profili, Western Blot dansitometrisi ve parçacık/hücre sayımı.'
+    : 'Contact angle (θ), scale calibration, line intensity profile, Western Blot densitometry & particle/cell counting.');
+  set('wlcIlabBtn', tr ? 'Görsel Analizi Aç →' : 'Open Image Analysis →');
+  set('hdrImgLabLbl', tr ? 'Görsel Analiz' : 'Image Analysis');
+  if (typeof syncImageLabLang === 'function') syncImageLabLang();
   set('wlcTplTitle', tr ? 'Hazır Şablonla Başla' : 'Start with a Template');
   set('wlcTplDesc', tr
     ? 'Biyoloji, Nanomalzeme, Spektroskopi ve Fizik alanları için önceden yapılandırılmış 22 yayına hazır bilimsel grafik şablonu.'
@@ -10121,6 +10156,607 @@ hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
 })();
 </script>
 
+
+
+<style>
+#imgLab{position:fixed;inset:0;z-index:72;display:none;flex-direction:column;background:#11151e;color:#e2e8f0;font:12.5px Inter,system-ui,sans-serif;color-scheme:dark}
+#imgLab.on{display:flex;animation:stuModalIn .18s cubic-bezier(.16,1,.3,1) both}
+#imgLab.il-light{color-scheme:light;background:#eef2f7;color:#0f172a}
+#imgLab .il-bar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#141821;border-bottom:1px solid #262e3f;flex-wrap:wrap}
+#imgLab.il-light .il-bar{background:#fff;border-color:#cbd5e1}
+#imgLab button,#imgLab input,#imgLab select{font:inherit;background:#202736;border:1px solid #303b52;color:#e2e8f0;border-radius:7px;padding:5px 9px;cursor:pointer;transition:all .15s}
+#imgLab.il-light button,#imgLab.il-light input,#imgLab.il-light select{background:#f8fafc;border-color:#cbd5e1;color:#0f172a}
+#imgLab button:hover{background:#2b3549;border-color:#3b82f6}
+#imgLab.il-light button:hover{background:#e2e8f0}
+#imgLab button.act,#imgLab button.pri{background:linear-gradient(135deg,#0d9488,#0284c7)!important;border-color:transparent!important;color:#fff!important;font-weight:600}
+#imgLab .il-main{flex:1;display:flex;min-height:0;overflow:hidden}
+#imgLab .il-tl{width:54px;background:#161b26;border-right:1px solid #252e40;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px}
+#imgLab.il-light .il-tl{background:#fff;border-color:#cbd5e1}
+#imgLab .il-tl button{width:38px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;font-size:15px}
+#imgLab .il-stage{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#1a2130 0%,#0f131c 100%)}
+#imgLab.il-light .il-stage{background:#e2e8f0}
+#imgLab .il-rp{width:310px;background:#161b26;border-left:1px solid #252e40;display:flex;flex-direction:column;overflow-y:auto;padding:12px;gap:10px}
+#imgLab.il-light .il-rp{background:#fff;border-color:#cbd5e1}
+#imgLab .il-sec{padding:10px;border-radius:10px;background:#11151e;border:1px solid #252e40;display:flex;flex-direction:column;gap:7px}
+#imgLab.il-light .il-sec{background:#f8fafc;border-color:#cbd5e1}
+#imgLab .il-sec h4{margin:0;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8}
+#imgLab .il-row{display:flex;align-items:center;gap:6px}
+#imgLab .il-row label{flex:1;display:flex;align-items:center;gap:5px;font-size:11.5px}
+#imgLab .il-row input[type=number]{width:66px;padding:4px 6px}
+#imgLab .il-row input[type=range]{flex:1;padding:0}
+#imgLab table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:10.5px}
+#imgLab th,#imgLab td{padding:4px 5px;border-bottom:1px solid #252e40;text-align:left}
+#imgLab.il-light th,#imgLab.il-light td{border-color:#e2e8f0}
+</style>
+
+<div id="imgLab">
+  <div class="il-bar">
+    <b id="ilBrand" style="font-size:14px;display:inline-flex;align-items:center;gap:7px"><span>🔬</span><span id="ilTitleTxt">Abscissa Görsel Analiz (ImageJ)</span></b>
+    <button type="button" class="pri" onclick="document.getElementById('ilFileInp').click()" id="ilLoadBtn">📂 Görsel Yükle</button>
+    <input type="file" id="ilFileInp" accept="image/*" style="display:none" />
+    <select id="ilSampleSel" onchange="ilLoadSample(this.value);this.value=''">
+      <option value="">Örnek Görüntü...</option>
+      <option value="droplet">💧 Damla (Contact Angle — 68°)</option>
+      <option value="superhydro">💧 Süperhidrofobik Damla (138°)</option>
+      <option value="cells">🧫 Hücre / Koloni Sayımı</option>
+      <option value="blot">📊 Western Blot Bantları</option>
+    </select>
+    <button type="button" onclick="ilMeasureActive()" id="ilMeasBtn" title="Seçili ROI'yi Ölç (Ctrl+M)">📏 Ölç (Measure)</button>
+    <button type="button" onclick="ilSendProfileToAbscissa()" id="ilProfBtn" title="Çizgi profilini Abscissa grafiğine aktar">📈 Profili Grafiğe Aktar</button>
+    <button type="button" onclick="ilExportPNG()" id="ilExpBtn">💾 Ölçümlü PNG</button>
+    <span style="flex:1"></span>
+    <span id="ilCursorInfo" style="font-family:monospace;font-size:11px;opacity:.75">x: — y: —</span>
+    <button type="button" onclick="toggleLanguage()" id="ilLangBtn">EN</button>
+    <button type="button" onclick="toggleTheme();syncImageLabTheme()" title="Tema">◐</button>
+    <button type="button" onclick="closeImageLab()" id="ilCloseBtn">✕ Kapat</button>
+  </div>
+
+  <div class="il-main">
+    <!-- Left ImageJ Tool Palette -->
+    <div class="il-tl" id="ilTools">
+      <button type="button" data-t="contact" class="act" title="Temas Açısı (Contact Angle — 3 Nokta: Sol taban, Sağ taban, Tepe)">💧</button>
+      <button type="button" data-t="line" title="Çizgi Ölçüm / Ölçek / Yoğunluk Profili">📏</button>
+      <button type="button" data-t="rect" title="Dikdörtgen ROI (Alan, Ortalama, IntDen, Western Blot)">▭</button>
+      <button type="button" data-t="ellipse" title="Elips / Daire ROI">◯</button>
+      <button type="button" data-t="angle" title="3-Nokta Açı Ölçer (°)">∠</button>
+      <button type="button" data-t="pan" title="Tuvali Kaydır (Tekerlek: Zoom)">✋</button>
+      <button type="button" onclick="ilClearOverlay()" title="Ölçümleri Temizle">🗑</button>
+    </div>
+
+    <!-- Center Interactive Image Canvas -->
+    <div class="il-stage" id="ilStage">
+      <canvas id="ilCanvas" style="max-width:100%;max-height:100%;box-shadow:0 20px 55px rgba(0,0,0,.5);border-radius:6px;cursor:crosshair"></canvas>
+      <div id="ilEmptyHint" style="position:absolute;text-align:center;pointer-events:none;opacity:.75;max-width:360px">
+        <div style="font-size:34px;margin-bottom:8px">🔬</div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px">Görsel Yükleyin veya Ctrl+V ile Yapıştırın</div>
+        <div style="font-size:11.5px;opacity:.8">Mikroskop, SEM/TEM, damlacık (Contact Angle), petri veya Western Blot fotoğrafı açabilir ya da üstten <b>Örnek Görüntü</b> seçebilirsiniz.</div>
+      </div>
+      <div id="ilToolHint" style="position:absolute;bottom:10px;left:12px;padding:5px 10px;border-radius:8px;background:rgba(15,23,42,.82);color:#e2e8f0;font-size:11px;pointer-events:none">
+        Temas Açısı: 1) Sol taban, 2) Sağ taban, 3) Damla tepesine tıklayın (noktaları sürükleyerek ince ayar yapabilirsiniz)
+      </div>
+    </div>
+
+    <!-- Right Analysis Controls & Results -->
+    <div class="il-rp">
+      <!-- Contact Angle Readout -->
+      <div id="ilContactBox" class="il-sec" style="border-color:rgba(20,184,166,.45)">
+        <h4>💧 Temas Açısı (Contact Angle)</h4>
+        <div id="ilContactReadout" style="font-family:monospace;font-size:12px;line-height:1.6">
+          Damla üzerinde 3 nokta seçin:<br><span style="opacity:.7">1. Sol taban · 2. Sağ taban · 3. Tepe</span>
+        </div>
+        <div class="il-row">
+          <button type="button" onclick="ilResetContact()" style="flex:1;font-size:11px">Sıfırla</button>
+          <button type="button" class="pri" onclick="ilAddContactResult()" style="flex:1;font-size:11px">+ Tabloya Ekle</button>
+        </div>
+      </div>
+
+      <!-- Set Scale Calibration -->
+      <div class="il-sec">
+        <h4>📐 Ölçek Kalibrasyonu (Set Scale)</h4>
+        <div class="il-row">
+          <label>Bilinen:<input type="number" id="ilScaleVal" value="100" step="any"></label>
+          <select id="ilScaleUnit" style="width:68px"><option value="µm">µm</option><option value="nm">nm</option><option value="mm">mm</option><option value="px">px</option></select>
+        </div>
+        <div class="il-row">
+          <button type="button" onclick="ilApplyScaleFromLine()" style="flex:1;font-size:11px">Çizgiden Kalibre Et</button>
+          <label style="flex:0;white-space:nowrap"><input type="checkbox" id="ilShowScaleBar"> Bar</label>
+        </div>
+        <div id="ilScaleStatus" style="font-family:monospace;font-size:10.5px;opacity:.75">Kalibrasyon: 1.00 px/px</div>
+      </div>
+
+      <!-- Image Adjustments & Fluorescence Channels -->
+      <div class="il-sec">
+        <h4>🎛 Görüntü &amp; Kanal Ayarları</h4>
+        <div class="il-row"><label>Parlaklık<input type="range" id="ilBright" min="-100" max="100" value="0" oninput="ilRender()"></label></div>
+        <div class="il-row"><label>Kontrast<input type="range" id="ilContrast" min="-100" max="100" value="0" oninput="ilRender()"></label></div>
+        <div class="il-row">
+          <select id="ilChannel" onchange="ilRender()" style="flex:1"><option value="rgb">RGB (Orijinal)</option><option value="gray">Gri Tonlama (8-bit)</option><option value="r">Kırmızı Kanal (R)</option><option value="g">Yeşil Kanal (G)</option><option value="b">Mavi Kanal (B)</option></select>
+          <label style="flex:0;white-space:nowrap"><input type="checkbox" id="ilInvert" onchange="ilRender()"> Invert</label>
+        </div>
+      </div>
+
+      <!-- Threshold & Analyze Particles -->
+      <div class="il-sec">
+        <h4>🧫 Eşikleme &amp; Parçacık Sayımı</h4>
+        <div class="il-row">
+          <label style="flex:0;white-space:nowrap"><input type="checkbox" id="ilThreshOn" onchange="ilRender()"> Eşikle</label>
+          <input type="range" id="ilThreshVal" min="0" max="255" value="128" oninput="ilRender()">
+          <span id="ilThreshNum" style="font-family:monospace;width:28px;text-align:right">128</span>
+        </div>
+        <div class="il-row">
+          <label style="flex:0;white-space:nowrap"><input type="checkbox" id="ilDarkObj" checked onchange="ilRender()"> Koyu nesne</label>
+          <button type="button" onclick="ilAutoOtsu()" style="flex:1;font-size:11px">Oto Otsu</button>
+        </div>
+        <div class="il-row">
+          <label>Min px²:<input type="number" id="ilMinArea" value="25" min="1"></label>
+          <button type="button" class="pri" onclick="ilAnalyzeParticles()" style="flex:1;font-size:11px">Parçacıkları Say</button>
+        </div>
+        <div id="ilPartSummary" style="font-family:monospace;font-size:11px;opacity:.85"></div>
+      </div>
+
+      <!-- Results Table + Send to Abscissa -->
+      <div class="il-sec">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h4>📋 Ölçüm Sonuçları (<span id="ilResCount">0</span>)</h4>
+          <button type="button" onclick="ilResults=[];ilRenderResults();" style="padding:2px 6px;font-size:10px">Temizle</button>
+        </div>
+        <div style="max-height:140px;overflow-y:auto">
+          <table><thead><tr><th>#</th><th>Tip</th><th>Değer</th><th>Mean</th></tr></thead><tbody id="ilResBody"></tbody></table>
+        </div>
+        <button type="button" class="pri" onclick="ilSendResultsToAbscissa()" style="width:100%;font-size:11.5px">📊 Tabloyu Abscissa'ya Aktar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const cv=$('ilCanvas'),c=cv.getContext('2d');
+let ilFromWelcome=false,ilImg=null,ilTool='contact',ilScale={pxPerUnit:1,unit:'px'};
+let ilContactPts=[],ilAnglePts=[],ilRoi=null,ilParticles=[],ilResults=[],ilDragPt=-1,ilDrawStart=null,ilZoom=1;
+window.ilResults=ilResults;
+
+window.syncImageLabTheme=()=>{const el=$('imgLab');if(el)el.classList.toggle('il-light',!document.documentElement.classList.contains('dark'));};
+window.syncImageLabLang=()=>{
+ const tr=state.lang==='tr';
+ const set=(id,t)=>{const el=$(id);if(el)el.textContent=t;};
+ set('ilTitleTxt',tr?'Abscissa Görsel Analiz (ImageJ)':'Abscissa Image Analysis (ImageJ)');
+ set('ilLoadBtn',tr?'📂 Görsel Yükle':'📂 Load Image');
+ set('ilMeasBtn',tr?'📏 Ölç (Measure)':'📏 Measure');
+ set('ilProfBtn',tr?'📈 Profili Grafiğe Aktar':'📈 Plot Profile → Graph');
+ set('ilExpBtn',tr?'💾 Ölçümlü PNG':'💾 Export PNG');
+ set('ilLangBtn',tr?'EN':'TR');
+ set('ilCloseBtn',tr?'✕ Kapat':'✕ Close');
+};
+window.welcomeOpenImageLab=(presetTool)=>{
+ closeWelcomeOverlay(true);
+ openImageLab(true,presetTool);
+};
+window.openImageLab=(fromWlc,presetTool)=>{
+ ilFromWelcome=!!fromWlc;
+ $('imgLab').classList.add('on');
+ syncImageLabTheme();syncImageLabLang();
+ if(presetTool==='contact'){ilSetTool('contact');if(!ilImg)ilLoadSample('droplet');}
+ else if(presetTool==='particles'){ilSetTool('rect');if(!ilImg)ilLoadSample('cells');}
+};
+window.closeImageLab=()=>{
+ $('imgLab').classList.remove('on');
+ if(ilFromWelcome){ilFromWelcome=false;if(typeof openWelcomeOverlay==='function')openWelcomeOverlay();}
+};
+
+function ilSetTool(t){
+ ilTool=t;
+ document.querySelectorAll('#ilTools button[data-t]').forEach(b=>b.classList.toggle('act',b.dataset.t===t));
+ const hints={
+  contact:'Temas Açısı: 1) Sol taban, 2) Sağ taban, 3) Damla tepesine tıklayın (noktalar sürüklenebilir)',
+  line:'Çizgi: Ölçmek, Ölçek Kalibrasyonu veya Yoğunluk Profili için sürükleyin',
+  rect:'Dikdörtgen ROI: Sürükleyip alan seçin, sonra "Ölç" (Ctrl+M) tıklayın',
+  ellipse:'Elips ROI: Sürükleyip dairesel/eliptik alan seçin, sonra "Ölç" tıklayın',
+  angle:'3-Nokta Açı: 1) Kol 1, 2) Köşe (Vertex), 3) Kol 2 noktalarına tıklayın',
+  pan:'Tekerlek ile yakınlaştırın'
+ };
+ $('ilToolHint').textContent=hints[t]||'';
+ ilRender();
+}
+$('ilTools').onclick=e=>{const b=e.target.closest('button[data-t]');if(b)ilSetTool(b.dataset.t);};
+
+window.ilClearOverlay=()=>{ilContactPts=[];ilAnglePts=[];ilRoi=null;ilParticles=[];$('ilPartSummary').textContent='';updateContactReadout();ilRender();};
+window.ilResetContact=()=>{ilContactPts=[];updateContactReadout();ilRender();};
+window.ilSetContactPts=(pts)=>{ilContactPts=pts||[];updateContactReadout();ilRender();return computeContactAngle();};
+window.ilGetParticleCount=()=>ilParticles.length;
+
+function setLoadedImage(img){
+ ilImg=img;ilZoom=1;ilClearOverlay();
+ $('ilEmptyHint').style.display='none';
+ cv.width=img.naturalWidth||img.width||640;cv.height=img.naturalHeight||img.height||440;
+ ilRender();
+}
+$('ilFileInp').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ const fr=new FileReader();
+ fr.onload=()=>{const im=new Image();im.onload=()=>setLoadedImage(im);im.src=fr.result;};
+ fr.readAsDataURL(f);e.target.value='';
+};
+document.addEventListener('paste',e=>{
+ if(!$('imgLab').classList.contains('on'))return;
+ const it=[...(e.clipboardData?.items||[])].find(x=>x.type&&x.type.startsWith('image/'));
+ if(!it)return;
+ const f=it.getAsFile();if(!f)return;
+ const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>setLoadedImage(im);im.src=fr.result;};fr.readAsDataURL(f);
+});
+
+// Built-in Synthetic Scientific Sample Images (Droplet, Superhydrophobic, Cells, Western Blot)
+window.ilLoadSample=kind=>{
+ if(!kind)return;
+ const off=document.createElement('canvas');off.width=720;off.height=460;const g=off.getContext('2d');
+ if(kind=='droplet'||kind=='superhydro'){
+  g.fillStyle='#e2e8f0';g.fillRect(0,0,720,460);
+  g.fillStyle='#334155';g.fillRect(0,330,720,130);
+  g.fillStyle='#0f172a';
+  if(kind=='droplet'){
+   // Exact spherical cap with theta ~ 68 deg (base D=280, R=151, h=96)
+   const cx=360,by=330,D=280,theta=68*Math.PI/180,R=(D/2)/Math.sin(theta),cy=by+R*Math.cos(theta);
+   g.save();g.beginPath();g.rect(0,0,720,by);g.clip();
+   g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.fill();g.restore();
+  }else{
+   // Superhydrophobic droplet theta ~ 138 deg
+   const cx=360,by=330,theta=138*Math.PI/180,R=118,cy=by+R*Math.cos(theta);
+   g.save();g.beginPath();g.rect(0,0,720,by);g.clip();
+   g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.fill();g.restore();
+  }
+  ilSetTool('contact');
+ }else if(kind=='cells'){
+  g.fillStyle='#f1f5f9';g.fillRect(0,0,720,460);
+  let s=42;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+  for(let i=0;i<34;i++){
+   const x=55+rnd()*610,y=50+rnd()*360,rx=9+rnd()*14,ry=8+rnd()*12;
+   g.fillStyle='#1e293b';g.beginPath();g.ellipse(x,y,rx,ry,rnd()*3,0,Math.PI*2);g.fill();
+  }
+  g.fillStyle='#0f172a';g.fillRect(570,420,100,6);g.font='bold 12px Inter,sans-serif';g.fillText('100 µm',595,412);
+ }else if(kind=='blot'){
+  g.fillStyle='#f8fafc';g.fillRect(0,0,720,460);
+  const ops=[0.22,0.45,0.72,0.92,0.58];
+  ops.forEach((op,i)=>{
+   const x=110+i*115;
+   g.fillStyle=`rgba(15,23,42,${op})`;g.beginPath();g.roundRect(x,125,74,26,10);g.fill();
+   g.fillStyle='rgba(15,23,42,0.85)';g.beginPath();g.roundRect(x,275,74,24,9);g.fill();
+  });
+  g.fillStyle='#475569';g.font='14px Inter,sans-serif';g.fillText('Target Protein (55 kDa)',16,143);g.fillText('β-Actin (42 kDa)',16,292);
+  ilSetTool('rect');
+ }
+ const im=new Image();im.onload=()=>setLoadedImage(im);im.src=off.toDataURL('image/png');
+};
+
+function getProcessedImageData(){
+ if(!ilImg)return null;
+ const w=cv.width,h=cv.height;
+ const off=document.createElement('canvas');off.width=w;off.height=h;
+ const oc=off.getContext('2d');oc.drawImage(ilImg,0,0,w,h);
+ const id=oc.getImageData(0,0,w,h),d=id.data;
+ const br=+$('ilBright').value||0,co=+$('ilContrast').value||0,ch=$('ilChannel').value,inv=$('ilInvert').checked;
+ const cf=(259*(co+255))/(255*(259-co));
+ const clamp=v=>v<0?0:v>255?255:v;
+ for(let i=0;i<d.length;i+=4){
+  let r=clamp(cf*(d[i]-128)+128+br),g=clamp(cf*(d[i+1]-128)+128+br),b=clamp(cf*(d[i+2]-128)+128+br);
+  if(inv){r=255-r;g=255-g;b=255-b;}
+  if(ch=='gray'){const v=0.299*r+0.587*g+0.114*b;r=g=b=v;}
+  else if(ch=='r'){g=0;b=0;}else if(ch=='g'){r=0;b=0;}else if(ch=='b'){r=0;g=0;}
+  d[i]=r;d[i+1]=g;d[i+2]=b;
+ }
+ return id;
+}
+
+function computeContactAngle(){
+ if(ilContactPts.length<3)return null;
+ const[pL,pR,pA]=ilContactPts;
+ const dx=pR[0]-pL[0],dy=pR[1]-pL[1],D=Math.hypot(dx,dy);
+ if(D<2)return null;
+ const ux=dx/D,uy=dy/D,nx=-uy,ny=ux;
+ // Signed height perpendicular to baseline (ensure positive upward toward pA)
+ let h=(pA[0]-pL[0])*nx+(pA[1]-pL[1])*ny;
+ const dir=h>=0?1:-1;
+ h=Math.abs(h);
+ const thetaRad=2*Math.atan2(2*h,D);
+ const thetaDeg=thetaRad*180/Math.PI;
+ // Fitted circle center & radius for spherical cap
+ const sinT=Math.sin(thetaRad);
+ const R=sinT>1e-4?(D/2)/sinT:1e6;
+ const mx=(pL[0]+pR[0])/2,my=(pL[1]+pR[1])/2;
+ const distCenter=R*Math.cos(thetaRad);
+ const cx=mx-dir*nx*distCenter,cy=my-dir*ny*distCenter;
+ return{D,h,thetaDeg,thetaRad,R,cx,cy,pL,pR,pA,ux,uy,nx:nx*dir,ny:ny*dir};
+}
+
+function updateContactReadout(){
+ const box=$('ilContactReadout');if(!box)return;
+ const ca=computeContactAngle();
+ if(!ca){
+  box.innerHTML=`Damla üzerinde 3 nokta seçin (${ilContactPts.length}/3):<br><span style="opacity:.7">1. Sol taban · 2. Sağ taban · 3. Tepe</span>`;
+  return;
+ }
+ const sc=ilScale.pxPerUnit||1,u=ilScale.unit;
+ const cls=ca.thetaDeg<90?'Hidrofilik':'Hidrofobik'+(ca.thetaDeg>=150?' (Süperhidrofobik)':'');
+ box.innerHTML=`<div style="font-size:15px;font-weight:800;color:#2dd4bf">θ = ${ca.thetaDeg.toFixed(2)}°</div>`+
+  `<div>Taban (D): ${(ca.D/sc).toFixed(2)} ${u} · Yükseklik (h): ${(ca.h/sc).toFixed(2)} ${u}</div>`+
+  `<div style="opacity:.75">Yüzey: <b>${cls}</b></div>`;
+}
+
+window.ilAddContactResult=()=>{
+ const ca=computeContactAngle();if(!ca){showToast('Önce damla üzerinde 3 nokta seçin');return;}
+ ilResults.push({type:'Contact Angle',val:ca.thetaDeg.toFixed(2)+'°',num:ca.thetaDeg,mean:+(ca.D/(ilScale.pxPerUnit||1)).toFixed(2),extra:ca});
+ ilRenderResults();showToast(`Temas açısı eklendi: ${ca.thetaDeg.toFixed(2)}°`);
+};
+
+window.ilRender=()=>{
+ if(!ilImg)return;
+ $('ilThreshNum').textContent=$('ilThreshVal').value;
+ const id=getProcessedImageData();if(!id)return;
+ if($('ilThreshOn').checked){
+  const th=+$('ilThreshVal').value,dark=$('ilDarkObj').checked,d=id.data;
+  for(let i=0;i<d.length;i+=4){
+   const g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+   if(dark?(g<=th):(g>=th)){d[i]=239;d[i+1]=68;d[i+2]=68;}
+  }
+ }
+ c.putImageData(id,0,0);
+
+ // Draw ROI
+ if(ilRoi){
+  c.save();c.strokeStyle='#38bdf8';c.lineWidth=2;
+  if(ilRoi.type=='line'){
+   c.beginPath();c.moveTo(ilRoi.x1,ilRoi.y1);c.lineTo(ilRoi.x2,ilRoi.y2);c.stroke();
+   const L=Math.hypot(ilRoi.x2-ilRoi.x1,ilRoi.y2-ilRoi.y1)/(ilScale.pxPerUnit||1);
+   c.fillStyle='#0f172a';c.fillRect((ilRoi.x1+ilRoi.x2)/2-34,(ilRoi.y1+ilRoi.y2)/2-22,76,18);
+   c.fillStyle='#38bdf8';c.font='bold 11px monospace';c.fillText(`${L.toFixed(1)} ${ilScale.unit}`,(ilRoi.x1+ilRoi.x2)/2-28,(ilRoi.y1+ilRoi.y2)/2-9);
+  }else if(ilRoi.type=='rect'){
+   c.fillStyle='rgba(56,189,248,0.12)';c.fillRect(ilRoi.x,ilRoi.y,ilRoi.w,ilRoi.h);c.strokeRect(ilRoi.x,ilRoi.y,ilRoi.w,ilRoi.h);
+  }else if(ilRoi.type=='ellipse'){
+   c.fillStyle='rgba(56,189,248,0.12)';c.beginPath();c.ellipse(ilRoi.x+ilRoi.w/2,ilRoi.y+ilRoi.h/2,Math.abs(ilRoi.w/2),Math.abs(ilRoi.h/2),0,0,Math.PI*2);c.fill();c.stroke();
+  }
+  c.restore();
+ }
+
+ // Draw Contact Angle overlay (Baseline + Fitted Arc + Tangents + Angle Readout)
+ if(ilContactPts.length){
+  c.save();
+  const ca=computeContactAngle();
+  if(ca){
+   // Baseline
+   c.strokeStyle='#f59e0b';c.lineWidth=2;c.setLineDash([6,4]);
+   c.beginPath();c.moveTo(ca.pL[0]-ca.ux*50,ca.pL[1]-ca.uy*50);c.lineTo(ca.pR[0]+ca.ux*50,ca.pR[1]+ca.uy*50);c.stroke();
+   c.setLineDash([]);
+   // Fitted circular cap arc
+   const aL=Math.atan2(ca.pL[1]-ca.cy,ca.pL[0]-ca.cx),aR=Math.atan2(ca.pR[1]-ca.cy,ca.pR[0]-ca.cx);
+   const midA=Math.atan2(ca.pA[1]-ca.cy,ca.pA[0]-ca.cx);
+   const normA=a=>((a%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+   const dCW=(normA(aR)-normA(aL)+Math.PI*2)%(Math.PI*2),dMid=(normA(midA)-normA(aL)+Math.PI*2)%(Math.PI*2);
+   c.strokeStyle='#2dd4bf';c.lineWidth=2.5;c.beginPath();c.arc(ca.cx,ca.cy,ca.R,aL,aR,dMid>dCW);c.stroke();
+   // Tangent lines at left & right contact points
+   const tLen=Math.min(90,ca.D*0.55);
+   const txL=ca.ux*Math.cos(ca.thetaRad)+ca.nx*Math.sin(ca.thetaRad),tyL=ca.uy*Math.cos(ca.thetaRad)+ca.ny*Math.sin(ca.thetaRad);
+   const txR=-ca.ux*Math.cos(ca.thetaRad)+ca.nx*Math.sin(ca.thetaRad),tyR=-ca.uy*Math.cos(ca.thetaRad)+ca.ny*Math.sin(ca.thetaRad);
+   c.strokeStyle='#ef4444';c.lineWidth=2.2;
+   c.beginPath();c.moveTo(ca.pL[0],ca.pL[1]);c.lineTo(ca.pL[0]+txL*tLen,ca.pL[1]+tyL*tLen);c.stroke();
+   c.beginPath();c.moveTo(ca.pR[0],ca.pR[1]);c.lineTo(ca.pR[0]+txR*tLen,ca.pR[1]+tyR*tLen);c.stroke();
+   // Angle Badge
+   c.fillStyle='rgba(15,23,42,0.88)';c.beginPath();c.roundRect(ca.pA[0]-52,ca.pA[1]-36,104,24,6);c.fill();
+   c.fillStyle='#2dd4bf';c.font='bold 13px monospace';c.textAlign='center';c.fillText(`θ = ${ca.thetaDeg.toFixed(1)}°`,ca.pA[0],ca.pA[1]-20);
+  }
+  ilContactPts.forEach((p,idx)=>{
+   c.fillStyle=idx==2?'#2dd4bf':'#f59e0b';c.strokeStyle='#fff';c.lineWidth=2;
+   c.beginPath();c.arc(p[0],p[1],6,0,Math.PI*2);c.fill();c.stroke();
+  });
+  c.restore();
+ }
+
+ // Draw 3-Point Angle tool
+ if(ilAnglePts.length){
+  c.save();c.strokeStyle='#a855f7';c.lineWidth=2.2;
+  c.beginPath();c.moveTo(ilAnglePts[0][0],ilAnglePts[0][1]);
+  for(let i=1;i<ilAnglePts.length;i++)c.lineTo(ilAnglePts[i][0],ilAnglePts[i][1]);
+  c.stroke();
+  if(ilAnglePts.length===3){
+   const[a,v,b]=ilAnglePts,v1=[a[0]-v[0],a[1]-v[1]],v2=[b[0]-v[0],b[1]-v[1]];
+   const ang=Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/((Math.hypot(...v1)*Math.hypot(...v2))||1))))*180/Math.PI;
+   c.fillStyle='rgba(15,23,42,0.88)';c.fillRect(v[0]+8,v[1]-22,68,20);
+   c.fillStyle='#e879f9';c.font='bold 12px monospace';c.fillText(ang.toFixed(1)+'°',v[0]+14,v[1]-8);
+  }
+  ilAnglePts.forEach(p=>{c.fillStyle='#a855f7';c.strokeStyle='#fff';c.lineWidth=1.5;c.beginPath();c.arc(p[0],p[1],5,0,Math.PI*2);c.fill();c.stroke();});
+  c.restore();
+ }
+
+ // Draw Detected Particles
+ if(ilParticles.length){
+  c.save();c.strokeStyle='#10b981';c.fillStyle='#10b981';c.lineWidth=1.5;c.font='bold 10px monospace';
+  ilParticles.forEach((p,i)=>{c.strokeRect(p.x0,p.y0,p.x1-p.x0+1,p.y1-p.y0+1);c.fillText(String(i+1),p.cx-4,p.cy+3);});
+  c.restore();
+ }
+
+ // Optional Scale Bar
+ if($('ilShowScaleBar').checked&&ilScale.pxPerUnit>0){
+  const barU=+$('ilScaleVal').value||100,barPx=Math.min(cv.width*0.4,barU*ilScale.pxPerUnit);
+  c.save();c.fillStyle='rgba(15,23,42,0.75)';c.fillRect(cv.width-barPx-28,cv.height-38,barPx+18,28);
+  c.fillStyle='#fff';c.fillRect(cv.width-barPx-19,cv.height-18,barPx,4);
+  c.font='bold 11px Inter,sans-serif';c.textAlign='center';c.fillText(`${barU} ${ilScale.unit}`,cv.width-barPx/2-19,cv.height-23);
+  c.restore();
+ }
+};
+
+function canvasPt(e){
+ const r=cv.getBoundingClientRect();
+ return[(e.clientX-r.left)*(cv.width/r.width),(e.clientY-r.top)*(cv.height/r.height)];
+}
+cv.addEventListener('pointerdown',e=>{
+ if(!ilImg)return;
+ const p=canvasPt(e);
+ if(ilTool=='contact'){
+  const hit=ilContactPts.findIndex(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<12);
+  if(hit>=0){ilDragPt=hit;cv.setPointerCapture(e.pointerId);return;}
+  if(ilContactPts.length>=3)ilContactPts=[];
+  ilContactPts.push(p);updateContactReadout();ilRender();return;
+ }
+ if(ilTool=='angle'){
+  if(ilAnglePts.length>=3)ilAnglePts=[];
+  ilAnglePts.push(p);ilRender();return;
+ }
+ if(ilTool=='line'||ilTool=='rect'||ilTool=='ellipse'){
+  ilDrawStart=p;cv.setPointerCapture(e.pointerId);
+ }
+});
+cv.addEventListener('pointermove',e=>{
+ if(!ilImg)return;
+ const p=canvasPt(e);
+ $('ilCursorInfo').textContent=`x: ${Math.round(p[0])}  y: ${Math.round(p[1])}`;
+ if(ilDragPt>=0){ilContactPts[ilDragPt]=p;updateContactReadout();ilRender();return;}
+ if(ilDrawStart){
+  if(ilTool=='line')ilRoi={type:'line',x1:ilDrawStart[0],y1:ilDrawStart[1],x2:p[0],y2:p[1]};
+  else ilRoi={type:ilTool,x:Math.min(ilDrawStart[0],p[0]),y:Math.min(ilDrawStart[1],p[1]),w:Math.abs(p[0]-ilDrawStart[0]),h:Math.abs(p[1]-ilDrawStart[1])};
+  ilRender();
+ }
+});
+cv.addEventListener('pointerup',()=>{ilDragPt=-1;ilDrawStart=null;});
+
+window.ilApplyScaleFromLine=()=>{
+ if(!ilRoi||ilRoi.type!='line'){showToast('Önce Çizgi (📏) aracıyla scale bar üzerine çizgi çizin');return;}
+ const px=Math.hypot(ilRoi.x2-ilRoi.x1,ilRoi.y2-ilRoi.y1),val=+$('ilScaleVal').value||100,u=$('ilScaleUnit').value;
+ if(px<2)return;
+ ilScale={pxPerUnit:px/val,unit:u};
+ $('ilScaleStatus').textContent=`Kalibrasyon: ${ilScale.pxPerUnit.toFixed(2)} px/${u}`;
+ updateContactReadout();ilRender();showToast(`Ölçek kalibre edildi: ${val} ${u}`);
+};
+
+window.ilAutoOtsu=()=>{
+ const id=getProcessedImageData();if(!id)return;
+ const hist=new Int32Array(256),d=id.data,total=id.width*id.height;
+ for(let i=0;i<d.length;i+=4)hist[Math.round(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])]++;
+ let sum=0;for(let t=0;t<256;t++)sum+=t*hist[t];
+ let sumB=0,wB=0,maxVar=0,th=128;
+ for(let t=0;t<256;t++){
+  wB+=hist[t];if(!wB)continue;const wF=total-wB;if(!wF)break;
+  sumB+=t*hist[t];const mB=sumB/wB,mF=(sum-sumB)/wF,v=wB*wF*(mB-mF)*(mB-mF);
+  if(v>maxVar){maxVar=v;th=t;}
+ }
+ $('ilThreshVal').value=th;$('ilThreshOn').checked=true;ilRender();
+ showToast(`Otsu eşik değeri: ${th}`);
+};
+
+window.ilAnalyzeParticles=()=>{
+ const id=getProcessedImageData();if(!id)return;
+ const w=id.width,h=id.height,d=id.data,th=+$('ilThreshVal').value,dark=$('ilDarkObj').checked,minA=+$('ilMinArea').value||25;
+ const bin=new Uint8Array(w*h),vis=new Uint8Array(w*h);
+ for(let i=0;i<w*h;i++){const g=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];bin[i]=(dark?(g<=th):(g>=th))?1:0;}
+ const parts=[],q=new Int32Array(w*h);
+ for(let i=0;i<w*h;i++){
+  if(!bin[i]||vis[i])continue;
+  let qh=0,qt=0,area=0,sx=0,sy=0,x0=w,y0=h,x1=0,y1=0;
+  vis[i]=1;q[qt++]=i;
+  while(qh<qt){
+   const cur=q[qh++],cx=cur%w,cy=(cur-cx)/w;
+   area++;sx+=cx;sy+=cy;if(cx<x0)x0=cx;if(cx>x1)x1=cx;if(cy<y0)y0=cy;if(cy>y1)y1=cy;
+   if(cx>0&&bin[cur-1]&&!vis[cur-1]){vis[cur-1]=1;q[qt++]=cur-1;}
+   if(cx<w-1&&bin[cur+1]&&!vis[cur+1]){vis[cur+1]=1;q[qt++]=cur+1;}
+   if(cy>0&&bin[cur-w]&&!vis[cur-w]){vis[cur-w]=1;q[qt++]=cur-w;}
+   if(cy<h-1&&bin[cur+w]&&!vis[cur+w]){vis[cur+w]=1;q[qt++]=cur+w;}
+  }
+  if(area>=minA)parts.push({area,cx:sx/area,cy:sy/area,x0,y0,x1,y1});
+ }
+ ilParticles=parts;
+ const sc=ilScale.pxPerUnit||1,avgA=parts.length?(parts.reduce((a,p)=>a+p.area,0)/parts.length)/(sc*sc):0;
+ $('ilPartSummary').innerHTML=`Bulunan: <b>${parts.length}</b> · Ort. Alan: <b>${avgA.toFixed(1)} ${ilScale.unit}²</b> <button type="button" onclick="ilSendParticlesToAbscissa()" style="margin-top:4px;width:100%;font-size:10.5px">📊 Boyut Dağılımını Grafiğe Aktar</button>`;
+ ilRender();
+};
+
+window.ilMeasureActive=()=>{
+ if(ilTool=='contact'&&ilContactPts.length===3){ilAddContactResult();return;}
+ if(ilTool=='angle'&&ilAnglePts.length===3){
+  const[a,v,b]=ilAnglePts,v1=[a[0]-v[0],a[1]-v[1]],v2=[b[0]-v[0],b[1]-v[1]];
+  const ang=Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/((Math.hypot(...v1)*Math.hypot(...v2))||1))))*180/Math.PI;
+  ilResults.push({type:'Angle',val:ang.toFixed(2)+'°',num:ang,mean:0});ilRenderResults();return;
+ }
+ if(!ilRoi){showToast('Önce bir ROI (Çizgi, Dikdörtgen veya Elips) çizin');return;}
+ const id=getProcessedImageData();if(!id)return;
+ const sc=ilScale.pxPerUnit||1;
+ if(ilRoi.type=='line'){
+  const L=Math.hypot(ilRoi.x2-ilRoi.x1,ilRoi.y2-ilRoi.y1)/sc;
+  ilResults.push({type:'Length',val:`${L.toFixed(2)} ${ilScale.unit}`,num:L,mean:0});ilRenderResults();return;
+ }
+ const x0=Math.max(0,Math.floor(ilRoi.x)),y0=Math.max(0,Math.floor(ilRoi.y)),x1=Math.min(id.width-1,Math.ceil(ilRoi.x+ilRoi.w)),y1=Math.min(id.height-1,Math.ceil(ilRoi.y+ilRoi.h));
+ const vals=[],cx=(x0+x1)/2,cy=(y0+y1)/2,rx=Math.max(1,(x1-x0)/2),ry=Math.max(1,(y1-y0)/2);
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+  if(ilRoi.type=='ellipse'&&((x-cx)/rx)**2+((y-cy)/ry)**2>1)continue;
+  const p=(y*id.width+x)*4;vals.push(0.299*id.data[p]+0.587*id.data[p+1]+0.114*id.data[p+2]);
+ }
+ if(!vals.length)return;
+ const mean=vals.reduce((a,b)=>a+b,0)/vals.length,area=vals.length/(sc*sc);
+ ilResults.push({type:ilRoi.type=='rect'?'Rect ROI':'Ellipse ROI',val:`${area.toFixed(1)} ${ilScale.unit}²`,num:area,mean:+mean.toFixed(2)});
+ ilRenderResults();
+};
+
+function ilRenderResults(){
+ $('ilResCount').textContent=String(ilResults.length);
+ $('ilResBody').innerHTML=ilResults.map((r,i)=>`<tr><td>${i+1}</td><td>${r.type}</td><td>${r.val}</td><td>${r.mean}</td></tr>`).join('');
+}
+
+window.ilSendProfileToAbscissa=()=>{
+ if(!ilRoi||ilRoi.type!='line'){showToast('Profil için önce Çizgi (📏) aracıyla çizgi çizin');return;}
+ const id=getProcessedImageData();if(!id)return;
+ const distPx=Math.hypot(ilRoi.x2-ilRoi.x1,ilRoi.y2-ilRoi.y1),N=Math.max(10,Math.min(400,Math.round(distPx))),sc=ilScale.pxPerUnit||1;
+ const xs=[],ys=[];
+ for(let i=0;i<=N;i++){
+  const t=i/N,x=Math.round(ilRoi.x1+(ilRoi.x2-ilRoi.x1)*t),y=Math.round(ilRoi.y1+(ilRoi.y2-ilRoi.y1)*t);
+  if(x<0||x>=id.width||y<0||y>=id.height)continue;
+  const p=(y*id.width+x)*4;
+  xs.push(+(t*distPx/sc).toFixed(3));
+  ys.push(+(0.299*id.data[p]+0.587*id.data[p+1]+0.114*id.data[p+2]).toFixed(2));
+ }
+ ilFromWelcome=false;closeImageLab();
+ state.columns=[
+  {letter:'A',designation:'X',longName:'Mesafe',units:ilScale.unit,comments:'Plot Profile',data:xs},
+  {letter:'B',designation:'Y',longName:'Gri Yoğunluk',units:'a.u.',comments:'0–255',data:ys}
+ ];
+ state.plotType='line';state.style.title='Yoğunluk Profili (Plot Profile)';state.style.xLabel=`Mesafe (${ilScale.unit})`;state.style.yLabel='Yoğunluk (0–255)';
+ renderAll();showToast('Yoğunluk profili Abscissa grafiğine aktarıldı');
+};
+
+window.ilSendParticlesToAbscissa=()=>{
+ if(!ilParticles.length)return;
+ const sc=ilScale.pxPerUnit||1;
+ const xs=ilParticles.map((_,i)=>i+1),areas=ilParticles.map(p=>+(p.area/(sc*sc)).toFixed(2)),diams=ilParticles.map(p=>+(2*Math.sqrt(p.area/Math.PI)/sc).toFixed(2));
+ ilFromWelcome=false;closeImageLab();
+ state.columns=[
+  {letter:'A',designation:'X',longName:'Parçacık #',units:'#',comments:'',data:xs},
+  {letter:'B',designation:'Y',longName:'Çap',units:ilScale.unit,comments:'Eşdeğer çap',data:diams},
+  {letter:'C',designation:'Y',longName:'Alan',units:ilScale.unit+'²',comments:'',data:areas}
+ ];
+ state.plotType='histogram';state.style.title=`Parçacık Boyut Dağılımı (N=${ilParticles.length})`;state.style.xLabel=`Çap (${ilScale.unit})`;state.style.yLabel='Frekans';
+ renderAll();showToast(`${ilParticles.length} parçacık Abscissa'ya aktarıldı`);
+};
+
+window.ilSendResultsToAbscissa=()=>{
+ if(!ilResults.length){showToast('Önce en az 1 ölçüm yapın');return;}
+ ilFromWelcome=false;closeImageLab();
+ state.columns=[
+  {letter:'A',designation:'X',longName:'Ölçüm',units:'',comments:'',data:ilResults.map((r,i)=>`#${i+1} ${r.type}`)},
+  {letter:'B',designation:'Y',longName:'Değer',units:'',comments:'',data:ilResults.map(r=>+Number(r.num||0).toFixed(3))},
+  {letter:'C',designation:'Y',longName:'Ortalama Yoğunluk',units:'a.u.',comments:'',data:ilResults.map(r=>+Number(r.mean||0).toFixed(2))}
+ ];
+ state.plotType='bar';state.style.title='Görsel Analiz Ölçümleri';state.style.xLabel='Ölçüm';state.style.yLabel='Değer';
+ renderAll();showToast('Ölçüm tablosu Abscissa çalışma kitabına aktarıldı');
+};
+
+window.ilExportPNG=()=>{
+ if(!ilImg){showToast('Önce bir görsel yükleyin');return;}
+ const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='abscissa_gorsel_analiz.png';a.click();
+};
+
+document.addEventListener('keydown',e=>{
+ if(!$('imgLab').classList.contains('on'))return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='m'){e.preventDefault();ilMeasureActive();}
+ if(e.key==='Escape')closeImageLab();
+});
+})();
+</script>
 
 </body>
 </html>
