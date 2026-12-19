@@ -2453,6 +2453,7 @@ function applyLanguage() {
   if (typeof refreshWelcomeResumeCard === 'function') refreshWelcomeResumeCard();
   if (typeof renderBooksExplorer === 'function') renderBooksExplorer();
   if (typeof updateActiveBookTabLabels === 'function') updateActiveBookTabLabels();
+  if (typeof syncStudioLang === 'function') syncStudioLang();
 
   const badgeEN = document.getElementById('langBadgeEN');
   const badgeTR = document.getElementById('langBadgeTR');
@@ -6898,6 +6899,7 @@ function openWelcomeOverlay() {
   if (typeof refreshWelcomeResumeCard === 'function') refreshWelcomeResumeCard();
   if (typeof renderBooksExplorer === 'function') renderBooksExplorer();
   if (typeof updateActiveBookTabLabels === 'function') updateActiveBookTabLabels();
+  if (typeof syncStudioLang === 'function') syncStudioLang();
   ov.classList.add('on');
 }
 
@@ -7739,7 +7741,11 @@ window.addEventListener('DOMContentLoaded', () => {
 <div id="stu">
  <div class="bar"><b>Stüdyo</b>
   <button id="tbS" onclick="studioMode('schema')">🧬 Şema Stüdyosu</button><button id="tbB" onclick="studioMode('bioart')">🎨 NIH BioArt</button><button id="tbC" onclick="studioMode('chem')">⚗️ Kimyasal Yapı (SMILES)</button>
-  <span style="flex:1"></span><button onclick="scToggleHelpModal()" title="Klavye Kısayolları (?)">? Kısayollar</button><button onclick="closeStudio()">✕ Kapat</button></div>
+  <span style="flex:1"></span>
+  <button id="stuLangBtn" onclick="toggleLanguage()" title="Dil / Language">EN</button>
+  <button id="stuThemeBtn" onclick="toggleTheme();syncStudioTheme();" title="Açık / Koyu Tema">◐</button>
+  <button id="stuHelpBtn" onclick="scToggleHelpModal()" title="Klavye Kısayolları (?)">? Kısayollar</button>
+  <button id="stuCloseBtn" onclick="closeStudio()">✕ Kapat</button></div>
  <div id="pS" class="pane af">
  <div class="tl" id="tl"></div>
  <div class="cv">
@@ -7787,7 +7793,7 @@ window.addEventListener('DOMContentLoaded', () => {
   </div>
  </div>
  <div class="rp">
-  <div class="tabs"><button data-t="tpr" class="act">Özellikler</button><button data-t="tly">Katmanlar</button><button data-t="thi">Geçmiş</button><button data-t="tlb">Kütüphane</button></div>
+  <div class="tabs" style="gap:5px;padding:6px 8px"><button data-t="tpr" class="act">Özellikler</button><button data-t="tly">Katmanlar</button><button data-t="thi">Geçmiş</button><button data-t="tlb">Kütüphane</button></div>
   <div id="tpr" class="tp">
    <div id="prDoc">
      <h4>Belge &amp; Artboard'lar</h4>
@@ -7975,6 +7981,24 @@ window.addEventListener('DOMContentLoaded', () => {
 #pC .kv b{color:#60a5fa!important}
 #pC .stage{align-items:center!important;padding:24px!important}
 #pC .stage svg{border-radius:14px!important;border:1px solid #303b52!important;box-shadow:0 24px 60px -12px rgba(0,0,0,.55)!important}
+#pS .rp{width:274px!important}
+#pS .tabs{display:flex;gap:5px!important;padding:6px 8px!important}
+#pS .tabs button{flex:1;padding:5px 4px!important;font-size:11px!important;border-radius:7px!important;white-space:nowrap}
+#stu.stu-light{color-scheme:light;background:#eef2f7!important;color:#0f172a!important}
+#stu.stu-light .bar{background:#ffffff!important;border-bottom-color:#cbd5e1!important;color:#0f172a!important}
+#stu.stu-light .bar b{color:#0f172a!important}
+#stu.stu-light .bar button{background:#f1f5f9!important;border-color:#cbd5e1!important;color:#334155!important}
+#stu.stu-light .bar button.act{background:linear-gradient(135deg,#2563eb,#0284c7)!important;color:#fff!important}
+#stu.stu-light #pS,#stu.stu-light #pC{background:#e2e8f0!important;color:#0f172a!important}
+#stu.stu-light #pS .tl,#stu.stu-light #pS .ctx,#stu.stu-light #pS .rp,#stu.stu-light #pC .side{background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important}
+#stu.stu-light #pS .tabs{background:#f8fafc!important;border-bottom-color:#cbd5e1!important}
+#stu.stu-light #pS .tabs button{color:#475569!important}
+#stu.stu-light #pS .tabs button.act{color:#fff!important;background:#2563eb!important}
+#stu.stu-light #pS button,#stu.stu-light #pS input,#stu.stu-light #pS select,#stu.stu-light #pS textarea,#stu.stu-light #pC button,#stu.stu-light #pC input{background:#f8fafc!important;border-color:#cbd5e1!important;color:#0f172a!important}
+#stu.stu-light #pS button.pri,#stu.stu-light #pC button.pri,#stu.stu-light #pS .tl button.act{background:linear-gradient(135deg,#2563eb,#0284c7)!important;color:#fff!important}
+#stu.stu-light #pS .stage2{background:#e2e8f0!important}
+#stu.stu-light #pC .kv{background:#f8fafc!important;border-color:#cbd5e1!important;color:#334155!important}
+#stu.stu-light select,#stu.stu-light option{background-color:#ffffff!important;color:#0f172a!important}
 </style>
 <div id="scHelpModal" hidden onclick="if(event.target===this)this.hidden=true" style="position:fixed;inset:0;z-index:95;background:rgba(9,14,26,.68);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px">
   <div style="width:100%;max-width:520px;background:#161b26;border:1px solid #303b52;border-radius:16px;padding:18px;color:#e2e8f0;box-shadow:0 24px 60px rgba(0,0,0,.6);font-size:12px">
@@ -8570,6 +8594,24 @@ function renderHistoryPanel(){
 }
 window.scJumpHistory=idx=>{if(idx<0||idx>=hist.length)return;hi=idx;loadJ(hist[hi]);refresh();};
 window.scToggleHelpModal=()=>{$('scHelpModal').hidden=!$('scHelpModal').hidden;};
+window.syncStudioTheme=()=>{const st=$('stu');if(st)st.classList.toggle('stu-light',!document.documentElement.classList.contains('dark'));};
+window.syncStudioLang=()=>{
+ const tr=state.lang==='tr';
+ const set=(id,t)=>{const el=$(id);if(el)el.textContent=t;};
+ set('tbS',tr?'🧬 Şema Stüdyosu':'🧬 Schema Studio');
+ set('tbC',tr?'⚗️ Kimyasal Yapı (SMILES)':'⚗️ Chemistry (SMILES)');
+ set('stuLangBtn',tr?'EN':'TR');
+ set('stuHelpBtn',tr?'? Kısayollar':'? Shortcuts');
+ set('stuCloseBtn',tr?'✕ Kapat':'✕ Close');
+ const tabs=document.querySelectorAll('#pS .tabs button');
+ if(tabs.length>=4){
+  tabs[0].textContent=tr?'Özellikler':'Properties';
+  tabs[1].textContent=tr?'Katmanlar':'Layers';
+  tabs[2].textContent=tr?'Geçmiş':'History';
+  tabs[3].textContent=tr?'Kütüphane':'Library';
+ }
+};
+syncStudioTheme();syncStudioLang();
 function refresh(){draw();fillPanel();layers();renderHistoryPanel();}
 function commit(){hist=hist.slice(0,hi+1);hist.push(JSON.stringify({items,uid,doc}));if(hist.length>120)hist.shift();hi=hist.length-1;try{localStorage.setItem('ols_scheme',hist[hi]);}catch(e){}refresh();}
 function loadJ(j){const s=typeof j=='string'?JSON.parse(j):j;items=s.items;uid=s.uid;doc=s.doc;sel=new Set([...sel].filter(id=>items.some(i=>i.id==id)));}
@@ -9851,7 +9893,7 @@ document.addEventListener('mousedown',e=>{const m=$('scCtxMenu');if(m&&!m.hidden
 document.addEventListener('keyup',e=>{if(e.code=='Space'){space=false;setTool(tool);}});
 window.studioMode=m=>{$('pS').classList.toggle('on',m=='schema');$('pC').classList.toggle('on',m=='chem');if($('pB'))$('pB').classList.toggle('on',m=='bioart');$('tbS').classList.toggle('act',m=='schema');$('tbC').classList.toggle('act',m=='chem');if($('tbB'))$('tbB').classList.toggle('act',m=='bioart');if(m=='bioart'){const fr=$('bioArtFrame');if(fr&&fr.src==='about:blank')fr.src='https://bioart.niaid.nih.gov/discover';}
  if(m=='chem'&&!lastChem){$('smi').value=EX.Aspirin;chemDraw();}if(m=='schema'){refresh();if(!fitted){fitted=1;scFit();}}};
-window.openStudio=m=>{$('stu').classList.add('on');studioMode(m);};window.closeStudio=()=>$('stu').classList.remove('on');
+window.openStudio=m=>{$('stu').classList.add('on');if(typeof syncStudioTheme==='function')syncStudioTheme();if(typeof syncStudioLang==='function')syncStudioLang();studioMode(m);};window.closeStudio=()=>$('stu').classList.remove('on');
 try{const s=localStorage.getItem('ols_scheme');if(s){loadJ(s);}}catch(e){}
 hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
 })();
