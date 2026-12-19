@@ -1824,7 +1824,7 @@
                   <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
                 </div>
                 <h3 id="wlcIlabTitle">Görsel Analiz (ImageJ)</h3>
-                <p id="wlcIlabDesc">Temas açısı (Contact Angle), ölçek kalibrasyonu, yoğunluk profili, Western Blot dansitometrisi ve parçacık/hücre sayımı.</p>
+                <p id="wlcIlabDesc">Temas açısı (Contact Angle), ölçek kalibrasyonu, yoğunluk profili, LUT, filtreler, Western Blot dansitometrisi ve parçacık/hücre sayımı.</p>
               </div>
               <div>
                 <button type="button" onclick="welcomeOpenImageLab()" id="wlcIlabBtn" class="wlc-cta teal">Görsel Analizi Aç →</button>
@@ -7053,8 +7053,8 @@ function syncWelcomeLanguage() {
   set('wlcStuBtn', tr ? 'Studio’yu Aç →' : 'Open Studio →');
   set('wlcIlabTitle', tr ? 'Görsel Analiz (ImageJ)' : 'Image Analysis (ImageJ)');
   set('wlcIlabDesc', tr
-    ? 'Temas açısı (Contact Angle), ölçek kalibrasyonu, yoğunluk profili, Western Blot dansitometrisi ve parçacık/hücre sayımı.'
-    : 'Contact angle (θ), scale calibration, line intensity profile, Western Blot densitometry & particle/cell counting.');
+    ? 'Temas açısı (Contact Angle), ölçek kalibrasyonu, yoğunluk profili, LUT, filtreler, Western Blot dansitometrisi ve parçacık/hücre sayımı.'
+    : 'Contact angle (θ), scale calibration, line intensity profile, LUTs, filters, Western Blot densitometry & particle/cell counting.');
   set('wlcIlabBtn', tr ? 'Görsel Analizi Aç →' : 'Open Image Analysis →');
   set('hdrImgLabLbl', tr ? 'Görsel Analiz' : 'Image Analysis');
   if (typeof syncImageLabLang === 'function') syncImageLabLang();
@@ -10159,151 +10159,546 @@ hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
 
 
 <style>
-#imgLab{position:fixed;inset:0;z-index:72;display:none;flex-direction:column;background:#11151e;color:#e2e8f0;font:12.5px Inter,system-ui,sans-serif;color-scheme:dark}
+@keyframes ilFadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+#imgLab{position:fixed;inset:0;z-index:72;display:none;flex-direction:column;background:#11151e;color:#e2e8f0;font:12px Inter,system-ui,sans-serif;color-scheme:dark;user-select:none}
 #imgLab.on{display:flex;animation:stuModalIn .18s cubic-bezier(.16,1,.3,1) both}
-#imgLab.il-light{color-scheme:light;background:#eef2f7;color:#0f172a}
-#imgLab .il-bar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#141821;border-bottom:1px solid #262e3f;flex-wrap:wrap}
-#imgLab.il-light .il-bar{background:#fff;border-color:#cbd5e1}
-#imgLab button,#imgLab input,#imgLab select{font:inherit;background:#202736;border:1px solid #303b52;color:#e2e8f0;border-radius:7px;padding:5px 9px;cursor:pointer;transition:all .15s}
-#imgLab.il-light button,#imgLab.il-light input,#imgLab.il-light select{background:#f8fafc;border-color:#cbd5e1;color:#0f172a}
-#imgLab button:hover{background:#2b3549;border-color:#3b82f6}
-#imgLab.il-light button:hover{background:#e2e8f0}
-#imgLab button.act,#imgLab button.pri{background:linear-gradient(135deg,#0d9488,#0284c7)!important;border-color:transparent!important;color:#fff!important;font-weight:600}
+#imgLab [hidden]{display:none!important}
+#imgLab select,#imgLab option{background-color:#161b26!important;color:#e2e8f0!important}
+#imgLab .il-bar{display:flex;align-items:center;gap:6px;padding:7px 14px;background:#141821;border-bottom:1px solid #262e3f;position:relative;z-index:20}
+#imgLab .il-brand{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;letter-spacing:-.01em;color:#f8fafc;margin-right:8px;white-space:nowrap}
+#imgLab .il-brand .il-sep{color:#475569;font-weight:400}
+#imgLab .il-brand .il-sub{color:#2dd4bf;font-weight:600}
+#imgLab .il-menus{display:flex;align-items:center;gap:2px}
+#imgLab .il-menu{position:relative}
+#imgLab .il-menu>button{background:transparent;border:1px solid transparent;color:#cbd5e1;border-radius:7px;padding:4px 9px;font-size:12px;font-weight:500;cursor:pointer;transition:all .14s}
+#imgLab .il-menu>button:hover,#imgLab .il-menu.open>button{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(148,163,184,.22)}
+#imgLab .il-drop{position:absolute;top:calc(100% + 5px);left:0;min-width:225px;background:#161b26;border:1px solid #303b52;border-radius:10px;padding:5px;box-shadow:0 18px 42px rgba(0,0,0,.6);z-index:60;display:none;flex-direction:column;gap:1px}
+#imgLab .il-menu.open .il-drop{display:flex;animation:ilFadeIn .13s ease-out both}
+#imgLab .il-drop button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:transparent;border:0;color:#e2e8f0;padding:5.5px 9px;border-radius:6px;font-size:11.5px;cursor:pointer;gap:12px}
+#imgLab .il-drop button:hover{background:#2563eb;color:#fff}
+#imgLab .il-drop button span.il-sc{opacity:.55;font-family:'JetBrains Mono',monospace;font-size:10px}
+#imgLab .il-drop hr{border:0;height:1px;background:#262e3f;margin:4px 2px}
+#imgLab .il-drop .il-dgrp{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#64748b;padding:4px 9px 2px}
+#imgLab button,#imgLab input,#imgLab select{font:inherit;background:#202736;border:1px solid #303b52;color:#e2e8f0;border-radius:7px;padding:4px 8px;cursor:pointer;transition:background .14s,border-color .14s,color .14s,transform .12s}
+#imgLab input[type=number],#imgLab input[type=text]{cursor:text}
+#imgLab input:focus,#imgLab select:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.22)}
+#imgLab button:hover{background:#2b3549;border-color:#475569;color:#fff}
+#imgLab button.pri,#imgLab button.act{background:linear-gradient(135deg,#2563eb,#0284c7)!important;border-color:transparent!important;color:#fff!important;font-weight:600;box-shadow:0 3px 10px -3px rgba(37,99,235,.55)}
+#imgLab button.teal{background:linear-gradient(135deg,#0d9488,#0284c7)!important;border-color:transparent!important;color:#fff!important;font-weight:600;box-shadow:0 3px 10px -3px rgba(13,148,136,.55)}
+#imgLab .il-bar .il-rbtn{background:rgba(255,255,255,.04);border:1px solid rgba(148,163,184,.2);color:#cbd5e1;border-radius:8px;padding:4px 10px;font-size:11.5px;font-weight:600}
+#imgLab .il-bar .il-rbtn:hover{background:rgba(255,255,255,.1);color:#fff}
+#imgLab .il-ctx{display:flex;align-items:center;gap:5px;padding:5.5px 12px;background:#161b26;border-bottom:1px solid #252e40;flex-wrap:wrap;z-index:10}
+#imgLab .il-ctx i{display:inline-block;width:1px;height:18px;background:#2d3748;margin:0 3px}
+#imgLab .il-ctx button{padding:4px 8px;font-size:11.5px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 #imgLab .il-main{flex:1;display:flex;min-height:0;overflow:hidden}
-#imgLab .il-tl{width:54px;background:#161b26;border-right:1px solid #252e40;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px}
-#imgLab.il-light .il-tl{background:#fff;border-color:#cbd5e1}
-#imgLab .il-tl button{width:38px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;font-size:15px}
+#imgLab .il-tl{width:48px;background:#161b26;border-right:1px solid #252e40;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 5px;overflow-y:auto;flex-shrink:0}
+#imgLab .il-tl button{width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;color:#94a3b8;border-radius:9px}
+#imgLab .il-tl button:hover{background:rgba(255,255,255,.07);color:#f8fafc;transform:scale(1.05)}
+#imgLab .il-tl button.act{background:linear-gradient(135deg,#2563eb,#0ea5e9)!important;color:#fff!important;box-shadow:0 4px 12px -3px rgba(37,99,235,.6)!important}
+#imgLab .il-tl hr{width:24px;height:1px;border:0;background:#252e40;margin:2px 0}
+#imgLab .il-center{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
 #imgLab .il-stage{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#1a2130 0%,#0f131c 100%)}
-#imgLab.il-light .il-stage{background:#e2e8f0}
-#imgLab .il-rp{width:310px;background:#161b26;border-left:1px solid #252e40;display:flex;flex-direction:column;overflow-y:auto;padding:12px;gap:10px}
-#imgLab.il-light .il-rp{background:#fff;border-color:#cbd5e1}
+#imgLab .il-stage.dragover::after{content:'';position:absolute;inset:12px;border:2px dashed #38bdf8;border-radius:14px;background:rgba(14,165,233,.08);pointer-events:none}
+#imgLab #ilStageWrap{transform-origin:center center;will-change:transform;display:flex;align-items:center;justify-content:center}
+#imgLab #ilCanvas{display:block;box-shadow:0 24px 60px rgba(0,0,0,.55);border-radius:4px;background:#0b0f17;cursor:crosshair}
+#imgLab .il-status{display:flex;align-items:center;gap:12px;padding:4px 12px;background:#131822;border-top:1px solid #252e40;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#94a3b8;min-height:24px;white-space:nowrap;overflow:hidden}
+#imgLab .il-status .il-sh{flex:1;font-family:Inter,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;color:#cbd5e1}
+#imgLab .il-rp{width:324px;background:#161b26;border-left:1px solid #252e40;display:flex;flex-direction:column;min-height:0;flex-shrink:0}
+#imgLab .il-tabs{display:flex;gap:5px;padding:6px 8px;background:#131822;border-bottom:1px solid #252e40}
+#imgLab .il-tabs button{flex:1;padding:5px 4px;font-size:11px;font-weight:600;border-radius:7px;background:transparent;border:1px solid transparent;color:#94a3b8;white-space:nowrap}
+#imgLab .il-tabs button:hover{color:#f8fafc;background:rgba(255,255,255,.05)}
+#imgLab .il-tabs button.act{background:#2563eb!important;color:#fff!important;border-color:transparent!important}
+#imgLab .il-tp{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:9px;animation:ilFadeIn .15s ease-out both}
 #imgLab .il-sec{padding:10px;border-radius:10px;background:#11151e;border:1px solid #252e40;display:flex;flex-direction:column;gap:7px}
-#imgLab.il-light .il-sec{background:#f8fafc;border-color:#cbd5e1}
-#imgLab .il-sec h4{margin:0;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8}
+#imgLab .il-sec h4{margin:0;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;display:flex;align-items:center;justify-content:space-between}
 #imgLab .il-row{display:flex;align-items:center;gap:6px}
-#imgLab .il-row label{flex:1;display:flex;align-items:center;gap:5px;font-size:11.5px}
-#imgLab .il-row input[type=number]{width:66px;padding:4px 6px}
-#imgLab .il-row input[type=range]{flex:1;padding:0}
-#imgLab table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:10.5px}
-#imgLab th,#imgLab td{padding:4px 5px;border-bottom:1px solid #252e40;text-align:left}
+#imgLab .il-row label{flex:1;display:flex;align-items:center;gap:5px;font-size:11px;color:#cbd5e1}
+#imgLab .il-row label.ck{flex:0;white-space:nowrap;cursor:pointer}
+#imgLab .il-row input[type=number]{width:62px;padding:3px 6px;font-family:'JetBrains Mono',monospace;font-size:11px}
+#imgLab .il-row input[type=range]{flex:1;padding:0;accent-color:#3b82f6}
+#imgLab .il-grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#imgLab .il-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+#imgLab .il-grid2 button,#imgLab .il-grid3 button{font-size:11px;padding:5px 6px;text-align:center}
+#imgLab .il-valbox{font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.55;color:#cbd5e1;background:#161b26;border:1px solid #252e40;border-radius:8px;padding:7px 9px}
+#imgLab #ilMiniChart{width:100%;height:110px;background:#0f141e;border:1px solid #252e40;border-radius:8px;display:block}
+#imgLab .il-tblwrap{max-height:210px;overflow:auto;border:1px solid #252e40;border-radius:8px;background:#0f141e}
+#imgLab table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:10px}
+#imgLab th,#imgLab td{padding:4px 5px;border-bottom:1px solid #1e2636;text-align:left;white-space:nowrap}
+#imgLab th{position:sticky;top:0;background:#161b26;color:#94a3b8;font-weight:700}
+#imgLab .il-roi-item{display:flex;align-items:center;gap:6px;padding:4px 7px;border-radius:6px;border:1px solid #252e40;background:#161b26;cursor:pointer;font-size:11px}
+#imgLab .il-roi-item:hover{border-color:#3b82f6}
+#imgLab .il-roi-item.act{border-color:#2dd4bf;background:rgba(20,184,166,.12)}
+#imgLab .il-roi-item span.il-rn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#imgLab .il-roi-item button{padding:1px 5px;font-size:10px;border-color:transparent;background:transparent;color:#94a3b8}
+#imgLab .il-roi-item button:hover{color:#f87171;background:rgba(239,68,68,.12)}
+#imgLab .il-pill-sm{font-size:10px;padding:2px 7px;border-radius:5px;font-weight:600}
+/* Light Theme matching #stu.stu-light */
+#imgLab.il-light{color-scheme:light;background:#eef2f7;color:#0f172a}
+#imgLab.il-light select,#imgLab.il-light option{background-color:#ffffff!important;color:#0f172a!important}
+#imgLab.il-light .il-bar{background:#fff;border-bottom-color:#cbd5e1}
+#imgLab.il-light .il-brand{color:#0f172a}
+#imgLab.il-light .il-brand .il-sub{color:#0f766e}
+#imgLab.il-light .il-menu>button{color:#334155}
+#imgLab.il-light .il-menu>button:hover,#imgLab.il-light .il-menu.open>button{background:#e2e8f0;color:#0f172a;border-color:#cbd5e1}
+#imgLab.il-light .il-drop{background:#fff;border-color:#cbd5e1;box-shadow:0 16px 36px rgba(15,23,42,.16)}
+#imgLab.il-light .il-drop button{color:#0f172a}
+#imgLab.il-light .il-drop button:hover{background:#2563eb;color:#fff}
+#imgLab.il-light .il-drop hr{background:#e2e8f0}
+#imgLab.il-light .il-ctx,#imgLab.il-light .il-tl,#imgLab.il-light .il-rp{background:#fff;border-color:#cbd5e1}
+#imgLab.il-light .il-ctx i,#imgLab.il-light .il-tl hr{background:#e2e8f0}
+#imgLab.il-light .il-tl button{color:#475569}
+#imgLab.il-light .il-tl button:hover{background:#e2e8f0;color:#0f172a}
+#imgLab.il-light .il-stage{background:#e2e8f0}
+#imgLab.il-light .il-status{background:#f8fafc;border-top-color:#cbd5e1;color:#475569}
+#imgLab.il-light .il-status .il-sh{color:#0f172a}
+#imgLab.il-light .il-tabs{background:#f8fafc;border-bottom-color:#cbd5e1}
+#imgLab.il-light .il-tabs button{color:#475569}
+#imgLab.il-light .il-sec{background:#f8fafc;border-color:#cbd5e1}
+#imgLab.il-light .il-row label{color:#334155}
+#imgLab.il-light button,#imgLab.il-light input,#imgLab.il-light select{background:#ffffff;border-color:#cbd5e1;color:#0f172a}
+#imgLab.il-light button:hover{background:#e2e8f0;color:#0f172a}
+#imgLab.il-light .il-bar .il-rbtn{background:#f1f5f9;border-color:#cbd5e1;color:#334155}
+#imgLab.il-light .il-valbox,#imgLab.il-light .il-tblwrap,#imgLab.il-light .il-roi-item{background:#fff;border-color:#cbd5e1;color:#0f172a}
+#imgLab.il-light th{background:#f1f5f9;color:#334155}
 #imgLab.il-light th,#imgLab.il-light td{border-color:#e2e8f0}
+#imgLab.il-light #ilMiniChart{background:#fff;border-color:#cbd5e1}
+#imgLab.il-light #ilHelpBox{background:#fff!important;border-color:#cbd5e1!important;color:#0f172a!important}
 </style>
 
 <div id="imgLab">
+  <!-- Row 1: Modern ImageJ Menu Bar matching Abscissa Studio -->
   <div class="il-bar">
-    <b id="ilBrand" style="font-size:14px;display:inline-flex;align-items:center;gap:7px"><span>🔬</span><span id="ilTitleTxt">Abscissa Görsel Analiz (ImageJ)</span></b>
-    <button type="button" class="pri" onclick="document.getElementById('ilFileInp').click()" id="ilLoadBtn">📂 Görsel Yükle</button>
-    <input type="file" id="ilFileInp" accept="image/*" style="display:none" />
-    <select id="ilSampleSel" onchange="ilLoadSample(this.value);this.value=''">
+    <div class="il-brand">
+      <svg width="16" height="16" fill="none" stroke="#2dd4bf" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+      <span>Abscissa</span><span class="il-sep">|</span><span id="ilTitleTxt" class="il-sub">Görsel Analiz</span>
+    </div>
+
+    <div class="il-menus" id="ilMenus">
+      <div class="il-menu">
+        <button type="button" data-il-m="file">Dosya</button>
+        <div class="il-drop">
+          <button type="button" onclick="ilCloseMenus();document.getElementById('ilFileInp').click()"><span data-il-t="mOpen">Görsel Aç…</span><span class="il-sc">Ctrl+O</span></button>
+          <button type="button" onclick="ilCloseMenus();ilPasteTip()"><span data-il-t="mPaste">Panodan Yapıştır</span><span class="il-sc">Ctrl+V</span></button>
+          <hr>
+          <div class="il-dgrp" data-il-t="mSamples">Örnek Görüntüler</div>
+          <button type="button" onclick="ilCloseMenus();ilLoadSample('droplet')"><span>💧 Damla (68° Contact Angle)</span></button>
+          <button type="button" onclick="ilCloseMenus();ilLoadSample('superhydro')"><span>💧 Süperhidrofobik Damla (138°)</span></button>
+          <button type="button" onclick="ilCloseMenus();ilLoadSample('cells')"><span>🧫 Hücre / Koloni Sayımı</span></button>
+          <button type="button" onclick="ilCloseMenus();ilLoadSample('blot')"><span>📊 Western Blot Bantları</span></button>
+          <button type="button" onclick="ilCloseMenus();ilLoadSample('fluo')"><span>✨ Floresan Çok-Kanal</span></button>
+          <hr>
+          <button type="button" onclick="ilCloseMenus();ilApplyFilter('revert')"><span data-il-t="mRevert">Orijinale Dön (Revert)</span></button>
+          <button type="button" onclick="ilCloseMenus();ilExportPNG()"><span data-il-t="mExpPng">Ölçümlü PNG Kaydet</span></button>
+          <button type="button" onclick="ilCloseMenus();ilExportCSV()"><span data-il-t="mExpCsv">Sonuçları CSV İndir</span></button>
+        </div>
+      </div>
+
+      <div class="il-menu">
+        <button type="button" data-il-m="edit">Düzenle</button>
+        <div class="il-drop">
+          <button type="button" onclick="ilCloseMenus();ilUndo()"><span data-il-t="mUndo">Geri Al</span><span class="il-sc">Ctrl+Z</span></button>
+          <button type="button" onclick="ilCloseMenus();ilRedo()"><span data-il-t="mRedo">Yinele</span><span class="il-sc">Ctrl+Y</span></button>
+          <hr>
+          <button type="button" onclick="ilCloseMenus();ilApplyFilter('crop')"><span data-il-t="mCrop">ROI'den Kırp (Crop)</span></button>
+          <button type="button" onclick="ilCloseMenus();ilClearOverlay()"><span data-il-t="mClearSel">Seçimi Temizle</span></button>
+          <button type="button" onclick="ilCloseMenus();ilToggleInvert()"><span data-il-t="mInv">Ters Çevir (Invert)</span></button>
+          <hr>
+          <button type="button" onclick="ilCloseMenus();ilClearResults()"><span data-il-t="mClearRes">Tüm Ölçümleri Temizle</span></button>
+        </div>
+      </div>
+
+      <div class="il-menu">
+        <button type="button" data-il-m="image">Görüntü</button>
+        <div class="il-drop">
+          <button type="button" onclick="ilCloseMenus();ilAutoBC()"><span data-il-t="mAutoBC">Oto Parlaklık / Kontrast</span></button>
+          <button type="button" onclick="ilCloseMenus();ilApplyFilter('equalize')"><span data-il-t="mEq">Histogram Eşitle</span></button>
+          <button type="button" onclick="ilCloseMenus();ilApplyFilter('gray8')"><span data-il-t="mGray">8-bit Griye Çevir</span></button>
+          <hr>
+          <button type="button" onclick="ilCloseMenus();ilApplyFilter('rot90')"><span data-il-t="mRotR">90° Sağa Döndür</span></button>
+          <button type="button" onclick="ilCloseMenus();ilApplyFilter('rot270')"><span data-il-t="mRotL">90° Sola Döndür</span></button>
+          <button type="button" onclick="ilCloseMenus();ilApplyFilter('fliph')"><span data-il-t="mFlipH">Yatay Çevir</span></button>
+          <button type="button" onclick="ilCloseMenus();ilApplyFilter('flipv')"><span data-il-t="mFlipV">Dikey Çevir</span></button>
+          <hr>
+          <button type="button" onclick="ilCloseMenus();ilToggleScaleBar()"><span data-il-t="mSB">Ölçek Çubuğu Aç/Kapat</span></button>
+        </div>
+      </div>
+
+      <div class="il-menu">
+        <button type="button" data-il-m="process">İşlem</button>
+        <div class="il-drop">
+          <button type="button" onclick="ilCloseMenus();ilApplyFilter('smooth')"><span data-il-t="mSmooth">Pürüzsüzleştir (Smooth)</span></button>
+          <button type="button" onclick="ilCloseMenus();ilApplyFilter('sharpen')"><span data-il-t="mSharp">Keskinleştir (Sharpen)</span></button>
+          <button type="button" onclick="ilCloseMenus();ilApplyFilter('gaussian')"><span data-il-t="mGauss">Gaussian Blur</span></button>
+          <button type="button" onclick="ilCloseMenus();ilApplyFilter('median')"><span data-il-t="mMed">Medyan 3×3 (Median)</span></button>
+          <button type="button" onclick="ilCloseMenus();ilApplyFilter('edges')"><span data-il-t="mEdges">Kenar Bul (Sobel)</span></button>
+          <button type="button" onclick="ilCloseMenus();ilApplyFilter('subbg')"><span data-il-t="mSubBG">Arka Plan Çıkar</span></button>
+          <hr>
+          <div class="il-dgrp" data-il-t="mBin">İkili (Binary)</div>
+          <button type="button" onclick="ilCloseMenus();ilBinaryOp('erode')"><span>Erode</span></button>
+          <button type="button" onclick="ilCloseMenus();ilBinaryOp('dilate')"><span>Dilate</span></button>
+          <button type="button" onclick="ilCloseMenus();ilBinaryOp('open')"><span>Open</span></button>
+          <button type="button" onclick="ilCloseMenus();ilBinaryOp('close')"><span>Close</span></button>
+          <button type="button" onclick="ilCloseMenus();ilBinaryOp('fillholes')"><span>Fill Holes</span></button>
+          <button type="button" onclick="ilCloseMenus();ilBinaryOp('watershed')"><span>Watershed</span></button>
+        </div>
+      </div>
+
+      <div class="il-menu">
+        <button type="button" data-il-m="analyze">Analiz</button>
+        <div class="il-drop">
+          <button type="button" onclick="ilCloseMenus();ilMeasureActive()"><span data-il-t="mMeas">Ölç (Measure)</span><span class="il-sc">Ctrl+M</span></button>
+          <button type="button" onclick="ilCloseMenus();ilRoiAdd()"><span data-il-t="mAddRoi">ROI Yöneticisine Ekle</span><span class="il-sc">T</span></button>
+          <button type="button" onclick="ilCloseMenus();ilRoiMeasureAll()"><span data-il-t="mMeasAll">Tüm ROI'leri Ölç</span></button>
+          <hr>
+          <button type="button" onclick="ilCloseMenus();ilApplyScaleFromLine()"><span data-il-t="mScale">Ölçek Kalibre Et (Set Scale)</span></button>
+          <button type="button" onclick="ilCloseMenus();ilShowMiniChart('profile')"><span data-il-t="mProf">Yoğunluk Profili</span><span class="il-sc">Ctrl+K</span></button>
+          <button type="button" onclick="ilCloseMenus();ilShowMiniChart('hist')"><span data-il-t="mHist">Histogram</span><span class="il-sc">Ctrl+H</span></button>
+          <hr>
+          <button type="button" onclick="ilCloseMenus();ilSwitchTab('ilTabParticles');ilAnalyzeParticles()"><span data-il-t="mPart">Parçacıkları Analiz Et</span></button>
+          <button type="button" onclick="ilCloseMenus();ilSwitchTab('ilTabAnalyze');ilAutoDetectDroplet()"><span data-il-t="mAutoCA">Oto Temas Açısı Algıla</span></button>
+        </div>
+      </div>
+    </div>
+
+    <span style="flex:1"></span>
+    <button type="button" class="il-rbtn" onclick="toggleLanguage()" id="ilLangBtn" title="Dil / Language">EN</button>
+    <button type="button" class="il-rbtn" onclick="toggleTheme();syncImageLabTheme()" title="Tema">◐</button>
+    <button type="button" class="il-rbtn" onclick="ilToggleHelpModal()" id="ilHelpBtn" title="Klavye Kısayolları (?)">? Kısayollar</button>
+    <button type="button" class="il-rbtn" onclick="closeImageLab()" id="ilCloseBtn">✕ Kapat</button>
+  </div>
+
+  <!-- Row 2: Context Action Strip matching Studio .ctx -->
+  <div class="il-ctx">
+    <button type="button" onclick="ilUndo()" title="Geri Al (Ctrl+Z)">↶</button>
+    <button type="button" onclick="ilRedo()" title="Yinele (Ctrl+Y)">↷</button>
+    <i></i>
+    <button type="button" class="pri" onclick="document.getElementById('ilFileInp').click()" id="ilLoadBtn">📂 Görsel Aç</button>
+    <input type="file" id="ilFileInp" accept="image/*" style="display:none">
+    <select id="ilSampleSel" onchange="ilLoadSample(this.value);this.value=''" style="font-size:11.5px;padding:4px 7px">
       <option value="">Örnek Görüntü...</option>
-      <option value="droplet">💧 Damla (Contact Angle — 68°)</option>
+      <option value="droplet">💧 Damla (68° Contact Angle)</option>
       <option value="superhydro">💧 Süperhidrofobik Damla (138°)</option>
       <option value="cells">🧫 Hücre / Koloni Sayımı</option>
       <option value="blot">📊 Western Blot Bantları</option>
+      <option value="fluo">✨ Floresan Çok-Kanal</option>
     </select>
-    <button type="button" onclick="ilMeasureActive()" id="ilMeasBtn" title="Seçili ROI'yi Ölç (Ctrl+M)">📏 Ölç (Measure)</button>
-    <button type="button" onclick="ilSendProfileToAbscissa()" id="ilProfBtn" title="Çizgi profilini Abscissa grafiğine aktar">📈 Profili Grafiğe Aktar</button>
-    <button type="button" onclick="ilExportPNG()" id="ilExpBtn">💾 Ölçümlü PNG</button>
+    <i></i>
+    <button type="button" onclick="ilZoomBy(0.8)" title="Uzaklaştır">−</button>
+    <button type="button" id="ilZoomPct" onclick="ilFitZoom()" title="Ekrana Sığdır (Ctrl+0)" style="min-width:54px;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px">100%</button>
+    <button type="button" onclick="ilZoomBy(1.25)" title="Yakınlaştır">+</button>
+    <i></i>
+    <button type="button" onclick="ilMeasureActive()" id="ilMeasBtn" title="Ölç (Ctrl+M)">📏 Ölç</button>
+    <button type="button" onclick="ilSendProfileToAbscissa()" id="ilProfBtn" title="Çizgi profilini Abscissa grafiğine aktar">📈 Profil → Abscissa</button>
+    <button type="button" onclick="ilExportPNG()" id="ilExpBtn" title="Ölçümlü PNG İndir">💾 PNG</button>
     <span style="flex:1"></span>
-    <span id="ilCursorInfo" style="font-family:monospace;font-size:11px;opacity:.75">x: — y: —</span>
-    <button type="button" onclick="toggleLanguage()" id="ilLangBtn">EN</button>
-    <button type="button" onclick="toggleTheme();syncImageLabTheme()" title="Tema">◐</button>
-    <button type="button" onclick="closeImageLab()" id="ilCloseBtn">✕ Kapat</button>
+    <button type="button" class="teal" onclick="ilSendResultsToAbscissa()" id="ilCtxSendBtn">📊 Abscissa'ya Aktar</button>
   </div>
 
+  <!-- Main Workspace -->
   <div class="il-main">
-    <!-- Left ImageJ Tool Palette -->
+    <!-- Left 48px SVG Tool Rail matching #pS .tl -->
     <div class="il-tl" id="ilTools">
-      <button type="button" data-t="contact" class="act" title="Temas Açısı (Contact Angle — 3 Nokta: Sol taban, Sağ taban, Tepe)">💧</button>
-      <button type="button" data-t="line" title="Çizgi Ölçüm / Ölçek / Yoğunluk Profili">📏</button>
-      <button type="button" data-t="rect" title="Dikdörtgen ROI (Alan, Ortalama, IntDen, Western Blot)">▭</button>
-      <button type="button" data-t="ellipse" title="Elips / Daire ROI">◯</button>
-      <button type="button" data-t="angle" title="3-Nokta Açı Ölçer (°)">∠</button>
-      <button type="button" data-t="pan" title="Tuvali Kaydır (Tekerlek: Zoom)">✋</button>
-      <button type="button" onclick="ilClearOverlay()" title="Ölçümleri Temizle">🗑</button>
+      <button type="button" data-t="rect" title="Dikdörtgen ROI (R)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/></svg>
+      </button>
+      <button type="button" data-t="ellipse" title="Elips / Daire ROI (E)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="7"/></svg>
+      </button>
+      <button type="button" data-t="polygon" title="Çokgen ROI (Tıkla: nokta, Çift tık: kapat)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polygon points="12,3 21,9 18,20 6,20 3,9"/></svg>
+      </button>
+      <button type="button" data-t="freehand" title="Serbest ROI (Sürükleyerek çiz)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 17c-2-5 1-11 7-11s9 4 7 9-6 6-10 4c-2-1-3-1-4-2z"/></svg>
+      </button>
+      <hr>
+      <button type="button" data-t="line" title="Çizgi / Set Scale / Profil (L)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="4"/><circle cx="4" cy="20" r="1.5" fill="currentColor"/><circle cx="20" cy="4" r="1.5" fill="currentColor"/></svg>
+      </button>
+      <button type="button" data-t="polyline" title="Kırık Çizgi (Çoklu Segment / Profil)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="3,18 9,8 15,15 21,5"/></svg>
+      </button>
+      <button type="button" data-t="angle" title="3-Nokta Açı Ölçer (°)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="20,19 4,19 16,6"/><path d="M10 19a6 6 0 0 0-1.8-4.2"/></svg>
+      </button>
+      <button type="button" data-t="point" title="Çoklu Nokta Sayacı (Sağ tık: geri al)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+      </button>
+      <button type="button" data-t="wand" title="Sihirli Değnek (Toleranslı Alan Seçimi)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 20L15 9"/><path d="M17 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2z"/><path d="M11 4l.6 1.2L13 6l-1.4.8L11 8l-.6-1.2L9 6l1.4-.8z"/></svg>
+      </button>
+      <hr>
+      <button type="button" data-t="contact" class="act" title="Temas Açısı (Contact Angle θ)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 18h18"/><path d="M5 18a7 7 0 0 1 14 0"/><path d="M5 18L9 9" stroke-dasharray="2 2"/></svg>
+      </button>
+      <button type="button" data-t="pan" title="Tuvali Kaydır (H / Space)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v4M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8l-1.6-1.6a2 2 0 0 0-2.8 2.8L7 21h9a4 4 0 0 0 4-4v-6a2 2 0 0 0-4 0"/></svg>
+      </button>
+      <hr>
+      <button type="button" onclick="ilClearOverlay()" title="Ölçümleri / Seçimi Temizle">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+      </button>
     </div>
 
-    <!-- Center Interactive Image Canvas -->
-    <div class="il-stage" id="ilStage">
-      <canvas id="ilCanvas" style="max-width:100%;max-height:100%;box-shadow:0 20px 55px rgba(0,0,0,.5);border-radius:6px;cursor:crosshair"></canvas>
-      <div id="ilEmptyHint" style="position:absolute;text-align:center;pointer-events:none;opacity:.75;max-width:360px">
-        <div style="font-size:34px;margin-bottom:8px">🔬</div>
-        <div style="font-size:14px;font-weight:700;margin-bottom:4px">Görsel Yükleyin veya Ctrl+V ile Yapıştırın</div>
-        <div style="font-size:11.5px;opacity:.8">Mikroskop, SEM/TEM, damlacık (Contact Angle), petri veya Western Blot fotoğrafı açabilir ya da üstten <b>Örnek Görüntü</b> seçebilirsiniz.</div>
+    <!-- Center Canvas Stage + Bottom Status Bar -->
+    <div class="il-center">
+      <div class="il-stage" id="ilStage">
+        <div id="ilStageWrap">
+          <canvas id="ilCanvas"></canvas>
+        </div>
+        <div id="ilEmptyHint" style="position:absolute;text-align:center;pointer-events:none;max-width:400px;padding:20px;border-radius:14px;background:rgba(15,23,42,.45);border:1px solid rgba(148,163,184,.18)">
+          <div style="font-size:32px;margin-bottom:8px">🔬</div>
+          <div id="ilEmptyTitle" style="font-size:14px;font-weight:700;margin-bottom:5px;color:#f8fafc">Görsel Sürükleyin, Açın veya Ctrl+V ile Yapıştırın</div>
+          <div id="ilEmptyDesc" style="font-size:11.5px;opacity:.8;line-height:1.5;color:#cbd5e1">Mikroskop, SEM/TEM, damlacık (Contact Angle), petri veya Western Blot fotoğrafı açabilir ya da üstteki <b>Örnek Görüntü</b> listesinden hemen deneyebilirsiniz.</div>
+        </div>
       </div>
-      <div id="ilToolHint" style="position:absolute;bottom:10px;left:12px;padding:5px 10px;border-radius:8px;background:rgba(15,23,42,.82);color:#e2e8f0;font-size:11px;pointer-events:none">
-        Temas Açısı: 1) Sol taban, 2) Sağ taban, 3) Damla tepesine tıklayın (noktaları sürükleyerek ince ayar yapabilirsiniz)
+      <div class="il-status">
+        <span id="ilImgInfo">— × — px</span>
+        <span>|</span>
+        <span id="ilStatZoom">100%</span>
+        <span>|</span>
+        <span id="ilToolHint" class="il-sh">Temas Açısı: 1) Sol taban, 2) Sağ taban, 3) Damla tepesine tıklayın veya Oto Algıla kullanın</span>
+        <span id="ilCursorInfo">x:— y:— · val:—</span>
       </div>
     </div>
 
-    <!-- Right Analysis Controls & Results -->
+    <!-- Right 4-Tab Inspector matching #pS .rp -->
     <div class="il-rp">
-      <!-- Contact Angle Readout -->
-      <div id="ilContactBox" class="il-sec" style="border-color:rgba(20,184,166,.45)">
-        <h4>💧 Temas Açısı (Contact Angle)</h4>
-        <div id="ilContactReadout" style="font-family:monospace;font-size:12px;line-height:1.6">
-          Damla üzerinde 3 nokta seçin:<br><span style="opacity:.7">1. Sol taban · 2. Sağ taban · 3. Tepe</span>
+      <div class="il-tabs" id="ilTabs">
+        <button type="button" data-it="ilTabAnalyze" class="act">Analiz</button>
+        <button type="button" data-it="ilTabProcess">İşlem</button>
+        <button type="button" data-it="ilTabParticles">Parçacık</button>
+        <button type="button" data-it="ilTabResults">Sonuçlar</button>
+      </div>
+
+      <!-- Tab 1: Analiz (Contact Angle + Set Scale + Live Histogram/Profile) -->
+      <div id="ilTabAnalyze" class="il-tp">
+        <div class="il-sec" style="border-color:rgba(20,184,166,.45)">
+          <h4><span>💧 Temas Açısı (Contact Angle)</span></h4>
+          <div id="ilContactReadout" class="il-valbox">
+            Damla üzerinde 3 nokta seçin (0/3):<br><span style="opacity:.7">1. Sol taban · 2. Sağ taban · 3. Tepe</span>
+          </div>
+          <div class="il-row">
+            <button type="button" class="teal" onclick="ilAutoDetectDroplet()" style="flex:1.2;font-size:11px">✨ Oto Algıla</button>
+            <button type="button" onclick="ilResetContact()" style="font-size:11px">Sıfırla</button>
+            <button type="button" class="pri" onclick="ilAddContactResult()" style="font-size:11px">+ Ekle</button>
+          </div>
         </div>
-        <div class="il-row">
-          <button type="button" onclick="ilResetContact()" style="flex:1;font-size:11px">Sıfırla</button>
-          <button type="button" class="pri" onclick="ilAddContactResult()" style="flex:1;font-size:11px">+ Tabloya Ekle</button>
+
+        <div class="il-sec">
+          <h4><span>📐 Ölçek Kalibrasyonu (Set Scale)</span></h4>
+          <div class="il-row">
+            <label>Bilinen:<input type="number" id="ilScaleVal" value="100" step="any"></label>
+            <select id="ilScaleUnit" style="width:68px">
+              <option value="µm">µm</option>
+              <option value="nm">nm</option>
+              <option value="mm">mm</option>
+              <option value="cm">cm</option>
+              <option value="px">px</option>
+            </select>
+          </div>
+          <div class="il-row">
+            <button type="button" onclick="ilApplyScaleFromLine()" style="flex:1;font-size:11px">Çizgiden Kalibre Et</button>
+            <label class="ck"><input type="checkbox" id="ilShowScaleBar" onchange="ilRender()"> Scale Bar</label>
+          </div>
+          <div id="ilScaleStatus" style="font-family:'JetBrains Mono',monospace;font-size:10.5px;opacity:.8">Kalibrasyon: 1.00 px/px</div>
+        </div>
+
+        <div class="il-sec">
+          <h4>
+            <span id="ilMiniTitle">📊 Histogram</span>
+            <span style="display:inline-flex;gap:3px">
+              <button type="button" class="il-pill-sm act" id="ilMcHistBtn" onclick="ilShowMiniChart('hist')">Hist</button>
+              <button type="button" class="il-pill-sm" id="ilMcProfBtn" onclick="ilShowMiniChart('profile')">Profil</button>
+            </span>
+          </h4>
+          <canvas id="ilMiniChart" width="284" height="110"></canvas>
+          <div id="ilMiniStats" style="font-family:'JetBrains Mono',monospace;font-size:10px;opacity:.82">Min: — · Max: — · Mean: — · SD: —</div>
+          <button type="button" onclick="ilSendProfileToAbscissa()" style="width:100%;font-size:11px">📈 Çizgi Profilini Abscissa'ya Aktar</button>
         </div>
       </div>
 
-      <!-- Set Scale Calibration -->
-      <div class="il-sec">
-        <h4>📐 Ölçek Kalibrasyonu (Set Scale)</h4>
-        <div class="il-row">
-          <label>Bilinen:<input type="number" id="ilScaleVal" value="100" step="any"></label>
-          <select id="ilScaleUnit" style="width:68px"><option value="µm">µm</option><option value="nm">nm</option><option value="mm">mm</option><option value="px">px</option></select>
+      <!-- Tab 2: İşlem (B&C, Channels, LUT, Filters, Geometry) -->
+      <div id="ilTabProcess" class="il-tp" hidden>
+        <div class="il-sec">
+          <h4>
+            <span>🎛 Parlaklık / Kontrast / Gama</span>
+            <button type="button" class="il-pill-sm" onclick="ilAutoBC()">Oto B&amp;C</button>
+          </h4>
+          <div class="il-row"><label>Parlaklık <span id="ilBrightNum" style="font-family:'JetBrains Mono',monospace;font-size:10px;opacity:.7">0</span></label><input type="range" id="ilBright" min="-100" max="100" value="0" oninput="ilRender()"></div>
+          <div class="il-row"><label>Kontrast <span id="ilContrastNum" style="font-family:'JetBrains Mono',monospace;font-size:10px;opacity:.7">0</span></label><input type="range" id="ilContrast" min="-100" max="100" value="0" oninput="ilRender()"></div>
+          <div class="il-row"><label>Gama <span id="ilGammaNum" style="font-family:'JetBrains Mono',monospace;font-size:10px;opacity:.7">1.0</span></label><input type="range" id="ilGamma" min="0.2" max="3.0" step="0.05" value="1.0" oninput="ilRender()"></div>
+          <button type="button" onclick="ilResetBC()" style="font-size:10.5px">Görüntü Ayarlarını Sıfırla</button>
         </div>
-        <div class="il-row">
-          <button type="button" onclick="ilApplyScaleFromLine()" style="flex:1;font-size:11px">Çizgiden Kalibre Et</button>
-          <label style="flex:0;white-space:nowrap"><input type="checkbox" id="ilShowScaleBar"> Bar</label>
+
+        <div class="il-sec">
+          <h4><span>🌈 Kanal &amp; Bilimsel LUT</span></h4>
+          <div class="il-row">
+            <select id="ilChannel" onchange="ilRender()" style="flex:1">
+              <option value="rgb">RGB (Orijinal)</option>
+              <option value="gray">Gri Tonlama (8-bit)</option>
+              <option value="r">Kırmızı Kanal (R)</option>
+              <option value="g">Yeşil Kanal (G)</option>
+              <option value="b">Mavi Kanal (B)</option>
+            </select>
+            <label class="ck"><input type="checkbox" id="ilInvert" onchange="ilRender()"> Invert</label>
+          </div>
+          <div class="il-row">
+            <label>LUT:<select id="ilLut" onchange="ilRender()" style="flex:1">
+              <option value="none">Yok (Orijinal)</option>
+              <option value="fire">Fire</option>
+              <option value="viridis">Viridis</option>
+              <option value="ice">Ice</option>
+              <option value="green">Green (GFP)</option>
+              <option value="red">Red (RFP)</option>
+              <option value="blue">Blue (DAPI)</option>
+              <option value="magenta">Magenta</option>
+              <option value="hot">Hot</option>
+            </select></label>
+          </div>
         </div>
-        <div id="ilScaleStatus" style="font-family:monospace;font-size:10.5px;opacity:.75">Kalibrasyon: 1.00 px/px</div>
+
+        <div class="il-sec">
+          <h4><span>✨ Filtreler (Geri Alınabilir)</span></h4>
+          <div class="il-grid2">
+            <button type="button" onclick="ilApplyFilter('smooth')">Smooth</button>
+            <button type="button" onclick="ilApplyFilter('sharpen')">Sharpen</button>
+            <button type="button" onclick="ilApplyFilter('median')">Median 3×3</button>
+            <button type="button" onclick="ilApplyFilter('edges')">Sobel Kenar</button>
+            <button type="button" onclick="ilApplyFilter('equalize')">Hist. Eşitle</button>
+            <button type="button" onclick="ilApplyFilter('revert')">Orijinale Dön</button>
+          </div>
+          <div class="il-row">
+            <label style="flex:0;white-space:nowrap">Blur σ:</label>
+            <input type="range" id="ilGaussSigma" min="0.8" max="6" step="0.2" value="1.6" oninput="document.getElementById('ilGaussNum').textContent=this.value">
+            <span id="ilGaussNum" style="font-family:'JetBrains Mono',monospace;width:24px;font-size:10px">1.6</span>
+            <button type="button" onclick="ilApplyFilter('gaussian')" style="font-size:10.5px">Uygula</button>
+          </div>
+          <div class="il-row">
+            <label style="flex:0;white-space:nowrap">Arka Plan r:</label>
+            <input type="range" id="ilBgRad" min="5" max="60" step="1" value="25" oninput="document.getElementById('ilBgNum').textContent=this.value">
+            <span id="ilBgNum" style="font-family:'JetBrains Mono',monospace;width:24px;font-size:10px">25</span>
+            <button type="button" onclick="ilApplyFilter('subbg')" style="font-size:10.5px">Çıkar</button>
+          </div>
+        </div>
+
+        <div class="il-sec">
+          <h4><span>✂ Geometri &amp; Sihirli Değnek</span></h4>
+          <div class="il-row">
+            <button type="button" onclick="ilApplyFilter('crop')" style="flex:1;font-size:11px">ROI Kırp</button>
+            <button type="button" onclick="ilApplyFilter('rot270')" title="90° Sol">↺</button>
+            <button type="button" onclick="ilApplyFilter('rot90')" title="90° Sağ">↻</button>
+            <button type="button" onclick="ilApplyFilter('fliph')" title="Yatay Çevir">⇄</button>
+            <button type="button" onclick="ilApplyFilter('flipv')" title="Dikey Çevir">⇅</button>
+          </div>
+          <div class="il-row">
+            <label>Wand Tolerans:</label>
+            <input type="range" id="ilWandTol" min="2" max="100" value="25" oninput="document.getElementById('ilWandNum').textContent=this.value">
+            <span id="ilWandNum" style="font-family:'JetBrains Mono',monospace;width:24px;font-size:10px">25</span>
+          </div>
+        </div>
       </div>
 
-      <!-- Image Adjustments & Fluorescence Channels -->
-      <div class="il-sec">
-        <h4>🎛 Görüntü &amp; Kanal Ayarları</h4>
-        <div class="il-row"><label>Parlaklık<input type="range" id="ilBright" min="-100" max="100" value="0" oninput="ilRender()"></label></div>
-        <div class="il-row"><label>Kontrast<input type="range" id="ilContrast" min="-100" max="100" value="0" oninput="ilRender()"></label></div>
-        <div class="il-row">
-          <select id="ilChannel" onchange="ilRender()" style="flex:1"><option value="rgb">RGB (Orijinal)</option><option value="gray">Gri Tonlama (8-bit)</option><option value="r">Kırmızı Kanal (R)</option><option value="g">Yeşil Kanal (G)</option><option value="b">Mavi Kanal (B)</option></select>
-          <label style="flex:0;white-space:nowrap"><input type="checkbox" id="ilInvert" onchange="ilRender()"> Invert</label>
+      <!-- Tab 3: Parçacık (Threshold + Binary + Analyze Particles) -->
+      <div id="ilTabParticles" class="il-tp" hidden>
+        <div class="il-sec">
+          <h4><span>🎯 Eşikleme (Threshold)</span></h4>
+          <div class="il-row">
+            <label class="ck"><input type="checkbox" id="ilThreshOn" onchange="ilRender()"> Önizle</label>
+            <input type="range" id="ilThreshVal" min="0" max="255" value="128" oninput="ilRender()">
+            <span id="ilThreshNum" style="font-family:'JetBrains Mono',monospace;width:26px;text-align:right">128</span>
+          </div>
+          <div class="il-row">
+            <label class="ck"><input type="checkbox" id="ilDarkObj" checked onchange="ilRender()"> Koyu nesne</label>
+            <select id="ilAutoMethod" style="width:92px;font-size:11px">
+              <option value="otsu">Otsu</option>
+              <option value="triangle">Triangle</option>
+              <option value="mean">Mean</option>
+            </select>
+            <button type="button" onclick="ilAutoThreshold(document.getElementById('ilAutoMethod').value)" style="font-size:11px">Oto Eşikle</button>
+          </div>
+        </div>
+
+        <div class="il-sec">
+          <h4><span>🧱 İkili Morfoloji (Binary)</span></h4>
+          <div class="il-grid3">
+            <button type="button" onclick="ilBinaryOp('erode')">Erode</button>
+            <button type="button" onclick="ilBinaryOp('dilate')">Dilate</button>
+            <button type="button" onclick="ilBinaryOp('open')">Open</button>
+            <button type="button" onclick="ilBinaryOp('close')">Close</button>
+            <button type="button" onclick="ilBinaryOp('fillholes')">Fill Holes</button>
+            <button type="button" class="teal" onclick="ilBinaryOp('watershed')">Watershed</button>
+          </div>
+        </div>
+
+        <div class="il-sec">
+          <h4><span>🧫 Parçacık Analizi (Analyze Particles)</span></h4>
+          <div class="il-row">
+            <label>Min px²:<input type="number" id="ilMinArea" value="25" min="1"></label>
+            <label>Max px²:<input type="number" id="ilMaxArea" value="999999" min="1"></label>
+          </div>
+          <div class="il-row">
+            <label>Min Dairesellik:<input type="number" id="ilMinCirc" value="0.00" min="0" max="1" step="0.05"></label>
+          </div>
+          <div class="il-row">
+            <label class="ck"><input type="checkbox" id="ilExclEdges"> Kenarı hariç tut</label>
+            <label class="ck"><input type="checkbox" id="ilShowPartLbl" checked onchange="ilRender()"> Etiketle</label>
+          </div>
+          <button type="button" class="pri" onclick="ilAnalyzeParticles()" style="width:100%">Parçacıkları Analiz Et</button>
+          <div id="ilPartSummary" class="il-valbox" style="display:none"></div>
+          <button type="button" id="ilSendPartBtn" onclick="ilSendParticlesToAbscissa()" style="width:100%;display:none">📊 Boyut Dağılımını Grafiğe Aktar</button>
         </div>
       </div>
 
-      <!-- Threshold & Analyze Particles -->
-      <div class="il-sec">
-        <h4>🧫 Eşikleme &amp; Parçacık Sayımı</h4>
-        <div class="il-row">
-          <label style="flex:0;white-space:nowrap"><input type="checkbox" id="ilThreshOn" onchange="ilRender()"> Eşikle</label>
-          <input type="range" id="ilThreshVal" min="0" max="255" value="128" oninput="ilRender()">
-          <span id="ilThreshNum" style="font-family:monospace;width:28px;text-align:right">128</span>
+      <!-- Tab 4: Sonuçlar (ROI Manager + Results Table) -->
+      <div id="ilTabResults" class="il-tp" hidden>
+        <div class="il-sec">
+          <h4>
+            <span>📌 ROI Yöneticisi (<span id="ilRoiCount">0</span>)</span>
+            <label class="ck" style="font-size:10px;text-transform:none"><input type="checkbox" id="ilShowAllRois" checked onchange="ilRender()"> Tümünü göster</label>
+          </h4>
+          <div class="il-grid3">
+            <button type="button" class="pri" onclick="ilRoiAdd()">+ Ekle (T)</button>
+            <button type="button" onclick="ilRoiMeasureAll()">Tümünü Ölç</button>
+            <button type="button" onclick="ilRoiClear()">Temizle</button>
+          </div>
+          <div id="ilRoiList" style="display:flex;flex-direction:column;gap:4px;max-height:140px;overflow-y:auto"></div>
         </div>
-        <div class="il-row">
-          <label style="flex:0;white-space:nowrap"><input type="checkbox" id="ilDarkObj" checked onchange="ilRender()"> Koyu nesne</label>
-          <button type="button" onclick="ilAutoOtsu()" style="flex:1;font-size:11px">Oto Otsu</button>
-        </div>
-        <div class="il-row">
-          <label>Min px²:<input type="number" id="ilMinArea" value="25" min="1"></label>
-          <button type="button" class="pri" onclick="ilAnalyzeParticles()" style="flex:1;font-size:11px">Parçacıkları Say</button>
-        </div>
-        <div id="ilPartSummary" style="font-family:monospace;font-size:11px;opacity:.85"></div>
-      </div>
 
-      <!-- Results Table + Send to Abscissa -->
-      <div class="il-sec">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <h4>📋 Ölçüm Sonuçları (<span id="ilResCount">0</span>)</h4>
-          <button type="button" onclick="ilResults=[];ilRenderResults();" style="padding:2px 6px;font-size:10px">Temizle</button>
+        <div class="il-sec" style="flex:1;min-height:0">
+          <h4>
+            <span>📋 Ölçüm Sonuçları (<span id="ilResCount">0</span>)</span>
+            <span style="display:inline-flex;gap:3px">
+              <button type="button" class="il-pill-sm" onclick="ilCopyResults()" title="TSV Kopyala">Kopyala</button>
+              <button type="button" class="il-pill-sm" onclick="ilExportCSV()" title="CSV İndir">CSV</button>
+              <button type="button" class="il-pill-sm" onclick="ilClearResults()">Temizle</button>
+            </span>
+          </h4>
+          <div class="il-tblwrap" style="flex:1;max-height:none">
+            <table>
+              <thead><tr><th>#</th><th>Tip</th><th>Değer</th><th>Mean</th><th>SD</th><th>IntDen</th></tr></thead>
+              <tbody id="ilResBody"></tbody>
+            </table>
+          </div>
+          <button type="button" class="teal" onclick="ilSendResultsToAbscissa()" style="width:100%">📊 Tabloyu Abscissa'ya Aktar</button>
         </div>
-        <div style="max-height:140px;overflow-y:auto">
-          <table><thead><tr><th>#</th><th>Tip</th><th>Değer</th><th>Mean</th></tr></thead><tbody id="ilResBody"></tbody></table>
-        </div>
-        <button type="button" class="pri" onclick="ilSendResultsToAbscissa()" style="width:100%;font-size:11.5px">📊 Tabloyu Abscissa'ya Aktar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shortcuts Modal -->
+  <div id="ilHelpModal" hidden onclick="if(event.target===this)this.hidden=true" style="position:fixed;inset:0;z-index:95;background:rgba(9,14,26,.68);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px">
+    <div id="ilHelpBox" style="width:100%;max-width:500px;background:#161b26;border:1px solid #303b52;border-radius:16px;padding:18px;color:#e2e8f0;box-shadow:0 24px 60px rgba(0,0,0,.6);font-size:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #262e3f;padding-bottom:8px;margin-bottom:12px">
+        <b style="font-size:14px">Abscissa Görsel Analiz — Kısayollar</b>
+        <button type="button" onclick="document.getElementById('ilHelpModal').hidden=true" style="padding:2px 8px">&times;</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;line-height:1.7">
+        <div><b>Ctrl+O</b> — Görsel Aç</div><div><b>Ctrl+M</b> — Seçili ROI'yi Ölç</div>
+        <div><b>Ctrl+V</b> — Panodan Yapıştır</div><div><b>T</b> — ROI Yöneticisine Ekle</div>
+        <div><b>Ctrl+Z / Y</b> — Geri Al / Yinele</div><div><b>Ctrl+K</b> — Yoğunluk Profili</div>
+        <div><b>Ctrl+0</b> — Ekrana Sığdır</div><div><b>Ctrl+H</b> — Histogram</div>
+        <div><b>R / E / L</b> — Dikdörtgen / Elips / Çizgi</div><div><b>Space + Sürükle</b> — Kaydır</div>
+        <div><b>Tekerlek</b> — Yakınlaştır / Uzaklaştır</div><div><b>Esc</b> — Kapat / Menüyü Kapat</div>
       </div>
     </div>
   </div>
@@ -10313,161 +10708,706 @@ hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
 (function(){
 const $=id=>document.getElementById(id);
 const cv=$('ilCanvas'),c=cv.getContext('2d');
-let ilFromWelcome=false,ilImg=null,ilTool='contact',ilScale={pxPerUnit:1,unit:'px'};
-let ilContactPts=[],ilAnglePts=[],ilRoi=null,ilParticles=[],ilResults=[],ilDragPt=-1,ilDrawStart=null,ilZoom=1;
-window.ilResults=ilResults;
+const ilOrigCv=document.createElement('canvas'),ilOrigCtx=ilOrigCv.getContext('2d');
+const ilWorkCv=document.createElement('canvas'),ilWorkCtx=ilWorkCv.getContext('2d');
+const ilStage=$('ilStage'),ilWrap=$('ilStageWrap');
 
-window.syncImageLabTheme=()=>{const el=$('imgLab');if(el)el.classList.toggle('il-light',!document.documentElement.classList.contains('dark'));};
+let ilFromWelcome=false,ilHasImg=false,ilTool='contact';
+let ilScale={pxPerUnit:1,unit:'px'};
+let ilZoom=1,ilPanX=0,ilPanY=0,ilSpaceDown=false;
+let ilContactPts=[],ilContactExtra=null,ilAnglePts=[],ilPoints=[],ilRoi=null;
+let ilPolyDraft=[],ilFreeDraft=[],ilRoiManager=[],ilSelectedRoiIdx=-1;
+let ilParticles=[],ilResults=[],ilUndoStack=[],ilRedoStack=[];
+let ilDragPt=-1,ilDrawStart=null,ilPanStart=null,ilMiniMode='hist';
+window.ilResults=ilResults;
+window.ilParticles=ilParticles;
+
+// Precompute 256-entry scientific LUTs
+function mkLut(stops){
+ const lut=new Uint8ClampedArray(256*3);
+ for(let i=0;i<256;i++){
+  const t=i/255;let a=stops[0],b=stops[stops.length-1];
+  for(let j=0;j<stops.length-1;j++){if(t>=stops[j][0]&&t<=stops[j+1][0]){a=stops[j];b=stops[j+1];break;}}
+  const f=(b[0]-a[0])>0?(t-a[0])/(b[0]-a[0]):0;
+  lut[i*3]=Math.round(a[1]+(b[1]-a[1])*f);
+  lut[i*3+1]=Math.round(a[2]+(b[2]-a[2])*f);
+  lut[i*3+2]=Math.round(a[3]+(b[3]-a[3])*f);
+ }
+ return lut;
+}
+const LUTS={
+ fire:mkLut([[0,0,0,0],[0.2,40,0,90],[0.45,180,20,60],[0.7,245,130,20],[0.9,255,230,80],[1,255,255,255]]),
+ viridis:mkLut([[0,68,1,84],[0.25,59,82,139],[0.5,33,145,140],[0.75,94,201,98],[1,253,231,37]]),
+ ice:mkLut([[0,0,0,0],[0.35,0,40,140],[0.7,30,190,220],[1,240,255,255]]),
+ green:mkLut([[0,0,0,0],[1,0,255,64]]),
+ red:mkLut([[0,0,0,0],[1,255,40,40]]),
+ blue:mkLut([[0,0,0,0],[1,40,130,255]]),
+ magenta:mkLut([[0,0,0,0],[1,255,40,220]]),
+ hot:mkLut([[0,0,0,0],[0.36,230,0,0],[0.72,255,210,0],[1,255,255,255]])
+};
+
+function notify(msg){if(typeof showToast==='function')showToast(msg);}
+function clamp255(v){return v<0?0:v>255?255:v;}
+function lumAt(d,p){return 0.299*d[p]+0.587*d[p+1]+0.114*d[p+2];}
+
+// Menus
+window.ilCloseMenus=()=>document.querySelectorAll('#ilMenus .il-menu.open').forEach(m=>m.classList.remove('open'));
+document.querySelectorAll('#ilMenus .il-menu>button').forEach(btn=>{
+ btn.onclick=e=>{
+  e.stopPropagation();
+  const m=btn.parentElement,was=m.classList.contains('open');
+  ilCloseMenus();if(!was)m.classList.add('open');
+ };
+});
+document.addEventListener('click',e=>{if(!e.target.closest('#ilMenus'))ilCloseMenus();});
+
+// Tabs
+window.ilSwitchTab=id=>{
+ document.querySelectorAll('#ilTabs button').forEach(b=>b.classList.toggle('act',b.dataset.it===id));
+ ['ilTabAnalyze','ilTabProcess','ilTabParticles','ilTabResults'].forEach(t=>{if($(t))$(t).hidden=(t!==id);});
+ if(id==='ilTabAnalyze')ilDrawMiniChart();
+};
+$('ilTabs').onclick=e=>{const b=e.target.closest('button[data-it]');if(b)ilSwitchTab(b.dataset.it);};
+
+// Theme & Language Sync
+window.syncImageLabTheme=()=>{
+ const el=$('imgLab');if(el)el.classList.toggle('il-light',!document.documentElement.classList.contains('dark'));
+ ilDrawMiniChart();
+};
 window.syncImageLabLang=()=>{
- const tr=state.lang==='tr';
+ const tr=(typeof state!=='undefined'?state.lang:'tr')==='tr';
  const set=(id,t)=>{const el=$(id);if(el)el.textContent=t;};
- set('ilTitleTxt',tr?'Abscissa Görsel Analiz (ImageJ)':'Abscissa Image Analysis (ImageJ)');
- set('ilLoadBtn',tr?'📂 Görsel Yükle':'📂 Load Image');
- set('ilMeasBtn',tr?'📏 Ölç (Measure)':'📏 Measure');
- set('ilProfBtn',tr?'📈 Profili Grafiğe Aktar':'📈 Plot Profile → Graph');
- set('ilExpBtn',tr?'💾 Ölçümlü PNG':'💾 Export PNG');
+ set('ilTitleTxt',tr?'Görsel Analiz':'Image Analysis');
+ set('ilLoadBtn',tr?'📂 Görsel Aç':'📂 Open Image');
+ set('ilMeasBtn',tr?'📏 Ölç':'📏 Measure');
+ set('ilProfBtn',tr?'📈 Profil → Abscissa':'📈 Profile → Abscissa');
+ set('ilCtxSendBtn',tr?"📊 Abscissa'ya Aktar":'📊 Send to Abscissa');
  set('ilLangBtn',tr?'EN':'TR');
+ set('ilHelpBtn',tr?'? Kısayollar':'? Shortcuts');
  set('ilCloseBtn',tr?'✕ Kapat':'✕ Close');
+ set('ilEmptyTitle',tr?'Görsel Sürükleyin, Açın veya Ctrl+V ile Yapıştırın':'Drag & Drop, Open, or Paste (Ctrl+V) an Image');
+ const mb=document.querySelectorAll('#ilMenus .il-menu>button');
+ const ml=tr?['Dosya','Düzenle','Görüntü','İşlem','Analiz']:['File','Edit','Image','Process','Analyze'];
+ mb.forEach((b,i)=>{if(ml[i])b.textContent=ml[i];});
+ const tb=document.querySelectorAll('#ilTabs button');
+ const tl=tr?['Analiz','İşlem','Parçacık','Sonuçlar']:['Analyze','Process','Particles','Results'];
+ tb.forEach((b,i)=>{if(tl[i])b.textContent=tl[i];});
 };
-window.welcomeOpenImageLab=(presetTool)=>{
- closeWelcomeOverlay(true);
- openImageLab(true,presetTool);
-};
+window.ilToggleHelpModal=()=>{$('ilHelpModal').hidden=!$('ilHelpModal').hidden;};
+window.ilPasteTip=()=>notify('Görseli kopyaladıktan sonra Ctrl+V ile yapıştırabilirsiniz');
+window.ilToggleScaleBar=()=>{$('ilShowScaleBar').checked=!$('ilShowScaleBar').checked;ilRender();};
+window.ilToggleInvert=()=>{$('ilInvert').checked=!$('ilInvert').checked;ilRender();};
+window.ilClearResults=()=>{ilResults.length=0;ilRenderResults();};
+
+// Open / Close
+window.welcomeOpenImageLab=presetTool=>{closeWelcomeOverlay(true);openImageLab(true,presetTool);};
 window.openImageLab=(fromWlc,presetTool)=>{
  ilFromWelcome=!!fromWlc;
  $('imgLab').classList.add('on');
  syncImageLabTheme();syncImageLabLang();
- if(presetTool==='contact'){ilSetTool('contact');if(!ilImg)ilLoadSample('droplet');}
- else if(presetTool==='particles'){ilSetTool('rect');if(!ilImg)ilLoadSample('cells');}
+ if(presetTool==='contact'){ilSetTool('contact');if(!ilHasImg)ilLoadSample('droplet');ilSwitchTab('ilTabAnalyze');}
+ else if(presetTool==='particles'){ilSetTool('rect');if(!ilHasImg)ilLoadSample('cells');ilSwitchTab('ilTabParticles');}
+ else if(ilHasImg)ilFitZoom();
 };
 window.closeImageLab=()=>{
+ ilCloseMenus();
  $('imgLab').classList.remove('on');
  if(ilFromWelcome){ilFromWelcome=false;if(typeof openWelcomeOverlay==='function')openWelcomeOverlay();}
 };
 
-function ilSetTool(t){
- ilTool=t;
- document.querySelectorAll('#ilTools button[data-t]').forEach(b=>b.classList.toggle('act',b.dataset.t===t));
- const hints={
-  contact:'Temas Açısı: 1) Sol taban, 2) Sağ taban, 3) Damla tepesine tıklayın (noktalar sürüklenebilir)',
-  line:'Çizgi: Ölçmek, Ölçek Kalibrasyonu veya Yoğunluk Profili için sürükleyin',
-  rect:'Dikdörtgen ROI: Sürükleyip alan seçin, sonra "Ölç" (Ctrl+M) tıklayın',
-  ellipse:'Elips ROI: Sürükleyip dairesel/eliptik alan seçin, sonra "Ölç" tıklayın',
-  angle:'3-Nokta Açı: 1) Kol 1, 2) Köşe (Vertex), 3) Kol 2 noktalarına tıklayın',
-  pan:'Tekerlek ile yakınlaştırın'
- };
- $('ilToolHint').textContent=hints[t]||'';
- ilRender();
+// Zoom / Pan Transform
+function applyStageTransform(){
+ ilWrap.style.transform=`translate(${ilPanX}px,${ilPanY}px) scale(${ilZoom})`;
+ cv.style.imageRendering=ilZoom>=2.5?'pixelated':'auto';
+ const p=Math.round(ilZoom*100)+'%';
+ $('ilZoomPct').textContent=p;$('ilStatZoom').textContent=p;
 }
+window.ilSetZoom=z=>{ilZoom=Math.max(0.15,Math.min(12,z));applyStageTransform();};
+window.ilZoomBy=f=>ilSetZoom(ilZoom*f);
+window.ilFitZoom=()=>{
+ if(!ilHasImg||!cv.width||!cv.height)return;
+ const sr=ilStage.getBoundingClientRect();
+ const aw=Math.max(200,(sr.width||window.innerWidth-380)-36);
+ const ah=Math.max(180,(sr.height||window.innerHeight-140)-36);
+ ilZoom=Math.min(aw/cv.width,ah/cv.height,2.5);
+ ilPanX=0;ilPanY=0;applyStageTransform();
+};
+ilStage.addEventListener('wheel',e=>{
+ if(!ilHasImg)return;e.preventDefault();
+ ilSetZoom(ilZoom*(e.deltaY<0?1.15:0.87));
+},{passive:false});
+ilStage.addEventListener('dblclick',()=>{if(ilHasImg&&ilTool!=='polygon')ilFitZoom();});
+
+// Tools
+const TOOL_HINTS={
+ rect:'Dikdörtgen ROI: Sürükleyip alan seçin → Ölç (Ctrl+M) veya + Ekle (T)',
+ ellipse:'Elips ROI: Sürükleyip dairesel/eliptik alan seçin',
+ polygon:'Çokgen ROI: Köşe eklemek için tıklayın, kapatmak için çift tıklayın',
+ freehand:'Serbest ROI: Sol tuşa basılı tutarak kapalı alan çizin',
+ line:'Çizgi: Uzunluk, Ölçek Kalibrasyonu (Set Scale) veya Yoğunluk Profili için sürükleyin',
+ polyline:'Kırık Çizgi: Segmentler için tıklayın, bitirmek için çift tıklayın',
+ angle:'3-Nokta Açı: 1) Kol 1, 2) Köşe (Vertex), 3) Kol 2',
+ point:'Çoklu Nokta Sayacı: Numaralı saymak için tıklayın (Sağ tık: son noktayı sil)',
+ wand:'Sihirli Değnek: Seçmek istediğiniz homojen bölgeye tıklayın',
+ contact:'Temas Açısı (θ): 1) Sol taban, 2) Sağ taban, 3) Tepe (veya "Oto Algıla")',
+ pan:'Tuvali kaydırmak için sürükleyin · Tekerlek: Yakınlaştır/Uzaklaştır'
+};
+window.ilSetTool=t=>{
+ ilTool=t;ilPolyDraft=[];ilFreeDraft=[];
+ document.querySelectorAll('#ilTools button[data-t]').forEach(b=>b.classList.toggle('act',b.dataset.t===t));
+ $('ilToolHint').textContent=TOOL_HINTS[t]||'';
+ cv.style.cursor=t==='pan'?'grab':t==='wand'?'cell':'crosshair';
+ ilRender();
+};
 $('ilTools').onclick=e=>{const b=e.target.closest('button[data-t]');if(b)ilSetTool(b.dataset.t);};
 
-window.ilClearOverlay=()=>{ilContactPts=[];ilAnglePts=[];ilRoi=null;ilParticles=[];$('ilPartSummary').textContent='';updateContactReadout();ilRender();};
-window.ilResetContact=()=>{ilContactPts=[];updateContactReadout();ilRender();};
-window.ilSetContactPts=(pts)=>{ilContactPts=pts||[];updateContactReadout();ilRender();return computeContactAngle();};
-window.ilGetParticleCount=()=>ilParticles.length;
-
-function setLoadedImage(img){
- ilImg=img;ilZoom=1;ilClearOverlay();
- $('ilEmptyHint').style.display='none';
- cv.width=img.naturalWidth||img.width||640;cv.height=img.naturalHeight||img.height||440;
- ilRender();
+// Image Source Loading & Undo Stack
+function pushUndo(){
+ if(!ilHasImg)return;
+ ilUndoStack.push({w:ilWorkCv.width,h:ilWorkCv.height,data:ilWorkCtx.getImageData(0,0,ilWorkCv.width,ilWorkCv.height)});
+ if(ilUndoStack.length>12)ilUndoStack.shift();
+ ilRedoStack=[];
 }
-$('ilFileInp').onchange=e=>{
- const f=e.target.files[0];if(!f)return;
- const fr=new FileReader();
- fr.onload=()=>{const im=new Image();im.onload=()=>setLoadedImage(im);im.src=fr.result;};
- fr.readAsDataURL(f);e.target.value='';
+window.ilUndo=()=>{
+ if(!ilUndoStack.length)return;
+ ilRedoStack.push({w:ilWorkCv.width,h:ilWorkCv.height,data:ilWorkCtx.getImageData(0,0,ilWorkCv.width,ilWorkCv.height)});
+ const st=ilUndoStack.pop();
+ ilWorkCv.width=st.w;ilWorkCv.height=st.h;ilWorkCtx.putImageData(st.data,0,0);
+ cv.width=st.w;cv.height=st.h;updateImgInfo();ilRender();
 };
+window.ilRedo=()=>{
+ if(!ilRedoStack.length)return;
+ ilUndoStack.push({w:ilWorkCv.width,h:ilWorkCv.height,data:ilWorkCtx.getImageData(0,0,ilWorkCv.width,ilWorkCv.height)});
+ const st=ilRedoStack.pop();
+ ilWorkCv.width=st.w;ilWorkCv.height=st.h;ilWorkCtx.putImageData(st.data,0,0);
+ cv.width=st.w;cv.height=st.h;updateImgInfo();ilRender();
+};
+function updateImgInfo(){
+ if(!ilHasImg){$('ilImgInfo').textContent='— × — px';return;}
+ const sc=ilScale.pxPerUnit||1;
+ $('ilImgInfo').textContent=ilScale.unit==='px'
+  ?`${cv.width} × ${cv.height} px`
+  :`${cv.width} × ${cv.height} px (${(cv.width/sc).toFixed(1)} × ${(cv.height/sc).toFixed(1)} ${ilScale.unit})`;
+}
+function ilSetCanvasSource(src){
+ const w=src.naturalWidth||src.width||640,h=src.naturalHeight||src.height||440;
+ ilOrigCv.width=w;ilOrigCv.height=h;ilOrigCtx.clearRect(0,0,w,h);ilOrigCtx.drawImage(src,0,0,w,h);
+ ilWorkCv.width=w;ilWorkCv.height=h;ilWorkCtx.clearRect(0,0,w,h);ilWorkCtx.drawImage(src,0,0,w,h);
+ cv.width=w;cv.height=h;
+ ilHasImg=true;ilUndoStack=[];ilRedoStack=[];
+ $('ilEmptyHint').style.display='none';
+ ilClearOverlay();updateImgInfo();ilFitZoom();ilRender();
+}
+function loadFileObject(f){
+ if(!f||!f.type||!f.type.startsWith('image/'))return;
+ const fr=new FileReader();
+ fr.onload=()=>{const im=new Image();im.onload=()=>ilSetCanvasSource(im);im.src=fr.result;};
+ fr.readAsDataURL(f);
+}
+$('ilFileInp').onchange=e=>{loadFileObject(e.target.files[0]);e.target.value='';};
 document.addEventListener('paste',e=>{
  if(!$('imgLab').classList.contains('on'))return;
  const it=[...(e.clipboardData?.items||[])].find(x=>x.type&&x.type.startsWith('image/'));
- if(!it)return;
- const f=it.getAsFile();if(!f)return;
- const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>setLoadedImage(im);im.src=fr.result;};fr.readAsDataURL(f);
+ if(it)loadFileObject(it.getAsFile());
+});
+// Drag & Drop image directly onto stage
+ilStage.addEventListener('dragover',e=>{e.preventDefault();ilStage.classList.add('dragover');});
+ilStage.addEventListener('dragleave',()=>ilStage.classList.remove('dragover'));
+ilStage.addEventListener('drop',e=>{
+ e.preventDefault();ilStage.classList.remove('dragover');
+ const f=e.dataTransfer?.files?.[0];if(f)loadFileObject(f);
 });
 
-// Built-in Synthetic Scientific Sample Images (Droplet, Superhydrophobic, Cells, Western Blot)
+window.ilClearOverlay=()=>{
+ ilContactPts=[];ilContactExtra=null;ilAnglePts=[];ilPoints=[];
+ ilRoi=null;ilPolyDraft=[];ilFreeDraft=[];ilParticles=[];window.ilParticles=ilParticles;
+ $('ilPartSummary').style.display='none';$('ilSendPartBtn').style.display='none';
+ updateContactReadout();ilRender();
+};
+window.ilResetContact=()=>{ilContactPts=[];ilContactExtra=null;updateContactReadout();ilRender();};
+window.ilSetContactPts=pts=>{ilContactPts=pts||[];ilContactExtra=null;updateContactReadout();ilRender();return computeContactAngle();};
+window.ilGetParticleCount=()=>ilParticles.length;
+
+// 5 Synchronous Built-in Scientific Sample Generators
 window.ilLoadSample=kind=>{
  if(!kind)return;
  const off=document.createElement('canvas');off.width=720;off.height=460;const g=off.getContext('2d');
- if(kind=='droplet'||kind=='superhydro'){
+ if(kind==='droplet'||kind==='superhydro'){
   g.fillStyle='#e2e8f0';g.fillRect(0,0,720,460);
   g.fillStyle='#334155';g.fillRect(0,330,720,130);
   g.fillStyle='#0f172a';
-  if(kind=='droplet'){
-   // Exact spherical cap with theta ~ 68 deg (base D=280, R=151, h=96)
+  if(kind==='droplet'){
    const cx=360,by=330,D=280,theta=68*Math.PI/180,R=(D/2)/Math.sin(theta),cy=by+R*Math.cos(theta);
-   g.save();g.beginPath();g.rect(0,0,720,by);g.clip();
-   g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.fill();g.restore();
+   g.save();g.beginPath();g.rect(0,0,720,by);g.clip();g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.fill();g.restore();
   }else{
-   // Superhydrophobic droplet theta ~ 138 deg
    const cx=360,by=330,theta=138*Math.PI/180,R=118,cy=by+R*Math.cos(theta);
-   g.save();g.beginPath();g.rect(0,0,720,by);g.clip();
-   g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.fill();g.restore();
+   g.save();g.beginPath();g.rect(0,0,720,by);g.clip();g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.fill();g.restore();
   }
-  ilSetTool('contact');
- }else if(kind=='cells'){
+  ilResetBC();$('ilThreshOn').checked=false;ilSetCanvasSource(off);ilSetTool('contact');
+  return;
+ }
+ if(kind==='cells'){
   g.fillStyle='#f1f5f9';g.fillRect(0,0,720,460);
   let s=42;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};
   for(let i=0;i<34;i++){
-   const x=55+rnd()*610,y=50+rnd()*360,rx=9+rnd()*14,ry=8+rnd()*12;
+   const x=55+rnd()*610,y=48+rnd()*348,rx=9+rnd()*13,ry=8+rnd()*11;
    g.fillStyle='#1e293b';g.beginPath();g.ellipse(x,y,rx,ry,rnd()*3,0,Math.PI*2);g.fill();
   }
-  g.fillStyle='#0f172a';g.fillRect(570,420,100,6);g.font='bold 12px Inter,sans-serif';g.fillText('100 µm',595,412);
- }else if(kind=='blot'){
+  // Touching cell doublet for Watershed demo
+  g.fillStyle='#1e293b';g.beginPath();g.arc(170,120,17,0,Math.PI*2);g.arc(198,120,16,0,Math.PI*2);g.fill();
+  g.fillStyle='#0f172a';g.fillRect(570,422,100,6);g.font='bold 12px Inter,sans-serif';g.fillText('100 µm',595,414);
+  ilResetBC();$('ilDarkObj').checked=true;$('ilThreshOn').checked=false;ilSetCanvasSource(off);
+  return;
+ }
+ if(kind==='blot'){
   g.fillStyle='#f8fafc';g.fillRect(0,0,720,460);
   const ops=[0.22,0.45,0.72,0.92,0.58];
   ops.forEach((op,i)=>{
-   const x=110+i*115;
-   g.fillStyle=`rgba(15,23,42,${op})`;g.beginPath();g.roundRect(x,125,74,26,10);g.fill();
-   g.fillStyle='rgba(15,23,42,0.85)';g.beginPath();g.roundRect(x,275,74,24,9);g.fill();
+   const x=165+i*104;
+   g.fillStyle=`rgba(15,23,42,${op})`;g.beginPath();
+   if(g.roundRect)g.roundRect(x,125,70,28,10);else g.rect(x,125,70,28);g.fill();
+   g.fillStyle='rgba(15,23,42,0.85)';g.beginPath();
+   if(g.roundRect)g.roundRect(x,275,70,24,9);else g.rect(x,275,70,24);g.fill();
   });
-  g.fillStyle='#475569';g.font='14px Inter,sans-serif';g.fillText('Target Protein (55 kDa)',16,143);g.fillText('β-Actin (42 kDa)',16,292);
-  ilSetTool('rect');
+  g.fillStyle='#475569';g.font='13px Inter,sans-serif';g.fillText('Target (55 kDa)',16,144);g.fillText('β-Actin (42 kDa)',16,292);
+  ilResetBC();$('ilThreshOn').checked=false;ilSetCanvasSource(off);ilSetTool('rect');
+  return;
  }
- const im=new Image();im.onload=()=>setLoadedImage(im);im.src=off.toDataURL('image/png');
+ if(kind==='fluo'){
+  g.fillStyle='#070b14';g.fillRect(0,0,720,460);
+  let s=123;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+  for(let i=0;i<22;i++){
+   const x=65+rnd()*590,y=60+rnd()*340,r=18+rnd()*18;
+   const gg=g.createRadialGradient(x,y,2,x,y,r*1.5);
+   gg.addColorStop(0,'rgba(16,185,129,0.72)');gg.addColorStop(1,'rgba(16,185,129,0)');
+   g.fillStyle=gg;g.beginPath();g.arc(x,y,r*1.5,0,Math.PI*2);g.fill();
+   const nb=g.createRadialGradient(x+3,y-2,1,x+3,y-2,r*0.55);
+   nb.addColorStop(0,'rgba(96,165,250,0.95)');nb.addColorStop(1,'rgba(37,99,235,0)');
+   g.fillStyle=nb;g.beginPath();g.arc(x+3,y-2,r*0.55,0,Math.PI*2);g.fill();
+   if(i%3===0){
+    const rf=g.createRadialGradient(x-8,y+6,1,x-8,y+6,r*0.42);
+    rf.addColorStop(0,'rgba(244,63,94,0.95)');rf.addColorStop(1,'rgba(244,63,94,0)');
+    g.fillStyle=rf;g.beginPath();g.arc(x-8,y+6,r*0.42,0,Math.PI*2);g.fill();
+   }
+  }
+  ilResetBC();$('ilThreshOn').checked=false;ilSetCanvasSource(off);
+ }
 };
 
+// Display-Pipeline Adjustments (B&C, Gamma, Invert, Channel, LUT)
+window.ilResetBC=()=>{
+ $('ilBright').value=0;$('ilContrast').value=0;$('ilGamma').value=1.0;
+ $('ilChannel').value='rgb';$('ilLut').value='none';$('ilInvert').checked=false;
+ if(ilHasImg)ilRender();
+};
+window.ilAutoBC=()=>{
+ if(!ilHasImg)return;
+ const id=ilWorkCtx.getImageData(0,0,ilWorkCv.width,ilWorkCv.height),d=id.data;
+ const hist=new Int32Array(256),tot=id.width*id.height;
+ for(let i=0;i<d.length;i+=4)hist[Math.round(lumAt(d,i))]++;
+ let acc=0,lo=0,hi=255;
+ for(let i=0;i<256;i++){acc+=hist[i];if(acc>tot*0.005){lo=i;break;}}
+ acc=0;for(let i=255;i>=0;i--){acc+=hist[i];if(acc>tot*0.005){hi=i;break;}}
+ if(hi<=lo+5)return;
+ const mid=(lo+hi)/2,span=hi-lo;
+ $('ilBright').value=Math.round(128-mid);
+ $('ilContrast').value=Math.max(-90,Math.min(90,Math.round((255/span-1)*90)));
+ $('ilGamma').value=1.0;ilRender();
+ notify(`Oto B&C uygulandı (${lo}–${hi})`);
+};
 function getProcessedImageData(){
- if(!ilImg)return null;
- const w=cv.width,h=cv.height;
- const off=document.createElement('canvas');off.width=w;off.height=h;
- const oc=off.getContext('2d');oc.drawImage(ilImg,0,0,w,h);
- const id=oc.getImageData(0,0,w,h),d=id.data;
- const br=+$('ilBright').value||0,co=+$('ilContrast').value||0,ch=$('ilChannel').value,inv=$('ilInvert').checked;
+ if(!ilHasImg)return null;
+ const w=ilWorkCv.width,h=ilWorkCv.height;
+ const id=ilWorkCtx.getImageData(0,0,w,h),d=id.data;
+ const br=+$('ilBright').value||0,co=+$('ilContrast').value||0,gm=+$('ilGamma').value||1;
+ const ch=$('ilChannel').value,inv=$('ilInvert').checked,lutName=$('ilLut').value;
  const cf=(259*(co+255))/(255*(259-co));
- const clamp=v=>v<0?0:v>255?255:v;
+ const lut=LUTS[lutName]||null;
+ const invGm=gm!==1?1/gm:1;
+ const gTab=new Uint8ClampedArray(256);
+ for(let v=0;v<256;v++){
+  let x=cf*(v-128)+128+br;x=clamp255(x);
+  if(invGm!==1)x=255*Math.pow(x/255,invGm);
+  if(inv)x=255-x;
+  gTab[v]=Math.round(clamp255(x));
+ }
  for(let i=0;i<d.length;i+=4){
-  let r=clamp(cf*(d[i]-128)+128+br),g=clamp(cf*(d[i+1]-128)+128+br),b=clamp(cf*(d[i+2]-128)+128+br);
-  if(inv){r=255-r;g=255-g;b=255-b;}
-  if(ch=='gray'){const v=0.299*r+0.587*g+0.114*b;r=g=b=v;}
-  else if(ch=='r'){g=0;b=0;}else if(ch=='g'){r=0;b=0;}else if(ch=='b'){r=0;g=0;}
+  let r=gTab[d[i]],g=gTab[d[i+1]],b=gTab[d[i+2]];
+  if(lut){
+   const v=Math.round(0.299*r+0.587*g+0.114*b)*3;
+   r=lut[v];g=lut[v+1];b=lut[v+2];
+  }else if(ch==='gray'){const v=Math.round(0.299*r+0.587*g+0.114*b);r=g=b=v;}
+  else if(ch==='r'){g=0;b=0;}else if(ch==='g'){r=0;b=0;}else if(ch==='b'){r=0;g=0;}
   d[i]=r;d[i+1]=g;d[i+2]=b;
  }
  return id;
 }
 
+// Undoable Filters & Geometry Operations
+function convolve3x3(src,w,h,k,div){
+ const out=new Uint8ClampedArray(src.length);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  let r=0,g=0,b=0;
+  for(let dy=-1;dy<=1;dy++){
+   const yy=Math.max(0,Math.min(h-1,y+dy));
+   for(let dx=-1;dx<=1;dx++){
+    const xx=Math.max(0,Math.min(w-1,x+dx)),p=(yy*w+xx)*4,kv=k[(dy+1)*3+dx+1];
+    r+=src[p]*kv;g+=src[p+1]*kv;b+=src[p+2]*kv;
+   }
+  }
+  const o=(y*w+x)*4;
+  out[o]=clamp255(r/div);out[o+1]=clamp255(g/div);out[o+2]=clamp255(b/div);out[o+3]=255;
+ }
+ return out;
+}
+function separableBoxBlur(src,w,h,rad){
+ const tmp=new Float32Array(w*h*3),out=new Uint8ClampedArray(src.length),r=Math.max(1,Math.min(60,rad|0));
+ for(let y=0;y<h;y++){
+  let sr=0,sg=0,sb=0;const win=2*r+1;
+  for(let x=-r;x<=r;x++){const xx=Math.max(0,Math.min(w-1,x)),p=(y*w+xx)*4;sr+=src[p];sg+=src[p+1];sb+=src[p+2];}
+  for(let x=0;x<w;x++){
+   const ti=(y*w+x)*3;tmp[ti]=sr/win;tmp[ti+1]=sg/win;tmp[ti+2]=sb/win;
+   const xO=Math.max(0,x-r),xI=Math.min(w-1,x+r+1),pO=(y*w+xO)*4,pI=(y*w+xI)*4;
+   sr+=src[pI]-src[pO];sg+=src[pI+1]-src[pO+1];sb+=src[pI+2]-src[pO+2];
+  }
+ }
+ for(let x=0;x<w;x++){
+  let sr=0,sg=0,sb=0;const win=2*r+1;
+  for(let y=-r;y<=r;y++){const yy=Math.max(0,Math.min(h-1,y)),ti=(yy*w+x)*3;sr+=tmp[ti];sg+=tmp[ti+1];sb+=tmp[ti+2];}
+  for(let y=0;y<h;y++){
+   const o=(y*w+x)*4;out[o]=clamp255(sr/win);out[o+1]=clamp255(sg/win);out[o+2]=clamp255(sb/win);out[o+3]=255;
+   const yO=Math.max(0,y-r),yI=Math.min(h-1,y+r+1),tO=(yO*w+x)*3,tI=(yI*w+x)*3;
+   sr+=tmp[tI]-tmp[tO];sg+=tmp[tI+1]-tmp[tO+1];sb+=tmp[tI+2]-tmp[tO+2];
+  }
+ }
+ return out;
+}
+window.ilApplyFilter=op=>{
+ if(!ilHasImg)return;
+ const w=ilWorkCv.width,h=ilWorkCv.height;
+ if(op==='revert'){
+  pushUndo();
+  ilWorkCv.width=ilOrigCv.width;ilWorkCv.height=ilOrigCv.height;ilWorkCtx.drawImage(ilOrigCv,0,0);
+  cv.width=ilOrigCv.width;cv.height=ilOrigCv.height;ilResetBC();updateImgInfo();ilFitZoom();ilRender();
+  notify('Orijinal görüntüye dönüldü');return;
+ }
+ if(op==='rot90'||op==='rot270'||op==='fliph'||op==='flipv'){
+  pushUndo();
+  const tmp=document.createElement('canvas');
+  if(op==='rot90'||op==='rot270'){tmp.width=h;tmp.height=w;}else{tmp.width=w;tmp.height=h;}
+  const tc=tmp.getContext('2d');tc.translate(tmp.width/2,tmp.height/2);
+  if(op==='rot90')tc.rotate(Math.PI/2);
+  else if(op==='rot270')tc.rotate(-Math.PI/2);
+  else if(op==='fliph')tc.scale(-1,1);
+  else if(op==='flipv')tc.scale(1,-1);
+  tc.drawImage(ilWorkCv,-w/2,-h/2);
+  ilWorkCv.width=tmp.width;ilWorkCv.height=tmp.height;ilWorkCtx.drawImage(tmp,0,0);
+  cv.width=tmp.width;cv.height=tmp.height;ilClearOverlay();updateImgInfo();ilFitZoom();ilRender();return;
+ }
+ if(op==='crop'){
+  if(!ilRoi||!(ilRoi.type==='rect'||ilRoi.type==='ellipse')){notify('Kırpmak için önce Dikdörtgen veya Elips ROI çizin');return;}
+  const x0=Math.max(0,Math.floor(ilRoi.x)),y0=Math.max(0,Math.floor(ilRoi.y));
+  const cw=Math.max(8,Math.min(w-x0,Math.round(ilRoi.w))),ch=Math.max(8,Math.min(h-y0,Math.round(ilRoi.h)));
+  pushUndo();
+  const cropped=ilWorkCtx.getImageData(x0,y0,cw,ch);
+  ilWorkCv.width=cw;ilWorkCv.height=ch;ilWorkCtx.putImageData(cropped,0,0);
+  cv.width=cw;cv.height=ch;ilClearOverlay();updateImgInfo();ilFitZoom();ilRender();
+  notify(`Kırpıldı: ${cw} × ${ch} px`);return;
+ }
+ pushUndo();
+ const id=ilWorkCtx.getImageData(0,0,w,h),d=id.data;
+ if(op==='smooth'){id.data.set(convolve3x3(d,w,h,[1,1,1,1,1,1,1,1,1],9));}
+ else if(op==='sharpen'){id.data.set(convolve3x3(d,w,h,[0,-1,0,-1,5,-1,0,-1,0],1));}
+ else if(op==='gray8'){for(let i=0;i<d.length;i+=4){const v=Math.round(lumAt(d,i));d[i]=d[i+1]=d[i+2]=v;}}
+ else if(op==='edges'){
+  const out=new Uint8ClampedArray(d.length),gr=new Float32Array(w*h);
+  for(let i=0;i<w*h;i++)gr[i]=lumAt(d,i*4);
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+   const gx=-gr[(y-1)*w+x-1]+gr[(y-1)*w+x+1]-2*gr[y*w+x-1]+2*gr[y*w+x+1]-gr[(y+1)*w+x-1]+gr[(y+1)*w+x+1];
+   const gy=-gr[(y-1)*w+x-1]-2*gr[(y-1)*w+x]-gr[(y-1)*w+x+1]+gr[(y+1)*w+x-1]+2*gr[(y+1)*w+x]+gr[(y+1)*w+x+1];
+   const v=clamp255(Math.hypot(gx,gy)),p=(y*w+x)*4;out[p]=out[p+1]=out[p+2]=v;out[p+3]=255;
+  }
+  id.data.set(out);
+ }else if(op==='median'){
+  const out=new Uint8ClampedArray(d.length),ar=new Uint8Array(9),ag=new Uint8Array(9),ab=new Uint8Array(9);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   let k=0;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    const yy=Math.max(0,Math.min(h-1,y+dy)),xx=Math.max(0,Math.min(w-1,x+dx)),p=(yy*w+xx)*4;
+    ar[k]=d[p];ag[k]=d[p+1];ab[k]=d[p+2];k++;
+   }
+   ar.sort();ag.sort();ab.sort();const o=(y*w+x)*4;out[o]=ar[4];out[o+1]=ag[4];out[o+2]=ab[4];out[o+3]=255;
+  }
+  id.data.set(out);
+ }else if(op==='gaussian'){
+  const sig=Math.max(0.5,+$('ilGaussSigma').value||1.6),rad=Math.max(1,Math.ceil(sig*2.5));
+  const ker=[];let ks=0;for(let i=-rad;i<=rad;i++){const v=Math.exp(-(i*i)/(2*sig*sig));ker.push(v);ks+=v;}
+  for(let i=0;i<ker.length;i++)ker[i]/=ks;
+  const tmp=new Float32Array(w*h*3),out=new Uint8ClampedArray(d.length);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   let r=0,g=0,b=0;
+   for(let k=-rad;k<=rad;k++){const xx=Math.max(0,Math.min(w-1,x+k)),p=(y*w+xx)*4,kv=ker[k+rad];r+=d[p]*kv;g+=d[p+1]*kv;b+=d[p+2]*kv;}
+   const ti=(y*w+x)*3;tmp[ti]=r;tmp[ti+1]=g;tmp[ti+2]=b;
+  }
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   let r=0,g=0,b=0;
+   for(let k=-rad;k<=rad;k++){const yy=Math.max(0,Math.min(h-1,y+k)),ti=(yy*w+x)*3,kv=ker[k+rad];r+=tmp[ti]*kv;g+=tmp[ti+1]*kv;b+=tmp[ti+2]*kv;}
+   const o=(y*w+x)*4;out[o]=clamp255(r);out[o+1]=clamp255(g);out[o+2]=clamp255(b);out[o+3]=255;
+  }
+  id.data.set(out);
+ }else if(op==='subbg'){
+  const rad=Math.max(5,+$('ilBgRad').value||25);
+  const bg=separableBoxBlur(d,w,h,rad),dark=$('ilDarkObj').checked;
+  for(let i=0;i<d.length;i+=4){
+   d[i]=clamp255(dark?255-(bg[i]-d[i]):d[i]-bg[i]);
+   d[i+1]=clamp255(dark?255-(bg[i+1]-d[i+1]):d[i+1]-bg[i+1]);
+   d[i+2]=clamp255(dark?255-(bg[i+2]-d[i+2]):d[i+2]-bg[i+2]);
+  }
+ }else if(op==='equalize'){
+  const hist=new Int32Array(256),cdf=new Float32Array(256),tot=w*h;
+  for(let i=0;i<d.length;i+=4)hist[Math.round(lumAt(d,i))]++;
+  let acc=0;for(let i=0;i<256;i++){acc+=hist[i];cdf[i]=(acc/tot)*255;}
+  for(let i=0;i<d.length;i+=4){
+   const g=Math.round(lumAt(d,i)),ng=cdf[g],sc=g>0?ng/g:1;
+   d[i]=clamp255(d[i]*sc);d[i+1]=clamp255(d[i+1]*sc);d[i+2]=clamp255(d[i+2]*sc);
+  }
+ }
+ ilWorkCtx.putImageData(id,0,0);ilRender();
+ notify(`Filtre uygulandı: ${op}`);
+};
+
+// Auto Threshold (Otsu, Triangle, Mean)
+window.ilAutoThreshold=method=>{
+ const id=getProcessedImageData();if(!id)return 128;
+ const hist=new Int32Array(256),d=id.data,total=id.width*id.height;
+ let sum=0;
+ for(let i=0;i<d.length;i+=4){const v=Math.round(lumAt(d,i));hist[v]++;sum+=v;}
+ let th=128;
+ if(method==='mean'){th=Math.round(sum/total);}
+ else if(method==='triangle'){
+  let maxI=0,maxV=0,minI=0,maxEnd=255;
+  for(let i=0;i<256;i++)if(hist[i]>maxV){maxV=hist[i];maxI=i;}
+  for(let i=0;i<256;i++)if(hist[i]>0){minI=i;break;}
+  for(let i=255;i>=0;i--)if(hist[i]>0){maxEnd=i;break;}
+  const inv=(maxI-minI)<(maxEnd-maxI);
+  let bestD=-1;
+  if(!inv){
+   const dx=maxI-minI||1,dy=maxV;
+   for(let x=minI;x<=maxI;x++){
+    const dist=Math.abs(dy*(x-minI)-dx*hist[x]);
+    if(dist>bestD){bestD=dist;th=x;}
+   }
+  }else{
+   const dx=maxEnd-maxI||1,dy=maxV;
+   for(let x=maxI;x<=maxEnd;x++){
+    const dist=Math.abs(dy*(maxEnd-x)-dx*hist[x]);
+    if(dist>bestD){bestD=dist;th=x;}
+   }
+  }
+ }else{
+  let sumB=0,wB=0,maxVar=0;
+  for(let t=0;t<256;t++){
+   wB+=hist[t];if(!wB)continue;const wF=total-wB;if(!wF)break;
+   sumB+=t*hist[t];const mB=sumB/wB,mF=(sum-sumB)/wF,v=wB*wF*(mB-mF)*(mB-mF);
+   if(v>maxVar){maxVar=v;th=t;}
+  }
+ }
+ $('ilThreshVal').value=th;$('ilThreshOn').checked=true;ilRender();
+ notify(`${(method||'otsu').toUpperCase()} eşik değeri: ${th}`);
+ return th;
+};
+window.ilAutoOtsu=()=>ilAutoThreshold('otsu');
+
+// Binary Morphology & Distance-Transform Watershed
+function getBinaryMask(id){
+ const w=id.width,h=id.height,d=id.data,th=+$('ilThreshVal').value,dark=$('ilDarkObj').checked;
+ const bin=new Uint8Array(w*h);
+ for(let i=0;i<w*h;i++){const g=lumAt(d,i*4);bin[i]=(dark?(g<=th):(g>=th))?1:0;}
+ return bin;
+}
+function erodeMask(bin,w,h){
+ const o=new Uint8Array(w*h);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+  const i=y*w+x;
+  if(bin[i]&&bin[i-1]&&bin[i+1]&&bin[i-w]&&bin[i+w]&&bin[i-w-1]&&bin[i-w+1]&&bin[i+w-1]&&bin[i+w+1])o[i]=1;
+ }
+ return o;
+}
+function dilateMask(bin,w,h){
+ const o=new Uint8Array(w*h);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+  const i=y*w+x;
+  if(bin[i]||bin[i-1]||bin[i+1]||bin[i-w]||bin[i+w]||bin[i-w-1]||bin[i-w+1]||bin[i+w-1]||bin[i+w+1])o[i]=1;
+ }
+ return o;
+}
+function fillHolesMask(bin,w,h){
+ const bg=new Uint8Array(w*h),q=new Int32Array(w*h);let qh=0,qt=0;
+ const push=i=>{if(!bin[i]&&!bg[i]){bg[i]=1;q[qt++]=i;}};
+ for(let x=0;x<w;x++){push(x);push((h-1)*w+x);}
+ for(let y=0;y<h;y++){push(y*w);push(y*w+w-1);}
+ while(qh<qt){
+  const cur=q[qh++],cx=cur%w,cy=(cur-cx)/w;
+  if(cx>0)push(cur-1);if(cx<w-1)push(cur+1);if(cy>0)push(cur-w);if(cy<h-1)push(cur+w);
+ }
+ const o=new Uint8Array(w*h);
+ for(let i=0;i<w*h;i++)o[i]=bg[i]?0:1;
+ return o;
+}
+function watershedMask(bin,w,h){
+ const INF=1e9,dist=new Float32Array(w*h);
+ for(let i=0;i<w*h;i++)dist[i]=bin[i]?INF:0;
+ // Two-pass chamfer 3x3 distance transform
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+  const i=y*w+x;if(!bin[i])continue;
+  dist[i]=Math.min(dist[i],dist[i-1]+1,dist[i-w]+1,dist[i-w-1]+1.414,dist[i-w+1]+1.414);
+ }
+ let maxD=0;
+ for(let y=h-2;y>=1;y--)for(let x=w-2;x>=1;x--){
+  const i=y*w+x;if(!bin[i])continue;
+  dist[i]=Math.min(dist[i],dist[i+1]+1,dist[i+w]+1,dist[i+w-1]+1.414,dist[i+w+1]+1.414);
+  if(dist[i]>maxD)maxD=dist[i];
+ }
+ if(maxD<2)return bin;
+ // Smooth distance slightly to avoid over-segmentation
+ const sd=new Float32Array(w*h);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+  const i=y*w+x;if(!bin[i])continue;
+  sd[i]=(dist[i]*2+dist[i-1]+dist[i+1]+dist[i-w]+dist[i+w])/6;
+ }
+ // Find local maxima peaks
+ const peaks=[];
+ for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
+  const i=y*w+x;if(!bin[i]||sd[i]<3)continue;
+  let isMax=true;
+  for(let dy=-2;dy<=2&&isMax;dy++)for(let dx=-2;dx<=2;dx++){
+   if(!dx&&!dy)continue;
+   if(sd[(y+dy)*w+x+dx]>sd[i]){isMax=false;break;}
+  }
+  if(isMax)peaks.push({i,x,y,v:sd[i]});
+ }
+ peaks.sort((a,b)=>b.v-a.v);
+ const seeds=[],minSep=Math.max(5,Math.min(12,maxD*0.42));
+ peaks.forEach(p=>{
+  if(seeds.every(s=>Math.hypot(s.x-p.x,s.y-p.y)>=minSep))seeds.push(p);
+ });
+ if(seeds.length<2)return bin;
+ // Multi-source bucketed BFS descending by distance
+ const lab=new Int32Array(w*h),maxB=Math.ceil(maxD*2)+2;
+ const buckets=Array.from({length:maxB},()=>[]);
+ seeds.forEach((s,idx)=>{lab[s.i]=idx+1;buckets[Math.min(maxB-1,Math.floor(sd[s.i]*2))].push(s.i);});
+ const out=new Uint8Array(bin);
+ for(let b=maxB-1;b>=0;b--){
+  const arr=buckets[b];
+  for(let k=0;k<arr.length;k++){
+   const cur=arr[k],cx=cur%w,cy=(cur-cx)/w,cl=lab[cur];
+   const nb=[cx>0?cur-1:-1,cx<w-1?cur+1:-1,cy>0?cur-w:-1,cy<h-1?cur+w:-1];
+   for(let j=0;j<4;j++){
+    const n=nb[j];if(n<0||!bin[n])continue;
+    if(!lab[n]){lab[n]=cl;const nbk=Math.min(b,Math.floor(sd[n]*2));buckets[nbk].push(n);}
+    else if(lab[n]!==cl){out[cur]=0;out[n]=0;}
+   }
+  }
+ }
+ return out;
+}
+window.ilBinaryOp=op=>{
+ if(!ilHasImg)return;
+ const id=getProcessedImageData();if(!id)return;
+ const w=id.width,h=id.height;let bin=getBinaryMask(id);
+ pushUndo();
+ if(op==='erode')bin=erodeMask(bin,w,h);
+ else if(op==='dilate')bin=dilateMask(bin,w,h);
+ else if(op==='open')bin=dilateMask(erodeMask(bin,w,h),w,h);
+ else if(op==='close')bin=erodeMask(dilateMask(bin,w,h),w,h);
+ else if(op==='fillholes')bin=fillHolesMask(bin,w,h);
+ else if(op==='watershed')bin=watershedMask(bin,w,h);
+ const dark=$('ilDarkObj').checked,out=ilWorkCtx.createImageData(w,h),od=out.data;
+ for(let i=0;i<w*h;i++){
+  const v=bin[i]?(dark?0:255):(dark?255:0),p=i*4;
+  od[p]=od[p+1]=od[p+2]=v;od[p+3]=255;
+ }
+ ilWorkCtx.putImageData(out,0,0);
+ $('ilThreshVal').value=128;$('ilThreshOn').checked=true;ilRender();
+ notify(`İkili işlem tamamlandı: ${op}`);
+};
+
+// Rich Analyze Particles (Area, Perimeter, Circularity, AR, Feret, Mean, Exclude Edges)
+window.ilAnalyzeParticles=()=>{
+ if(!ilHasImg)return;
+ const id=getProcessedImageData();if(!id)return;
+ const w=id.width,h=id.height,d=id.data,bin=getBinaryMask(id);
+ const minA=Math.max(1,+$('ilMinArea').value||25),maxA=Math.max(minA,+$('ilMaxArea').value||999999);
+ const minCirc=Math.max(0,Math.min(1,+$('ilMinCirc').value||0)),excl=$('ilExclEdges').checked;
+ const vis=new Uint8Array(w*h),q=new Int32Array(w*h),parts=[];
+ const origId=ilWorkCtx.getImageData(0,0,w,h).data;
+ for(let i=0;i<w*h;i++){
+  if(!bin[i]||vis[i])continue;
+  let qh=0,qt=0,area=0,perim=0,sx=0,sy=0,sxx=0,syy=0,sxy=0,sInt=0,x0=w,y0=h,x1=0,y1=0,edge=false;
+  const bpts=[];vis[i]=1;q[qt++]=i;
+  while(qh<qt){
+   const cur=q[qh++],cx=cur%w,cy=(cur-cx)/w;
+   area++;sx+=cx;sy+=cy;sxx+=cx*cx;syy+=cy*cy;sxy+=cx*cy;sInt+=lumAt(origId,cur*4);
+   if(cx<x0)x0=cx;if(cx>x1)x1=cx;if(cy<y0)y0=cy;if(cy>y1)y1=cy;
+   if(cx===0||cy===0||cx===w-1||cy===h-1)edge=true;
+   let isB=false;
+   if(cx>0&&bin[cur-1]){if(!vis[cur-1]){vis[cur-1]=1;q[qt++]=cur-1;}}else{perim++;isB=true;}
+   if(cx<w-1&&bin[cur+1]){if(!vis[cur+1]){vis[cur+1]=1;q[qt++]=cur+1;}}else{perim++;isB=true;}
+   if(cy>0&&bin[cur-w]){if(!vis[cur-w]){vis[cur-w]=1;q[qt++]=cur-w;}}else{perim++;isB=true;}
+   if(cy<h-1&&bin[cur+w]){if(!vis[cur+w]){vis[cur+w]=1;q[qt++]=cur+w;}}else{perim++;isB=true;}
+   if(isB&&bpts.length<64)bpts.push([cx,cy]);
+  }
+  if(area<minA||area>maxA||(excl&&edge))continue;
+  const circ=Math.min(1,(4*Math.PI*area)/(perim*perim||1));
+  if(circ<minCirc)continue;
+  const mx=sx/area,my=sy/area;
+  const mu20=sxx/area-mx*mx,mu02=syy/area-my*my,mu11=sxy/area-mx*my;
+  const com=Math.sqrt((mu20-mu02)*(mu20-mu02)+4*mu11*mu11);
+  const lam1=Math.max(1e-4,(mu20+mu02+com)/2),lam2=Math.max(1e-4,(mu20+mu02-com)/2);
+  const ar=Math.sqrt(lam1/lam2);
+  let feret=Math.hypot(x1-x0,y1-y0);
+  if(bpts.length>2){
+   let fm=0;for(let a=0;a<bpts.length;a++)for(let b=a+1;b<bpts.length;b++){
+    const dd=Math.hypot(bpts[a][0]-bpts[b][0],bpts[a][1]-bpts[b][1]);if(dd>fm)fm=dd;
+   }
+   feret=Math.max(feret*0.5,fm);
+  }
+  parts.push({area,perim,circ,ar,feret,mean:sInt/area,cx:mx,cy:my,x0,y0,x1,y1});
+ }
+ ilParticles=parts;window.ilParticles=ilParticles;
+ const sc=ilScale.pxPerUnit||1,u=ilScale.unit;
+ const areas=parts.map(p=>p.area/(sc*sc));
+ const avgA=areas.length?areas.reduce((a,b)=>a+b,0)/areas.length:0;
+ const sdA=areas.length>1?Math.sqrt(areas.reduce((a,b)=>a+(b-avgA)*(b-avgA),0)/(areas.length-1)):0;
+ const avgC=parts.length?parts.reduce((a,p)=>a+p.circ,0)/parts.length:0;
+ const pct=(parts.reduce((a,p)=>a+p.area,0)/(w*h))*100;
+ $('ilPartSummary').style.display='block';
+ $('ilPartSummary').innerHTML=
+  `Bulunan (N): <b>${parts.length}</b> · %Alan: <b>${pct.toFixed(2)}%</b><br>`+
+  `Ort. Alan: <b>${avgA.toFixed(1)} ± ${sdA.toFixed(1)} ${u}²</b><br>`+
+  `Ort. Dairesellik: <b>${avgC.toFixed(3)}</b>`;
+ $('ilSendPartBtn').style.display=parts.length?'block':'none';
+ ilRender();
+ notify(`${parts.length} parçacık tespit edildi`);
+};
+
+// Contact Angle Engine + Automatic Droplet & Substrate Detection
 function computeContactAngle(){
  if(ilContactPts.length<3)return null;
  const[pL,pR,pA]=ilContactPts;
  const dx=pR[0]-pL[0],dy=pR[1]-pL[1],D=Math.hypot(dx,dy);
  if(D<2)return null;
  const ux=dx/D,uy=dy/D,nx=-uy,ny=ux;
- // Signed height perpendicular to baseline (ensure positive upward toward pA)
  let h=(pA[0]-pL[0])*nx+(pA[1]-pL[1])*ny;
- const dir=h>=0?1:-1;
- h=Math.abs(h);
- const thetaRad=2*Math.atan2(2*h,D);
- const thetaDeg=thetaRad*180/Math.PI;
- // Fitted circle center & radius for spherical cap
- const sinT=Math.sin(thetaRad);
- const R=sinT>1e-4?(D/2)/sinT:1e6;
+ const dir=h>=0?1:-1;h=Math.abs(h);
+ const thetaRad=2*Math.atan2(2*h,D),thetaDeg=thetaRad*180/Math.PI;
+ const sinT=Math.sin(thetaRad),R=sinT>1e-4?(D/2)/sinT:1e6;
  const mx=(pL[0]+pR[0])/2,my=(pL[1]+pR[1])/2;
  const distCenter=R*Math.cos(thetaRad);
  const cx=mx-dir*nx*distCenter,cy=my-dir*ny*distCenter;
- return{D,h,thetaDeg,thetaRad,R,cx,cy,pL,pR,pA,ux,uy,nx:nx*dir,ny:ny*dir};
+ const volPx=(Math.PI*h/6)*(3*(D/2)*(D/2)+h*h);
+ return{D,h,thetaDeg,thetaRad,R,cx,cy,pL,pR,pA,ux,uy,nx:nx*dir,ny:ny*dir,volPx,extra:ilContactExtra};
 }
-
 function updateContactReadout(){
  const box=$('ilContactReadout');if(!box)return;
  const ca=computeContactAngle();
@@ -10476,86 +11416,196 @@ function updateContactReadout(){
   return;
  }
  const sc=ilScale.pxPerUnit||1,u=ilScale.unit;
- const cls=ca.thetaDeg<90?'Hidrofilik':'Hidrofobik'+(ca.thetaDeg>=150?' (Süperhidrofobik)':'');
- box.innerHTML=`<div style="font-size:15px;font-weight:800;color:#2dd4bf">θ = ${ca.thetaDeg.toFixed(2)}°</div>`+
-  `<div>Taban (D): ${(ca.D/sc).toFixed(2)} ${u} · Yükseklik (h): ${(ca.h/sc).toFixed(2)} ${u}</div>`+
-  `<div style="opacity:.75">Yüzey: <b>${cls}</b></div>`;
+ const cls=ca.thetaDeg<10?'Süperhidrofilik':ca.thetaDeg<90?'Hidrofilik':ca.thetaDeg>=150?'Süperhidrofobik':'Hidrofobik';
+ const lr=ca.extra?`<div>θ<sub>L</sub>: <b>${ca.extra.tL.toFixed(1)}°</b> · θ<sub>R</sub>: <b>${ca.extra.tR.toFixed(1)}°</b> <span style="opacity:.6">(kontur)</span></div>`:'';
+ box.innerHTML=
+  `<div style="font-size:15px;font-weight:800;color:#2dd4bf">θ = ${ca.thetaDeg.toFixed(2)}°</div>`+lr+
+  `<div>Taban D: ${(ca.D/sc).toFixed(2)} ${u} · Yükseklik h: ${(ca.h/sc).toFixed(2)} ${u}</div>`+
+  `<div>Yüzey: <b>${cls}</b> · Hacim ≈ ${(ca.volPx/(sc*sc*sc)).toFixed(0)} ${u}³</div>`;
 }
-
+window.ilAutoDetectDroplet=()=>{
+ if(!ilHasImg)return null;
+ const w=ilWorkCv.width,h=ilWorkCv.height,d=ilWorkCtx.getImageData(0,0,w,h).data;
+ // Estimate background luminance from top 8% rows
+ let bgS=0,bgC=0;const topH=Math.max(4,Math.floor(h*0.08));
+ for(let y=0;y<topH;y++)for(let x=0;x<w;x+=4){bgS+=lumAt(d,(y*w+x)*4);bgC++;}
+ const bgLum=bgS/(bgC||1);
+ // Detect flat substrate horizon scanning bottom-up
+ let yBase=Math.floor(h*0.72);
+ for(let y=h-2;y>=Math.floor(h*0.2);y--){
+  let cnt=0;
+  for(let x=0;x<w;x+=2)if(Math.abs(lumAt(d,(y*w+x)*4)-bgLum)>35)cnt++;
+  if(cnt/(w/2)<0.72){yBase=y+1;break;}
+ }
+ // Find largest foreground droplet span above yBase
+ const rowSpan=[];let yMin=yBase,bestArea=0,xL=0,xR=0;
+ const bin=new Uint8Array(w*yBase);
+ for(let y=0;y<yBase;y++)for(let x=0;x<w;x++){if(Math.abs(lumAt(d,(y*w+x)*4)-bgLum)>45)bin[y*w+x]=1;}
+ const vis=new Uint8Array(w*yBase),q=new Int32Array(w*yBase);
+ let bestMask=null;
+ for(let y=yBase-1;y>=Math.max(0,yBase-8);y--)for(let x=0;x<w;x++){
+  const idx=y*w+x;if(!bin[idx]||vis[idx])continue;
+  let qh=0,qt=0,area=0,my=yBase;vis[idx]=1;q[qt++]=idx;
+  const pts=[];
+  while(qh<qt){
+   const cur=q[qh++],cx=cur%w,cy=(cur-cx)/w;area++;if(cy<my)my=cy;pts.push(cur);
+   if(cx>0&&bin[cur-1]&&!vis[cur-1]){vis[cur-1]=1;q[qt++]=cur-1;}
+   if(cx<w-1&&bin[cur+1]&&!vis[cur+1]){vis[cur+1]=1;q[qt++]=cur+1;}
+   if(cy>0&&bin[cur-w]&&!vis[cur-w]){vis[cur-w]=1;q[qt++]=cur-w;}
+   if(cy<yBase-1&&bin[cur+w]&&!vis[cur+w]){vis[cur+w]=1;q[qt++]=cur+w;}
+  }
+  if(area>bestArea){bestArea=area;yMin=my;bestMask=pts;}
+ }
+ if(!bestMask||bestArea<80){notify('Damla otomatik algılanamadı — 3 nokta seçin');return null;}
+ const rowL=new Int32Array(yBase).fill(w),rowR=new Int32Array(yBase).fill(-1);
+ let sumTopX=0,cntTop=0;
+ for(let i=0;i<bestMask.length;i++){
+  const cur=bestMask[i],cx=cur%w,cy=(cur-cx)/w;
+  if(cx<rowL[cy])rowL[cy]=cx;if(cx>rowR[cy])rowR[cy]=cx;
+  if(cy<=yMin+2){sumTopX+=cx;cntTop++;}
+ }
+ let bRow=yBase-2;
+ while(bRow>yMin&&(rowR[bRow]-rowL[bRow]<6))bRow--;
+ xL=rowL[bRow];xR=rowR[bRow];
+ const apexX=cntTop?sumTopX/cntTop:(xL+xR)/2;
+ // Local contour linear regression for thetaL / thetaR over bottom 12% height
+ const dropH=Math.max(8,bRow-yMin),winH=Math.max(6,Math.round(dropH*0.14));
+ const linSlope=arr=>{
+  if(arr.length<3)return 0;
+  let sy=0,sx=0,syy=0,sxy=0;const n=arr.length;
+  arr.forEach(([y,x])=>{sy+=y;sx+=x;syy+=y*y;sxy+=y*x;});
+  const den=n*syy-sy*sy;return Math.abs(den)>1e-6?(n*sxy-sy*sx)/den:0;
+ };
+ const leftPts=[],rightPts=[];
+ for(let y=bRow;y>=Math.max(yMin+2,bRow-winH);y--){
+  if(rowR[y]>=rowL[y]){leftPts.push([y,rowL[y]]);rightPts.push([y,rowR[y]]);}
+ }
+ const bL=linSlope(leftPts),bR=linSlope(rightPts);
+ const tL=Math.atan2(1,-bL)*180/Math.PI,tR=Math.atan2(1,bR)*180/Math.PI;
+ ilContactPts=[[xL,bRow],[xR,bRow],[apexX,yMin]];
+ ilContactExtra={tL:Math.max(0,Math.min(180,tL)),tR:Math.max(0,Math.min(180,tR))};
+ ilSetTool('contact');updateContactReadout();ilRender();
+ const ca=computeContactAngle();
+ if(ca)notify(`Damla algılandı: θ = ${ca.thetaDeg.toFixed(2)}°`);
+ return ca;
+};
 window.ilAddContactResult=()=>{
- const ca=computeContactAngle();if(!ca){showToast('Önce damla üzerinde 3 nokta seçin');return;}
- ilResults.push({type:'Contact Angle',val:ca.thetaDeg.toFixed(2)+'°',num:ca.thetaDeg,mean:+(ca.D/(ilScale.pxPerUnit||1)).toFixed(2),extra:ca});
- ilRenderResults();showToast(`Temas açısı eklendi: ${ca.thetaDeg.toFixed(2)}°`);
+ const ca=computeContactAngle();if(!ca){notify('Önce damla üzerinde 3 nokta seçin veya Oto Algıla tıklayın');return;}
+ ilResults.push({type:'Contact Angle',val:ca.thetaDeg.toFixed(2)+'°',num:+ca.thetaDeg.toFixed(3),mean:+(ca.D/(ilScale.pxPerUnit||1)).toFixed(2),sd:ca.extra?+(Math.abs(ca.extra.tL-ca.extra.tR)/2).toFixed(2):0,intDen:+(ca.h/(ilScale.pxPerUnit||1)).toFixed(2)});
+ ilRenderResults();notify(`Temas açısı eklendi: ${ca.thetaDeg.toFixed(2)}°`);
 };
 
+// Magic Wand (4-connected tolerance flood fill)
+window.ilWandAt=(sx,sy,tolOverride)=>{
+ if(!ilHasImg)return null;
+ const w=ilWorkCv.width,h=ilWorkCv.height,ix=Math.max(0,Math.min(w-1,Math.round(sx))),iy=Math.max(0,Math.min(h-1,Math.round(sy)));
+ const d=ilWorkCtx.getImageData(0,0,w,h).data;
+ const tol=tolOverride!=null?tolOverride:(+$('ilWandTol').value||25);
+ const sp=(iy*w+ix)*4,sr=d[sp],sg=d[sp+1],sb=d[sp+2];
+ const mask=new Uint8Array(w*h),q=new Int32Array(w*h);let qh=0,qt=0,area=0,x0=w,y0=h,x1=0,y1=0;
+ mask[iy*w+ix]=1;q[qt++]=iy*w+ix;
+ const tol2=tol*tol*3;
+ while(qh<qt){
+  const cur=q[qh++],cx=cur%w,cy=(cur-cx)/w;area++;
+  if(cx<x0)x0=cx;if(cx>x1)x1=cx;if(cy<y0)y0=cy;if(cy>y1)y1=cy;
+  const nb=[cx>0?cur-1:-1,cx<w-1?cur+1:-1,cy>0?cur-w:-1,cy<h-1?cur+w:-1];
+  for(let j=0;j<4;j++){
+   const n=nb[j];if(n<0||mask[n])continue;
+   const p=n*4,dr=d[p]-sr,dg=d[p+1]-sg,db=d[p+2]-sb;
+   if(dr*dr+dg*dg+db*db<=tol2){mask[n]=1;q[qt++]=n;}
+  }
+ }
+ ilRoi={type:'mask',w,h,x:x0,y:y0,rw:x1-x0+1,rh:y1-y0+1,mask,area};
+ ilRender();return ilRoi;
+};
+
+// Point-in-Polygon & ROI Helpers
+function pointInPoly(x,y,pts){
+ let ins=false;
+ for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+  const xi=pts[i][0],yi=pts[i][1],xj=pts[j][0],yj=pts[j][1];
+  if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi+1e-9)+xi))ins=!ins;
+ }
+ return ins;
+}
+function drawRoiShape(r,strokeCol,dash){
+ c.save();c.strokeStyle=strokeCol||'#38bdf8';c.lineWidth=2;if(dash)c.setLineDash([5,4]);
+ if(r.type==='line'){
+  c.beginPath();c.moveTo(r.x1,r.y1);c.lineTo(r.x2,r.y2);c.stroke();
+  const L=Math.hypot(r.x2-r.x1,r.y2-r.y1)/(ilScale.pxPerUnit||1);
+  c.fillStyle='rgba(15,23,42,.85)';c.fillRect((r.x1+r.x2)/2-34,(r.y1+r.y2)/2-22,76,18);
+  c.fillStyle='#38bdf8';c.font='bold 11px monospace';c.fillText(`${L.toFixed(1)} ${ilScale.unit}`,(r.x1+r.x2)/2-28,(r.y1+r.y2)/2-9);
+ }else if(r.type==='polyline'&&r.pts&&r.pts.length){
+  c.beginPath();c.moveTo(r.pts[0][0],r.pts[0][1]);for(let i=1;i<r.pts.length;i++)c.lineTo(r.pts[i][0],r.pts[i][1]);c.stroke();
+  r.pts.forEach(p=>{c.fillStyle='#38bdf8';c.beginPath();c.arc(p[0],p[1],3,0,Math.PI*2);c.fill();});
+ }else if(r.type==='rect'){
+  c.fillStyle='rgba(56,189,248,0.12)';c.fillRect(r.x,r.y,r.w,r.h);c.strokeRect(r.x,r.y,r.w,r.h);
+ }else if(r.type==='ellipse'){
+  c.fillStyle='rgba(56,189,248,0.12)';c.beginPath();c.ellipse(r.x+r.w/2,r.y+r.h/2,Math.abs(r.w/2),Math.abs(r.h/2),0,0,Math.PI*2);c.fill();c.stroke();
+ }else if((r.type==='polygon'||r.type==='freehand')&&r.pts&&r.pts.length>1){
+  c.fillStyle='rgba(56,189,248,0.14)';c.beginPath();c.moveTo(r.pts[0][0],r.pts[0][1]);
+  for(let i=1;i<r.pts.length;i++)c.lineTo(r.pts[i][0],r.pts[i][1]);c.closePath();c.fill();c.stroke();
+ }else if(r.type==='mask'&&r.mask){
+  const ov=c.getImageData(0,0,r.w,r.h),od=ov.data;
+  for(let i=0;i<r.mask.length;i++)if(r.mask[i]){const p=i*4;od[p]=Math.round(od[p]*0.55+25);od[p+1]=Math.round(od[p+1]*0.55+110);od[p+2]=Math.round(od[p+2]*0.55+115);}
+  c.putImageData(ov,0,0);c.setLineDash([4,3]);c.strokeRect(r.x,r.y,r.rw,r.rh);
+ }
+ c.restore();
+}
+
+// Main Canvas Render
 window.ilRender=()=>{
- if(!ilImg)return;
+ if(!ilHasImg)return;
  $('ilThreshNum').textContent=$('ilThreshVal').value;
+ $('ilBrightNum').textContent=$('ilBright').value;
+ $('ilContrastNum').textContent=$('ilContrast').value;
+ $('ilGammaNum').textContent=Number($('ilGamma').value).toFixed(2);
  const id=getProcessedImageData();if(!id)return;
  if($('ilThreshOn').checked){
   const th=+$('ilThreshVal').value,dark=$('ilDarkObj').checked,d=id.data;
   for(let i=0;i<d.length;i+=4){
-   const g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
-   if(dark?(g<=th):(g>=th)){d[i]=239;d[i+1]=68;d[i+2]=68;}
+   const g=lumAt(d,i);if(dark?(g<=th):(g>=th)){d[i]=239;d[i+1]=68;d[i+2]=68;}
   }
  }
  c.putImageData(id,0,0);
-
- // Draw ROI
- if(ilRoi){
-  c.save();c.strokeStyle='#38bdf8';c.lineWidth=2;
-  if(ilRoi.type=='line'){
-   c.beginPath();c.moveTo(ilRoi.x1,ilRoi.y1);c.lineTo(ilRoi.x2,ilRoi.y2);c.stroke();
-   const L=Math.hypot(ilRoi.x2-ilRoi.x1,ilRoi.y2-ilRoi.y1)/(ilScale.pxPerUnit||1);
-   c.fillStyle='#0f172a';c.fillRect((ilRoi.x1+ilRoi.x2)/2-34,(ilRoi.y1+ilRoi.y2)/2-22,76,18);
-   c.fillStyle='#38bdf8';c.font='bold 11px monospace';c.fillText(`${L.toFixed(1)} ${ilScale.unit}`,(ilRoi.x1+ilRoi.x2)/2-28,(ilRoi.y1+ilRoi.y2)/2-9);
-  }else if(ilRoi.type=='rect'){
-   c.fillStyle='rgba(56,189,248,0.12)';c.fillRect(ilRoi.x,ilRoi.y,ilRoi.w,ilRoi.h);c.strokeRect(ilRoi.x,ilRoi.y,ilRoi.w,ilRoi.h);
-  }else if(ilRoi.type=='ellipse'){
-   c.fillStyle='rgba(56,189,248,0.12)';c.beginPath();c.ellipse(ilRoi.x+ilRoi.w/2,ilRoi.y+ilRoi.h/2,Math.abs(ilRoi.w/2),Math.abs(ilRoi.h/2),0,0,Math.PI*2);c.fill();c.stroke();
-  }
+ if($('ilShowAllRois').checked){ilRoiManager.forEach((item,idx)=>{drawRoiShape(item.roi,idx===ilSelectedRoiIdx?'#2dd4bf':'rgba(148,163,184,.75)',true);});}
+ if(ilRoi)drawRoiShape(ilRoi,'#38bdf8',false);
+ if(ilPolyDraft.length){drawRoiShape({type:'polyline',pts:ilPolyDraft},'#facc15',true);}
+ if(ilFreeDraft.length>1){drawRoiShape({type:'polyline',pts:ilFreeDraft},'#38bdf8',false);}
+ if(ilPoints.length){
+  c.save();
+  ilPoints.forEach((p,idx)=>{
+   c.fillStyle='#facc15';c.strokeStyle='#0f172a';c.lineWidth=1.5;
+   c.beginPath();c.arc(p[0],p[1],5,0,Math.PI*2);c.fill();c.stroke();
+   c.fillStyle='#0f172a';c.font='bold 9px monospace';c.fillText(String(idx+1),p[0]+7,p[1]-5);
+  });
   c.restore();
  }
-
- // Draw Contact Angle overlay (Baseline + Fitted Arc + Tangents + Angle Readout)
  if(ilContactPts.length){
-  c.save();
-  const ca=computeContactAngle();
+  c.save();const ca=computeContactAngle();
   if(ca){
-   // Baseline
    c.strokeStyle='#f59e0b';c.lineWidth=2;c.setLineDash([6,4]);
-   c.beginPath();c.moveTo(ca.pL[0]-ca.ux*50,ca.pL[1]-ca.uy*50);c.lineTo(ca.pR[0]+ca.ux*50,ca.pR[1]+ca.uy*50);c.stroke();
-   c.setLineDash([]);
-   // Fitted circular cap arc
+   c.beginPath();c.moveTo(ca.pL[0]-ca.ux*50,ca.pL[1]-ca.uy*50);c.lineTo(ca.pR[0]+ca.ux*50,ca.pR[1]+ca.uy*50);c.stroke();c.setLineDash([]);
    const aL=Math.atan2(ca.pL[1]-ca.cy,ca.pL[0]-ca.cx),aR=Math.atan2(ca.pR[1]-ca.cy,ca.pR[0]-ca.cx);
    const midA=Math.atan2(ca.pA[1]-ca.cy,ca.pA[0]-ca.cx);
    const normA=a=>((a%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
    const dCW=(normA(aR)-normA(aL)+Math.PI*2)%(Math.PI*2),dMid=(normA(midA)-normA(aL)+Math.PI*2)%(Math.PI*2);
-   c.strokeStyle='#2dd4bf';c.lineWidth=2.5;c.beginPath();c.arc(ca.cx,ca.cy,ca.R,aL,aR,dMid>dCW);c.stroke();
-   // Tangent lines at left & right contact points
-   const tLen=Math.min(90,ca.D*0.55);
+   c.strokeStyle='#2dd4bf';c.lineWidth=2.4;c.beginPath();c.arc(ca.cx,ca.cy,ca.R,aL,aR,dMid>dCW);c.stroke();
+   const tLen=Math.min(95,ca.D*0.58);
    const txL=ca.ux*Math.cos(ca.thetaRad)+ca.nx*Math.sin(ca.thetaRad),tyL=ca.uy*Math.cos(ca.thetaRad)+ca.ny*Math.sin(ca.thetaRad);
    const txR=-ca.ux*Math.cos(ca.thetaRad)+ca.nx*Math.sin(ca.thetaRad),tyR=-ca.uy*Math.cos(ca.thetaRad)+ca.ny*Math.sin(ca.thetaRad);
    c.strokeStyle='#ef4444';c.lineWidth=2.2;
    c.beginPath();c.moveTo(ca.pL[0],ca.pL[1]);c.lineTo(ca.pL[0]+txL*tLen,ca.pL[1]+tyL*tLen);c.stroke();
    c.beginPath();c.moveTo(ca.pR[0],ca.pR[1]);c.lineTo(ca.pR[0]+txR*tLen,ca.pR[1]+tyR*tLen);c.stroke();
-   // Angle Badge
-   c.fillStyle='rgba(15,23,42,0.88)';c.beginPath();c.roundRect(ca.pA[0]-52,ca.pA[1]-36,104,24,6);c.fill();
+   c.fillStyle='rgba(15,23,42,0.88)';c.beginPath();if(c.roundRect)c.roundRect(ca.pA[0]-52,ca.pA[1]-36,104,24,6);else c.rect(ca.pA[0]-52,ca.pA[1]-36,104,24);c.fill();
    c.fillStyle='#2dd4bf';c.font='bold 13px monospace';c.textAlign='center';c.fillText(`θ = ${ca.thetaDeg.toFixed(1)}°`,ca.pA[0],ca.pA[1]-20);
   }
-  ilContactPts.forEach((p,idx)=>{
-   c.fillStyle=idx==2?'#2dd4bf':'#f59e0b';c.strokeStyle='#fff';c.lineWidth=2;
-   c.beginPath();c.arc(p[0],p[1],6,0,Math.PI*2);c.fill();c.stroke();
-  });
+  ilContactPts.forEach((p,idx)=>{c.fillStyle=idx===2?'#2dd4bf':'#f59e0b';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(p[0],p[1],6,0,Math.PI*2);c.fill();c.stroke();});
   c.restore();
  }
-
- // Draw 3-Point Angle tool
  if(ilAnglePts.length){
-  c.save();c.strokeStyle='#a855f7';c.lineWidth=2.2;
-  c.beginPath();c.moveTo(ilAnglePts[0][0],ilAnglePts[0][1]);
-  for(let i=1;i<ilAnglePts.length;i++)c.lineTo(ilAnglePts[i][0],ilAnglePts[i][1]);
-  c.stroke();
+  c.save();c.strokeStyle='#a855f7';c.lineWidth=2.2;c.beginPath();c.moveTo(ilAnglePts[0][0],ilAnglePts[0][1]);
+  for(let i=1;i<ilAnglePts.length;i++)c.lineTo(ilAnglePts[i][0],ilAnglePts[i][1]);c.stroke();
   if(ilAnglePts.length===3){
    const[a,v,b]=ilAnglePts,v1=[a[0]-v[0],a[1]-v[1]],v2=[b[0]-v[0],b[1]-v[1]];
    const ang=Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/((Math.hypot(...v1)*Math.hypot(...v2))||1))))*180/Math.PI;
@@ -10565,196 +11615,332 @@ window.ilRender=()=>{
   ilAnglePts.forEach(p=>{c.fillStyle='#a855f7';c.strokeStyle='#fff';c.lineWidth=1.5;c.beginPath();c.arc(p[0],p[1],5,0,Math.PI*2);c.fill();c.stroke();});
   c.restore();
  }
-
- // Draw Detected Particles
  if(ilParticles.length){
-  c.save();c.strokeStyle='#10b981';c.fillStyle='#10b981';c.lineWidth=1.5;c.font='bold 10px monospace';
-  ilParticles.forEach((p,i)=>{c.strokeRect(p.x0,p.y0,p.x1-p.x0+1,p.y1-p.y0+1);c.fillText(String(i+1),p.cx-4,p.cy+3);});
+  c.save();c.strokeStyle='#10b981';c.fillStyle='#10b981';c.lineWidth=1.4;c.font='bold 10px monospace';
+  const lbl=$('ilShowPartLbl').checked;
+  ilParticles.forEach((p,i)=>{c.strokeRect(p.x0,p.y0,p.x1-p.x0+1,p.y1-p.y0+1);if(lbl)c.fillText(String(i+1),p.cx-4,p.cy+3);});
   c.restore();
  }
-
- // Optional Scale Bar
  if($('ilShowScaleBar').checked&&ilScale.pxPerUnit>0){
   const barU=+$('ilScaleVal').value||100,barPx=Math.min(cv.width*0.4,barU*ilScale.pxPerUnit);
-  c.save();c.fillStyle='rgba(15,23,42,0.75)';c.fillRect(cv.width-barPx-28,cv.height-38,barPx+18,28);
+  c.save();c.fillStyle='rgba(15,23,42,0.78)';c.fillRect(cv.width-barPx-28,cv.height-38,barPx+18,28);
   c.fillStyle='#fff';c.fillRect(cv.width-barPx-19,cv.height-18,barPx,4);
   c.font='bold 11px Inter,sans-serif';c.textAlign='center';c.fillText(`${barU} ${ilScale.unit}`,cv.width-barPx/2-19,cv.height-23);
   c.restore();
  }
+ if(!$('ilTabAnalyze').hidden)ilDrawMiniChart();
 };
 
+// Live Mini Chart (Histogram / Plot Profile)
+window.ilShowMiniChart=mode=>{
+ ilMiniMode=mode;
+ $('ilMcHistBtn').classList.toggle('act',mode==='hist');
+ $('ilMcProfBtn').classList.toggle('act',mode==='profile');
+ $('ilMiniTitle').textContent=mode==='hist'?'📊 Histogram':'📈 Profil (Plot Profile)';
+ if($('ilTabAnalyze').hidden)ilSwitchTab('ilTabAnalyze');
+ ilDrawMiniChart();
+};
+function sampleLineProfile(){
+ if(!ilRoi||!(ilRoi.type==='line'||ilRoi.type==='polyline'))return null;
+ const id=getProcessedImageData();if(!id)return null;
+ const segs=ilRoi.type==='line'?[[[ilRoi.x1,ilRoi.y1],[ilRoi.x2,ilRoi.y2]]]:[];
+ if(ilRoi.type==='polyline'&&ilRoi.pts&&ilRoi.pts.length>1){
+  for(let i=0;i<ilRoi.pts.length-1;i++)segs.push([ilRoi.pts[i],ilRoi.pts[i+1]]);
+ }
+ if(!segs.length)return null;
+ const sc=ilScale.pxPerUnit||1,xs=[],ys=[];let acc=0;
+ segs.forEach(([a,b])=>{
+  const len=Math.hypot(b[0]-a[0],b[1]-a[1]),N=Math.max(4,Math.min(200,Math.round(len)));
+  for(let i=0;i<=N;i++){
+   if(xs.length&&i===0)continue;
+   const t=i/N,x=Math.round(a[0]+(b[0]-a[0])*t),y=Math.round(a[1]+(b[1]-a[1])*t);
+   if(x<0||x>=id.width||y<0||y>=id.height)continue;
+   xs.push(+((acc+t*len)/sc).toFixed(3));
+   ys.push(+lumAt(id.data,(y*id.width+x)*4).toFixed(2));
+  }
+  acc+=len;
+ });
+ return{xs,ys};
+}
+function ilDrawMiniChart(){
+ const mc=$('ilMiniChart');if(!mc||!ilHasImg)return;
+ const g=mc.getContext('2d'),w=mc.width,h=mc.height;
+ const light=$('imgLab').classList.contains('il-light');
+ g.clearRect(0,0,w,h);
+ g.fillStyle=light?'#ffffff':'#0f141e';g.fillRect(0,0,w,h);
+ if(ilMiniMode==='profile'){
+  const pr=sampleLineProfile();
+  if(!pr||pr.ys.length<2){
+   g.fillStyle=light?'#64748b':'#94a3b8';g.font='11px Inter,sans-serif';g.textAlign='center';
+   g.fillText('Profil için Çizgi veya Kırık Çizgi çizin',w/2,h/2+4);
+   $('ilMiniStats').textContent='Min: — · Max: — · Uzunluk: —';return;
+  }
+  let mn=255,mx=0,sum=0;pr.ys.forEach(v=>{if(v<mn)mn=v;if(v>mx)mx=v;sum+=v;});
+  g.strokeStyle='#2dd4bf';g.lineWidth=1.8;g.beginPath();
+  pr.ys.forEach((v,i)=>{
+   const x=(i/(pr.ys.length-1))*(w-12)+6,y=h-10-((v/255)*(h-18));
+   if(i===0)g.moveTo(x,y);else g.lineTo(x,y);
+  });
+  g.stroke();
+  $('ilMiniStats').textContent=`Min: ${mn.toFixed(0)} · Max: ${mx.toFixed(0)} · Ort: ${(sum/pr.ys.length).toFixed(1)} · N: ${pr.ys.length}`;
+  return;
+ }
+ const id=getProcessedImageData();if(!id)return;
+ const hist=new Int32Array(256),d=id.data,tot=id.width*id.height;
+ let mn=255,mx=0,sum=0,sum2=0,maxC=1;
+ for(let i=0;i<d.length;i+=4){
+  const v=Math.round(lumAt(d,i));hist[v]++;if(v<mn)mn=v;if(v>mx)mx=v;sum+=v;sum2+=v*v;
+ }
+ for(let i=0;i<256;i++)if(hist[i]>maxC)maxC=hist[i];
+ g.fillStyle=light?'#2563eb':'#38bdf8';
+ for(let i=0;i<256;i++){
+  const bh=(hist[i]/maxC)*(h-12);g.fillRect(6+i*((w-12)/256),h-6-bh,Math.max(1,(w-12)/256),bh);
+ }
+ const mean=sum/tot,sd=Math.sqrt(Math.max(0,sum2/tot-mean*mean));
+ $('ilMiniStats').textContent=`Min: ${mn} · Max: ${mx} · Mean: ${mean.toFixed(1)} · SD: ${sd.toFixed(1)}`;
+}
+
+// Canvas Pointer Interaction
 function canvasPt(e){
  const r=cv.getBoundingClientRect();
  return[(e.clientX-r.left)*(cv.width/r.width),(e.clientY-r.top)*(cv.height/r.height)];
 }
-cv.addEventListener('pointerdown',e=>{
- if(!ilImg)return;
- const p=canvasPt(e);
- if(ilTool=='contact'){
-  const hit=ilContactPts.findIndex(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<12);
-  if(hit>=0){ilDragPt=hit;cv.setPointerCapture(e.pointerId);return;}
-  if(ilContactPts.length>=3)ilContactPts=[];
-  ilContactPts.push(p);updateContactReadout();ilRender();return;
- }
- if(ilTool=='angle'){
-  if(ilAnglePts.length>=3)ilAnglePts=[];
-  ilAnglePts.push(p);ilRender();return;
- }
- if(ilTool=='line'||ilTool=='rect'||ilTool=='ellipse'){
-  ilDrawStart=p;cv.setPointerCapture(e.pointerId);
+cv.addEventListener('contextmenu',e=>{
+ if(ilTool==='point'&&ilPoints.length){e.preventDefault();ilPoints.pop();ilRender();}
+});
+cv.addEventListener('dblclick',e=>{
+ if(!ilHasImg)return;
+ if(ilTool==='polygon'&&ilPolyDraft.length>=3){
+  e.stopPropagation();ilRoi={type:'polygon',pts:ilPolyDraft.slice()};ilPolyDraft=[];ilRender();
+ }else if(ilTool==='polyline'&&ilPolyDraft.length>=2){
+  e.stopPropagation();ilRoi={type:'polyline',pts:ilPolyDraft.slice()};ilPolyDraft=[];ilRender();
  }
 });
-cv.addEventListener('pointermove',e=>{
- if(!ilImg)return;
+cv.addEventListener('pointerdown',e=>{
+ if(!ilHasImg)return;
+ if(e.button===2)return;
+ if(ilTool==='pan'||ilSpaceDown||e.button===1){
+  ilPanStart={x:e.clientX-ilPanX,y:e.clientY-ilPanY};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';return;
+ }
  const p=canvasPt(e);
- $('ilCursorInfo').textContent=`x: ${Math.round(p[0])}  y: ${Math.round(p[1])}`;
- if(ilDragPt>=0){ilContactPts[ilDragPt]=p;updateContactReadout();ilRender();return;}
+ if(ilTool==='contact'){
+  const hit=ilContactPts.findIndex(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<13/Math.min(1,ilZoom));
+  if(hit>=0){ilDragPt=hit;cv.setPointerCapture(e.pointerId);return;}
+  if(ilContactPts.length>=3){ilContactPts=[];ilContactExtra=null;}
+  ilContactPts.push(p);updateContactReadout();ilRender();return;
+ }
+ if(ilTool==='angle'){if(ilAnglePts.length>=3)ilAnglePts=[];ilAnglePts.push(p);ilRender();return;}
+ if(ilTool==='point'){ilPoints.push(p);ilRender();return;}
+ if(ilTool==='wand'){ilWandAt(p[0],p[1]);return;}
+ if(ilTool==='polygon'||ilTool==='polyline'){ilPolyDraft.push(p);ilRender();return;}
+ if(ilTool==='freehand'){ilFreeDraft=[p];cv.setPointerCapture(e.pointerId);return;}
+ if(ilTool==='line'||ilTool==='rect'||ilTool==='ellipse'){ilDrawStart=p;cv.setPointerCapture(e.pointerId);}
+});
+cv.addEventListener('pointermove',e=>{
+ if(!ilHasImg)return;
+ if(ilPanStart){ilPanX=e.clientX-ilPanStart.x;ilPanY=e.clientY-ilPanStart.y;applyStageTransform();return;}
+ const p=canvasPt(e),ix=Math.max(0,Math.min(cv.width-1,Math.round(p[0]))),iy=Math.max(0,Math.min(cv.height-1,Math.round(p[1])));
+ const px=ilWorkCtx.getImageData(ix,iy,1,1).data,val=Math.round(lumAt(px,0));
+ const sc=ilScale.pxPerUnit||1;
+ $('ilCursorInfo').textContent=ilScale.unit==='px'
+  ?`x:${ix} y:${iy} · val:${val} (${px[0]},${px[1]},${px[2]})`
+  :`x:${(ix/sc).toFixed(1)} y:${(iy/sc).toFixed(1)} ${ilScale.unit} · val:${val}`;
+ if(ilDragPt>=0){ilContactPts[ilDragPt]=p;ilContactExtra=null;updateContactReadout();ilRender();return;}
+ if(ilFreeDraft.length){ilFreeDraft.push(p);ilRender();return;}
  if(ilDrawStart){
-  if(ilTool=='line')ilRoi={type:'line',x1:ilDrawStart[0],y1:ilDrawStart[1],x2:p[0],y2:p[1]};
+  if(ilTool==='line')ilRoi={type:'line',x1:ilDrawStart[0],y1:ilDrawStart[1],x2:p[0],y2:p[1]};
   else ilRoi={type:ilTool,x:Math.min(ilDrawStart[0],p[0]),y:Math.min(ilDrawStart[1],p[1]),w:Math.abs(p[0]-ilDrawStart[0]),h:Math.abs(p[1]-ilDrawStart[1])};
   ilRender();
  }
 });
-cv.addEventListener('pointerup',()=>{ilDragPt=-1;ilDrawStart=null;});
+cv.addEventListener('pointerup',()=>{
+ if(ilPanStart){ilPanStart=null;cv.style.cursor=ilTool==='pan'?'grab':'crosshair';}
+ if(ilFreeDraft.length>2){ilRoi={type:'freehand',pts:ilFreeDraft.slice()};ilFreeDraft=[];ilRender();}
+ else ilFreeDraft=[];
+ ilDragPt=-1;ilDrawStart=null;
+});
 
+// Set Scale
 window.ilApplyScaleFromLine=()=>{
- if(!ilRoi||ilRoi.type!='line'){showToast('Önce Çizgi (📏) aracıyla scale bar üzerine çizgi çizin');return;}
+ if(!ilRoi||ilRoi.type!=='line'){notify('Önce Çizgi aracıyla bilinen uzunluk / scale bar üzerine çizgi çizin');return;}
  const px=Math.hypot(ilRoi.x2-ilRoi.x1,ilRoi.y2-ilRoi.y1),val=+$('ilScaleVal').value||100,u=$('ilScaleUnit').value;
  if(px<2)return;
  ilScale={pxPerUnit:px/val,unit:u};
  $('ilScaleStatus').textContent=`Kalibrasyon: ${ilScale.pxPerUnit.toFixed(2)} px/${u}`;
- updateContactReadout();ilRender();showToast(`Ölçek kalibre edildi: ${val} ${u}`);
+ updateImgInfo();updateContactReadout();ilRender();notify(`Ölçek kalibre edildi: ${val} ${u}`);
 };
 
-window.ilAutoOtsu=()=>{
- const id=getProcessedImageData();if(!id)return;
- const hist=new Int32Array(256),d=id.data,total=id.width*id.height;
- for(let i=0;i<d.length;i+=4)hist[Math.round(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])]++;
- let sum=0;for(let t=0;t<256;t++)sum+=t*hist[t];
- let sumB=0,wB=0,maxVar=0,th=128;
- for(let t=0;t<256;t++){
-  wB+=hist[t];if(!wB)continue;const wF=total-wB;if(!wF)break;
-  sumB+=t*hist[t];const mB=sumB/wB,mF=(sum-sumB)/wF,v=wB*wF*(mB-mF)*(mB-mF);
-  if(v>maxVar){maxVar=v;th=t;}
+// ROI Measurement Engine & ROI Manager
+function cloneRoi(r){
+ if(!r)return null;
+ if(r.type==='mask')return{...r,mask:new Uint8Array(r.mask)};
+ if(r.pts)return{...r,pts:r.pts.map(p=>[p[0],p[1]])};
+ return{...r};
+}
+function measureRoiObj(r,id){
+ const sc=ilScale.pxPerUnit||1,u=ilScale.unit;
+ if(r.type==='line'){
+  const L=Math.hypot(r.x2-r.x1,r.y2-r.y1)/sc;
+  return{type:'Length',val:`${L.toFixed(2)} ${u}`,num:+L.toFixed(3),mean:0,sd:0,intDen:0};
  }
- $('ilThreshVal').value=th;$('ilThreshOn').checked=true;ilRender();
- showToast(`Otsu eşik değeri: ${th}`);
-};
-
-window.ilAnalyzeParticles=()=>{
- const id=getProcessedImageData();if(!id)return;
- const w=id.width,h=id.height,d=id.data,th=+$('ilThreshVal').value,dark=$('ilDarkObj').checked,minA=+$('ilMinArea').value||25;
- const bin=new Uint8Array(w*h),vis=new Uint8Array(w*h);
- for(let i=0;i<w*h;i++){const g=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];bin[i]=(dark?(g<=th):(g>=th))?1:0;}
- const parts=[],q=new Int32Array(w*h);
- for(let i=0;i<w*h;i++){
-  if(!bin[i]||vis[i])continue;
-  let qh=0,qt=0,area=0,sx=0,sy=0,x0=w,y0=h,x1=0,y1=0;
-  vis[i]=1;q[qt++]=i;
-  while(qh<qt){
-   const cur=q[qh++],cx=cur%w,cy=(cur-cx)/w;
-   area++;sx+=cx;sy+=cy;if(cx<x0)x0=cx;if(cx>x1)x1=cx;if(cy<y0)y0=cy;if(cy>y1)y1=cy;
-   if(cx>0&&bin[cur-1]&&!vis[cur-1]){vis[cur-1]=1;q[qt++]=cur-1;}
-   if(cx<w-1&&bin[cur+1]&&!vis[cur+1]){vis[cur+1]=1;q[qt++]=cur+1;}
-   if(cy>0&&bin[cur-w]&&!vis[cur-w]){vis[cur-w]=1;q[qt++]=cur-w;}
-   if(cy<h-1&&bin[cur+w]&&!vis[cur+w]){vis[cur+w]=1;q[qt++]=cur+w;}
+ if(r.type==='polyline'&&r.pts&&r.pts.length>1){
+  let L=0;for(let i=0;i<r.pts.length-1;i++)L+=Math.hypot(r.pts[i+1][0]-r.pts[i][0],r.pts[i+1][1]-r.pts[i][1]);
+  L/=sc;return{type:'Polyline',val:`${L.toFixed(2)} ${u}`,num:+L.toFixed(3),mean:0,sd:0,intDen:0};
+ }
+ const vals=[];
+ if(r.type==='mask'&&r.mask){
+  for(let i=0;i<r.mask.length;i++)if(r.mask[i])vals.push(lumAt(id.data,i*4));
+ }else if(r.type==='rect'||r.type==='ellipse'){
+  const x0=Math.max(0,Math.floor(r.x)),y0=Math.max(0,Math.floor(r.y)),x1=Math.min(id.width-1,Math.ceil(r.x+r.w)),y1=Math.min(id.height-1,Math.ceil(r.y+r.h));
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,rx=Math.max(1,(x1-x0)/2),ry=Math.max(1,(y1-y0)/2);
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+   if(r.type==='ellipse'&&((x-cx)/rx)**2+((y-cy)/ry)**2>1)continue;
+   vals.push(lumAt(id.data,(y*id.width+x)*4));
   }
-  if(area>=minA)parts.push({area,cx:sx/area,cy:sy/area,x0,y0,x1,y1});
+ }else if((r.type==='polygon'||r.type==='freehand')&&r.pts&&r.pts.length>2){
+  let x0=id.width,y0=id.height,x1=0,y1=0;
+  r.pts.forEach(([x,y])=>{if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;});
+  x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(id.width-1,Math.ceil(x1));y1=Math.min(id.height-1,Math.ceil(y1));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(pointInPoly(x,y,r.pts))vals.push(lumAt(id.data,(y*id.width+x)*4));}
  }
- ilParticles=parts;
- const sc=ilScale.pxPerUnit||1,avgA=parts.length?(parts.reduce((a,p)=>a+p.area,0)/parts.length)/(sc*sc):0;
- $('ilPartSummary').innerHTML=`Bulunan: <b>${parts.length}</b> · Ort. Alan: <b>${avgA.toFixed(1)} ${ilScale.unit}²</b> <button type="button" onclick="ilSendParticlesToAbscissa()" style="margin-top:4px;width:100%;font-size:10.5px">📊 Boyut Dağılımını Grafiğe Aktar</button>`;
- ilRender();
-};
-
+ if(!vals.length)return null;
+ let sum=0;for(let i=0;i<vals.length;i++)sum+=vals[i];
+ const mean=sum/vals.length;let s2=0;for(let i=0;i<vals.length;i++){const dv=vals[i]-mean;s2+=dv*dv;}
+ const sd=vals.length>1?Math.sqrt(s2/(vals.length-1)):0,area=vals.length/(sc*sc),intDen=mean*area;
+ return{type:r.type.toUpperCase()+' ROI',val:`${area.toFixed(1)} ${u}²`,num:+area.toFixed(3),mean:+mean.toFixed(2),sd:+sd.toFixed(2),intDen:+intDen.toFixed(1)};
+}
 window.ilMeasureActive=()=>{
- if(ilTool=='contact'&&ilContactPts.length===3){ilAddContactResult();return;}
- if(ilTool=='angle'&&ilAnglePts.length===3){
+ if(!ilHasImg)return;
+ if(ilTool==='contact'&&ilContactPts.length===3){ilAddContactResult();return;}
+ if(ilTool==='point'&&ilPoints.length){
+  ilResults.push({type:'Point Count',val:`${ilPoints.length} pt`,num:ilPoints.length,mean:0,sd:0,intDen:0});
+  ilRenderResults();notify(`Nokta sayısı eklendi: ${ilPoints.length}`);return;
+ }
+ if(ilTool==='angle'&&ilAnglePts.length===3){
   const[a,v,b]=ilAnglePts,v1=[a[0]-v[0],a[1]-v[1]],v2=[b[0]-v[0],b[1]-v[1]];
   const ang=Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/((Math.hypot(...v1)*Math.hypot(...v2))||1))))*180/Math.PI;
-  ilResults.push({type:'Angle',val:ang.toFixed(2)+'°',num:ang,mean:0});ilRenderResults();return;
+  ilResults.push({type:'Angle',val:ang.toFixed(2)+'°',num:+ang.toFixed(3),mean:0,sd:0,intDen:0});
+  ilRenderResults();return;
  }
- if(!ilRoi){showToast('Önce bir ROI (Çizgi, Dikdörtgen veya Elips) çizin');return;}
+ if(!ilRoi){notify('Önce bir ROI (Çizgi, Dikdörtgen, Elips, Çokgen veya Wand) seçin');return;}
  const id=getProcessedImageData();if(!id)return;
- const sc=ilScale.pxPerUnit||1;
- if(ilRoi.type=='line'){
-  const L=Math.hypot(ilRoi.x2-ilRoi.x1,ilRoi.y2-ilRoi.y1)/sc;
-  ilResults.push({type:'Length',val:`${L.toFixed(2)} ${ilScale.unit}`,num:L,mean:0});ilRenderResults();return;
- }
- const x0=Math.max(0,Math.floor(ilRoi.x)),y0=Math.max(0,Math.floor(ilRoi.y)),x1=Math.min(id.width-1,Math.ceil(ilRoi.x+ilRoi.w)),y1=Math.min(id.height-1,Math.ceil(ilRoi.y+ilRoi.h));
- const vals=[],cx=(x0+x1)/2,cy=(y0+y1)/2,rx=Math.max(1,(x1-x0)/2),ry=Math.max(1,(y1-y0)/2);
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
-  if(ilRoi.type=='ellipse'&&((x-cx)/rx)**2+((y-cy)/ry)**2>1)continue;
-  const p=(y*id.width+x)*4;vals.push(0.299*id.data[p]+0.587*id.data[p+1]+0.114*id.data[p+2]);
- }
- if(!vals.length)return;
- const mean=vals.reduce((a,b)=>a+b,0)/vals.length,area=vals.length/(sc*sc);
- ilResults.push({type:ilRoi.type=='rect'?'Rect ROI':'Ellipse ROI',val:`${area.toFixed(1)} ${ilScale.unit}²`,num:area,mean:+mean.toFixed(2)});
- ilRenderResults();
+ const res=measureRoiObj(ilRoi,id);if(res){ilResults.push(res);ilRenderResults();notify(`Ölçüm eklendi: ${res.val}`);}
 };
-
+window.ilSetRoi=r=>{ilRoi=r;ilRender();};
+window.ilRoiAdd=()=>{
+ if(!ilRoi){notify('Eklenecek aktif ROI yok');return;}
+ ilRoiManager.push({name:`ROI-${ilRoiManager.length+1} (${ilRoi.type})`,roi:cloneRoi(ilRoi)});
+ ilSelectedRoiIdx=ilRoiManager.length-1;ilRenderRoiManager();ilRender();
+ notify('ROI yöneticiye eklendi');
+};
+window.ilRoiMeasureAll=()=>{
+ if(!ilRoiManager.length){notify('ROI yöneticisi boş');return;}
+ const id=getProcessedImageData();if(!id)return;
+ ilRoiManager.forEach(item=>{const res=measureRoiObj(item.roi,id);if(res){res.type=item.name;ilResults.push(res);}});
+ ilRenderResults();ilSwitchTab('ilTabResults');notify(`${ilRoiManager.length} ROI ölçüldü`);
+};
+window.ilRoiSelect=idx=>{
+ ilSelectedRoiIdx=idx;if(ilRoiManager[idx])ilRoi=cloneRoi(ilRoiManager[idx].roi);ilRenderRoiManager();ilRender();
+};
+window.ilRoiDelete=idx=>{
+ ilRoiManager.splice(idx,1);if(ilSelectedRoiIdx>=ilRoiManager.length)ilSelectedRoiIdx=-1;ilRenderRoiManager();ilRender();
+};
+window.ilRoiClear=()=>{ilRoiManager=[];ilSelectedRoiIdx=-1;ilRenderRoiManager();ilRender();};
+function ilRenderRoiManager(){
+ $('ilRoiCount').textContent=String(ilRoiManager.length);
+ $('ilRoiList').innerHTML=ilRoiManager.map((it,i)=>
+  `<div class="il-roi-item${i===ilSelectedRoiIdx?' act':''}" onclick="ilRoiSelect(${i})"><span class="il-rn">${it.name}</span><button type="button" onclick="event.stopPropagation();ilRoiDelete(${i})">✕</button></div>`
+ ).join('');
+}
 function ilRenderResults(){
  $('ilResCount').textContent=String(ilResults.length);
- $('ilResBody').innerHTML=ilResults.map((r,i)=>`<tr><td>${i+1}</td><td>${r.type}</td><td>${r.val}</td><td>${r.mean}</td></tr>`).join('');
+ $('ilResBody').innerHTML=ilResults.map((r,i)=>
+  `<tr><td>${i+1}</td><td>${r.type}</td><td>${r.val}</td><td>${r.mean||0}</td><td>${r.sd||0}</td><td>${r.intDen||0}</td></tr>`
+ ).join('');
 }
 
+// Export & Abscissa Integration
+window.ilExportCSV=()=>{
+ if(!ilResults.length){notify('Önce en az 1 ölçüm yapın');return;}
+ const rows=['#,Type,Value,Numeric,Mean,SD,IntDen'].concat(ilResults.map((r,i)=>`${i+1},"${r.type}","${r.val}",${r.num||0},${r.mean||0},${r.sd||0},${r.intDen||0}`));
+ const blob=new Blob([rows.join('\n')],{type:'text/csv;charset=utf-8;'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='abscissa_imagej_results.csv';a.click();
+};
+window.ilCopyResults=()=>{
+ if(!ilResults.length)return;
+ const txt=['#\tType\tValue\tMean\tSD\tIntDen'].concat(ilResults.map((r,i)=>`${i+1}\t${r.type}\t${r.val}\t${r.mean||0}\t${r.sd||0}\t${r.intDen||0}`)).join('\n');
+ if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>notify('Sonuçlar panoya kopyalandı'));
+};
 window.ilSendProfileToAbscissa=()=>{
- if(!ilRoi||ilRoi.type!='line'){showToast('Profil için önce Çizgi (📏) aracıyla çizgi çizin');return;}
- const id=getProcessedImageData();if(!id)return;
- const distPx=Math.hypot(ilRoi.x2-ilRoi.x1,ilRoi.y2-ilRoi.y1),N=Math.max(10,Math.min(400,Math.round(distPx))),sc=ilScale.pxPerUnit||1;
- const xs=[],ys=[];
- for(let i=0;i<=N;i++){
-  const t=i/N,x=Math.round(ilRoi.x1+(ilRoi.x2-ilRoi.x1)*t),y=Math.round(ilRoi.y1+(ilRoi.y2-ilRoi.y1)*t);
-  if(x<0||x>=id.width||y<0||y>=id.height)continue;
-  const p=(y*id.width+x)*4;
-  xs.push(+(t*distPx/sc).toFixed(3));
-  ys.push(+(0.299*id.data[p]+0.587*id.data[p+1]+0.114*id.data[p+2]).toFixed(2));
- }
+ const pr=sampleLineProfile();
+ if(!pr){notify('Profil için önce Çizgi veya Kırık Çizgi çizin');return;}
  ilFromWelcome=false;closeImageLab();
  state.columns=[
-  {letter:'A',designation:'X',longName:'Mesafe',units:ilScale.unit,comments:'Plot Profile',data:xs},
-  {letter:'B',designation:'Y',longName:'Gri Yoğunluk',units:'a.u.',comments:'0–255',data:ys}
+  {letter:'A',designation:'X',longName:'Mesafe',units:ilScale.unit,comments:'Plot Profile',data:pr.xs},
+  {letter:'B',designation:'Y',longName:'Gri Yoğunluk',units:'a.u.',comments:'0–255',data:pr.ys}
  ];
  state.plotType='line';state.style.title='Yoğunluk Profili (Plot Profile)';state.style.xLabel=`Mesafe (${ilScale.unit})`;state.style.yLabel='Yoğunluk (0–255)';
- renderAll();showToast('Yoğunluk profili Abscissa grafiğine aktarıldı');
+ renderAll();notify('Yoğunluk profili Abscissa grafiğine aktarıldı');
 };
-
 window.ilSendParticlesToAbscissa=()=>{
  if(!ilParticles.length)return;
  const sc=ilScale.pxPerUnit||1;
- const xs=ilParticles.map((_,i)=>i+1),areas=ilParticles.map(p=>+(p.area/(sc*sc)).toFixed(2)),diams=ilParticles.map(p=>+(2*Math.sqrt(p.area/Math.PI)/sc).toFixed(2));
  ilFromWelcome=false;closeImageLab();
  state.columns=[
-  {letter:'A',designation:'X',longName:'Parçacık #',units:'#',comments:'',data:xs},
-  {letter:'B',designation:'Y',longName:'Çap',units:ilScale.unit,comments:'Eşdeğer çap',data:diams},
-  {letter:'C',designation:'Y',longName:'Alan',units:ilScale.unit+'²',comments:'',data:areas}
+  {letter:'A',designation:'X',longName:'Parçacık #',units:'#',comments:'',data:ilParticles.map((_,i)=>i+1)},
+  {letter:'B',designation:'Y',longName:'Eşdeğer Çap',units:ilScale.unit,comments:'',data:ilParticles.map(p=>+(2*Math.sqrt(p.area/Math.PI)/sc).toFixed(2))},
+  {letter:'C',designation:'Y',longName:'Alan',units:ilScale.unit+'²',comments:'',data:ilParticles.map(p=>+(p.area/(sc*sc)).toFixed(2))},
+  {letter:'D',designation:'Y',longName:'Dairesellik',units:'',comments:'0–1',data:ilParticles.map(p=>+p.circ.toFixed(3))},
+  {letter:'E',designation:'Y',longName:'Feret',units:ilScale.unit,comments:'',data:ilParticles.map(p=>+(p.feret/sc).toFixed(2))},
+  {letter:'F',designation:'Y',longName:'Ort. Yoğunluk',units:'a.u.',comments:'',data:ilParticles.map(p=>+p.mean.toFixed(1))}
  ];
  state.plotType='histogram';state.style.title=`Parçacık Boyut Dağılımı (N=${ilParticles.length})`;state.style.xLabel=`Çap (${ilScale.unit})`;state.style.yLabel='Frekans';
- renderAll();showToast(`${ilParticles.length} parçacık Abscissa'ya aktarıldı`);
+ renderAll();notify(`${ilParticles.length} parçacık Abscissa'ya aktarıldı`);
 };
-
 window.ilSendResultsToAbscissa=()=>{
- if(!ilResults.length){showToast('Önce en az 1 ölçüm yapın');return;}
+ if(!ilResults.length){notify('Önce en az 1 ölçüm yapın');return;}
  ilFromWelcome=false;closeImageLab();
  state.columns=[
   {letter:'A',designation:'X',longName:'Ölçüm',units:'',comments:'',data:ilResults.map((r,i)=>`#${i+1} ${r.type}`)},
   {letter:'B',designation:'Y',longName:'Değer',units:'',comments:'',data:ilResults.map(r=>+Number(r.num||0).toFixed(3))},
-  {letter:'C',designation:'Y',longName:'Ortalama Yoğunluk',units:'a.u.',comments:'',data:ilResults.map(r=>+Number(r.mean||0).toFixed(2))}
+  {letter:'C',designation:'Y',longName:'Mean',units:'a.u.',comments:'',data:ilResults.map(r=>+Number(r.mean||0).toFixed(2))},
+  {letter:'D',designation:'Y',longName:'SD',units:'a.u.',comments:'',data:ilResults.map(r=>+Number(r.sd||0).toFixed(2))},
+  {letter:'E',designation:'Y',longName:'IntDen',units:'',comments:'',data:ilResults.map(r=>+Number(r.intDen||0).toFixed(1))}
  ];
  state.plotType='bar';state.style.title='Görsel Analiz Ölçümleri';state.style.xLabel='Ölçüm';state.style.yLabel='Değer';
- renderAll();showToast('Ölçüm tablosu Abscissa çalışma kitabına aktarıldı');
+ renderAll();notify('Ölçüm tablosu Abscissa çalışma kitabına aktarıldı');
 };
-
 window.ilExportPNG=()=>{
- if(!ilImg){showToast('Önce bir görsel yükleyin');return;}
+ if(!ilHasImg){notify('Önce bir görsel yükleyin');return;}
  const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='abscissa_gorsel_analiz.png';a.click();
 };
 
+// Keyboard Shortcuts
 document.addEventListener('keydown',e=>{
  if(!$('imgLab').classList.contains('on'))return;
- if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='m'){e.preventDefault();ilMeasureActive();}
- if(e.key==='Escape')closeImageLab();
+ if(e.code==='Space'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){ilSpaceDown=true;cv.style.cursor='grab';}
+ if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;
+ const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+ if(e.key==='Escape'){
+  if(!$('ilHelpModal').hidden){$('ilHelpModal').hidden=true;return;}
+  if(document.querySelector('#ilMenus .il-menu.open')){ilCloseMenus();return;}
+  closeImageLab();return;
+ }
+ if(e.key==='?'){e.preventDefault();ilToggleHelpModal();return;}
+ if(mod&&k==='o'){e.preventDefault();$('ilFileInp').click();}
+ else if(mod&&k==='m'){e.preventDefault();ilMeasureActive();}
+ else if(mod&&k==='z'){e.preventDefault();ilUndo();}
+ else if(mod&&k==='y'){e.preventDefault();ilRedo();}
+ else if(mod&&k==='0'){e.preventDefault();ilFitZoom();}
+ else if(mod&&k==='k'){e.preventDefault();ilShowMiniChart('profile');}
+ else if(mod&&k==='h'){e.preventDefault();ilShowMiniChart('hist');}
+ else if(!mod&&k==='t'){e.preventDefault();ilRoiAdd();}
+ else if(!mod&&k==='r')ilSetTool('rect');
+ else if(!mod&&k==='e')ilSetTool('ellipse');
+ else if(!mod&&k==='l')ilSetTool('line');
+ else if(!mod&&k==='h')ilSetTool('pan');
 });
+document.addEventListener('keyup',e=>{if(e.code==='Space'){ilSpaceDown=false;if(ilTool!=='pan')cv.style.cursor='crosshair';}});
 })();
 </script>
 
