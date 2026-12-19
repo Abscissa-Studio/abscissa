@@ -457,9 +457,8 @@
     <aside id="leftSidebar" class="w-60 lg:w-64 border-r border-slate-200 dark:border-sci-border bg-slate-50/70 dark:bg-sci-panel flex flex-col shrink-0 hidden md:flex">
       <div class="px-3 py-2 border-b border-slate-200 dark:border-sci-border flex items-center justify-between bg-white/60 dark:bg-transparent">
         <span data-i18n="exp.title" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Project Explorer</span>
-        <div class="flex items-center gap-1">
-          <button data-i18n="exp.new" onclick="openNewProjectModal()" title="New Project" class="text-[11px] px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white font-medium transition">New</button>
-          <button data-i18n="exp.addCol" onclick="addNewColumn()" title="Add Data Column" class="text-[11px] px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-sci-surface hover:bg-blue-600 hover:text-white transition">+ Col</button>
+        <div class="flex items-center gap-1 shrink-0">
+          <button data-i18n="exp.addBook" onclick="addNewBook()" title="Add New Book to Project" style="white-space:nowrap" class="text-[11px] px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600 hover:text-white font-medium transition">+ Book</button>
         </div>
       </div>
 
@@ -470,23 +469,12 @@
           <span id="explorerProjectTitle" class="truncate">Grouped_ANOVA_Significance</span>
         </div>
 
-        <!-- Multi-Sheet / Multi-Book Switcher (populated if file has multiple worksheets) -->
-        <div id="importedSheetsContainer" class="pl-3 space-y-0.5 border-l border-slate-200 dark:border-sci-border ml-3">
-          <button onclick="setActiveWorkspaceTab('workbook')" id="tree-book" class="w-full text-left px-2 py-1.5 rounded-md flex items-center gap-2 hover:bg-blue-50 dark:hover:bg-blue-500/10 text-slate-700 dark:text-slate-200 transition">
-            <span class="w-2 h-2 rounded-sm bg-emerald-500"></span>
-            <span data-i18n="exp.book1" class="truncate font-medium">Book1 (Data Sheet)</span>
-          </button>
-          <button onclick="setActiveWorkspaceTab('graph')" id="tree-graph" class="w-full text-left px-2 py-1.5 rounded-md flex items-center gap-2 hover:bg-blue-50 dark:hover:bg-blue-500/10 text-slate-700 dark:text-slate-200 transition">
-            <span class="w-2 h-2 rounded-sm bg-blue-600"></span>
-            <span data-i18n="exp.graph1" class="truncate font-medium">Graph1 (Publication)</span>
-          </button>
-          <button onclick="setActiveWorkspaceTab('report')" id="tree-report" class="w-full text-left px-2 py-1.5 rounded-md flex items-center gap-2 hover:bg-blue-50 dark:hover:bg-blue-500/10 text-slate-700 dark:text-slate-200 transition">
-            <span class="w-2 h-2 rounded-sm bg-purple-500"></span>
-            <span data-i18n="exp.report1" class="truncate font-medium">Report1 (Fit & ANOVA)</span>
-          </button>
-          <button onclick="setActiveWorkspaceTab('split')" id="tree-split" class="w-full text-left px-2 py-1.5 rounded-md flex items-center gap-2 hover:bg-blue-50 dark:hover:bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold transition">
-            <span class="w-2 h-2 rounded-sm bg-sky-500"></span>
-            <span data-i18n="exp.split" class="truncate">Split View (Book + Graph)</span>
+        <!-- Multi-Book Project Explorer Tree -->
+        <div id="importedSheetsContainer" class="pl-2 space-y-1 border-l border-slate-200 dark:border-sci-border ml-2.5">
+          <div id="booksTreeContainer" class="space-y-1.5"></div>
+          <button type="button" onclick="addNewBook()" id="treeAddBookBtn"
+            class="w-full text-left px-2 py-1 rounded-md text-[11px] font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 flex items-center gap-1.5 transition">
+            <span>+</span><span data-i18n="exp.newBookBtn">Yeni Book Ekle</span>
           </button>
         </div>
 
@@ -577,6 +565,13 @@
               </tbody>
             </table>
           </div>
+        </div>
+
+        <!-- Draggable Split Pane Divider -->
+        <div id="workspaceSplitter" title="Sürükleyerek genişliği ayarla (Çift tık: sıfırla)"
+          style="width:6px;cursor:col-resize;flex-shrink:0;position:relative;user-select:none;transition:background .15s"
+          class="hidden lg:flex items-center justify-center bg-slate-200/70 dark:bg-sci-border/60 hover:bg-blue-500/70">
+          <span style="width:2px;height:28px;border-radius:99px;background:rgba(148,163,184,.75);pointer-events:none"></span>
         </div>
 
         <!-- PANE 2: PUBLICATION GRAPH CANVAS (2D + 3D + SIGNIFICANCE BRACKETS) -->
@@ -2003,6 +1998,8 @@ const I18N = {
     'drop.desc': 'Automatically parses workbooks, columns & numeric/text datasets',
     'exp.title': 'Project Explorer',
     'exp.new': 'New',
+    'exp.addBook': '+ Book',
+    'exp.newBookBtn': 'Add New Book',
     'exp.addCol': '+ Col',
     'exp.book1': 'Book1 (Data Sheet)',
     'exp.graph1': 'Graph1 (Publication)',
@@ -2257,6 +2254,8 @@ const I18N = {
     'drop.desc': 'Çalışma kitaplarını, sütunları ve sayısal/metin verilerini otomatik ayrıştırır',
     'exp.title': 'Proje Gezgini',
     'exp.new': 'Yeni',
+    'exp.addBook': '+ Book',
+    'exp.newBookBtn': 'Yeni Book Ekle',
     'exp.addCol': '+ Sütun',
     'exp.book1': 'Book1 (Veri Sayfası)',
     'exp.graph1': 'Graph1 (Yayın Grafiği)',
@@ -2452,6 +2451,8 @@ function applyLanguage() {
   if (typeof syncWelcomeLanguage === 'function') syncWelcomeLanguage();
   if (typeof syncAutoSaveUI === 'function') syncAutoSaveUI();
   if (typeof refreshWelcomeResumeCard === 'function') refreshWelcomeResumeCard();
+  if (typeof renderBooksExplorer === 'function') renderBooksExplorer();
+  if (typeof updateActiveBookTabLabels === 'function') updateActiveBookTabLabels();
 
   const badgeEN = document.getElementById('langBadgeEN');
   const badgeTR = document.getElementById('langBadgeTR');
@@ -2998,6 +2999,7 @@ function confirmCreateNewProject() {
   closeNewProjectModal();
   loadSampleDataset(tpl);
   renameProject(nameRaw);
+  if (typeof resetBooksToCurrentState === 'function') resetBooksToCurrentState('Book1');
   setActiveWorkspaceTab('split');
 }
 
@@ -3660,7 +3662,9 @@ function exportProjectJSON() {
     overlays: state.overlays,
     significanceBrackets: state.significanceBrackets,
     sheets: state.sheets,
-    activeSheetIndex: state.activeSheetIndex
+    activeSheetIndex: state.activeSheetIndex,
+    books: (typeof snapshotActiveBook === 'function' ? (snapshotActiveBook(), state.books) : []),
+    activeBookIndex: state.activeBookIndex || 0
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -3677,6 +3681,13 @@ function exportProjectJSON() {
 
 function restoreProjectJSON(parsed, filename) {
   state.datasetName = parsed.datasetName || filename.replace(/\.originlab\.json$|\.json$/i, '');
+  if (Array.isArray(parsed.books) && parsed.books.length > 0 && typeof restoreBooksFromPayload === 'function') {
+    restoreBooksFromPayload(parsed);
+    showToast(state.lang === 'tr'
+      ? `Proje açıldı: ${state.datasetName} (${state.books.length} Book)`
+      : `Loaded project: ${state.datasetName} (${state.books.length} Books)`);
+    return;
+  }
   state.columns = Array.isArray(parsed.columns)
     ? parsed.columns.map(c => ({ ...c, data: Array.isArray(c.data) ? c.data.map(v => v === null ? NaN : v) : [] }))
     : [];
@@ -3710,6 +3721,7 @@ function restoreProjectJSON(parsed, filename) {
   if (nameInp) nameInp.value = state.datasetName || 'Yeni_Proje';
   renderImportedBooksList();
   setPlotType(state.plotType);
+  if (typeof resetBooksToCurrentState === 'function') resetBooksToCurrentState('Book1');
   wbResetHist();
   renderAll();
   showToast(state.lang === 'tr'
@@ -4138,17 +4150,22 @@ function setActiveWorkspaceTab(mode) {
   const pBook = document.getElementById('pane-workbook');
   const pGraph = document.getElementById('pane-graph');
   const pRep = document.getElementById('pane-report');
+  const splitter = document.getElementById('workspaceSplitter');
 
   pBook.classList.add('hidden');
   pGraph.classList.add('hidden');
   pRep.classList.add('hidden');
+  if (splitter) splitter.style.display = 'none';
 
   if (mode === 'split') {
-    pBook.classList.remove('hidden');
+    pBook.classList.remove('hidden', 'w-full');
     pBook.classList.add('lg:w-[44%]', 'lg:flex-none');
     pGraph.classList.remove('hidden');
+    if (splitter) splitter.style.display = '';
+    if (typeof applySplitPaneWidth === 'function') applySplitPaneWidth();
   } else if (mode === 'workbook') {
     pBook.classList.remove('hidden', 'lg:w-[44%]', 'lg:flex-none');
+    pBook.style.width = '';
     pBook.classList.add('w-full');
   } else if (mode === 'graph') {
     pGraph.classList.remove('hidden');
@@ -4183,6 +4200,7 @@ function setPlotType(type) {
 }
 
 function renderObjectManager() {
+  if (typeof renderBooksExplorer === 'function') renderBooksExplorer();
   const list = document.getElementById('objectManagerList');
   const sigInspector = document.getElementById('significanceListInspector');
   const palette = PALETTES[state.style.palette] || PALETTES.nature;
@@ -6874,6 +6892,8 @@ function openWelcomeOverlay() {
   syncWelcomeLanguage();
   if (typeof syncAutoSaveUI === 'function') syncAutoSaveUI();
   if (typeof refreshWelcomeResumeCard === 'function') refreshWelcomeResumeCard();
+  if (typeof renderBooksExplorer === 'function') renderBooksExplorer();
+  if (typeof updateActiveBookTabLabels === 'function') updateActiveBookTabLabels();
   ov.classList.add('on');
 }
 
@@ -6919,6 +6939,7 @@ function showWelcomeGallery(cat) {
 function welcomeStartBlank() {
   loadSampleDataset('blank');
   renameProject(state.lang === 'tr' ? 'Yeni_Proje' : 'Untitled_Project');
+  if (typeof resetBooksToCurrentState === 'function') resetBooksToCurrentState('Book1');
   setActiveWorkspaceTab('split');
   closeWelcomeOverlay();
   showToast(state.lang === 'tr' ? 'Boş çalışma kitabı hazır' : 'Blank workbook ready');
@@ -6926,6 +6947,7 @@ function welcomeStartBlank() {
 
 function welcomeSelectTemplate(key) {
   loadSampleDataset(key);
+  if (typeof resetBooksToCurrentState === 'function') resetBooksToCurrentState('Book1');
   setActiveWorkspaceTab('split');
   closeWelcomeOverlay();
 }
@@ -7094,7 +7116,9 @@ function buildAutoSavePayload() {
     overlays: state.overlays,
     significanceBrackets: state.significanceBrackets,
     sheets: state.sheets,
-    activeSheetIndex: state.activeSheetIndex
+    activeSheetIndex: state.activeSheetIndex,
+    books: (typeof snapshotActiveBook === 'function' ? (snapshotActiveBook(), state.books) : []),
+    activeBookIndex: state.activeBookIndex || 0
   };
 }
 
@@ -7264,11 +7288,374 @@ window.addEventListener('pagehide', () => {
   }
 });
 
+
+// ============================================================================
+// MULTI-BOOK PROJECT ENGINE (Independent Books, Graphs & Reports per Project)
+// ============================================================================
+state.books = [];
+state.activeBookIndex = 0;
+
+function cloneColsKeepNaN(cols) {
+  return (cols || []).map(c => ({
+    ...c,
+    data: Array.isArray(c.data) ? c.data.map(v => v === null ? NaN : v) : []
+  }));
+}
+
+function deepCloneSafe(obj) {
+  try { return JSON.parse(JSON.stringify(obj)); } catch (e) { return {}; }
+}
+
+function defaultEmptyReportHTML() {
+  return `<div class="p-4 rounded-xl border border-slate-200 dark:border-sci-border bg-slate-50 dark:bg-sci-surface text-xs text-slate-500 dark:text-slate-400">
+    ${state.lang === 'tr' ? 'Henüz bu Book için bir analiz veya fit çalıştırılmadı.' : 'No analysis or fit run for this Book yet.'}
+  </div>`;
+}
+
+function defaultEmptyFitSummaryHTML() {
+  return state.lang === 'tr'
+    ? 'Aktif fit eğrisi yok. Üstteki Analiz çubuğundan bir fit seçin.'
+    : 'No active fit curve. Select a fit from the Analysis toolbar.';
+}
+
+function createBookSnapshot(name) {
+  const repEl = document.getElementById('reportContent');
+  const sumEl = document.getElementById('inspectorFitSummary');
+  const r2El = document.getElementById('sidebarR2');
+  const badgeEl = document.getElementById('reportBadge');
+  const lwEl = document.getElementById('propLinearWeight');
+  return {
+    id: 'book_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+    name: name || ('Book' + ((state.books ? state.books.length : 0) + 1)),
+    columns: cloneColsKeepNaN(state.columns),
+    plotType: state.plotType || 'bar',
+    targetYColIndex: state.targetYColIndex ?? 1,
+    style: deepCloneSafe(state.style),
+    gadgets: deepCloneSafe(state.gadgets),
+    view: deepCloneSafe(state.view),
+    overlays: deepCloneSafe(state.overlays || []),
+    significanceBrackets: deepCloneSafe(state.significanceBrackets || []),
+    linearWeight: lwEl ? lwEl.value : 'none',
+    reportHtml: repEl ? repEl.innerHTML : defaultEmptyReportHTML(),
+    fitSummaryHtml: sumEl ? sumEl.innerHTML : defaultEmptyFitSummaryHTML(),
+    sidebarR2: r2El ? r2El.textContent : '—',
+    hasReportBadge: badgeEl ? !badgeEl.classList.contains('hidden') : false
+  };
+}
+
+function snapshotActiveBook() {
+  if (!Array.isArray(state.books) || !state.books.length) {
+    state.books = [createBookSnapshot('Book1')];
+    state.activeBookIndex = 0;
+    return;
+  }
+  const idx = Math.max(0, Math.min(state.activeBookIndex || 0, state.books.length - 1));
+  const curName = state.books[idx]?.name || ('Book' + (idx + 1));
+  const curId = state.books[idx]?.id;
+  const snap = createBookSnapshot(curName);
+  if (curId) snap.id = curId;
+  state.books[idx] = snap;
+}
+
+function resetBooksToCurrentState(firstName) {
+  state.books = [createBookSnapshot(firstName || 'Book1')];
+  state.activeBookIndex = 0;
+  renderBooksExplorer();
+  updateActiveBookTabLabels();
+}
+
+function restoreBooksFromPayload(parsed) {
+  state.books = parsed.books.map((b, i) => ({
+    ...b,
+    name: b.name || ('Book' + (i + 1)),
+    columns: cloneColsKeepNaN(b.columns || [])
+  }));
+  const idx = Math.max(0, Math.min(parsed.activeBookIndex || 0, state.books.length - 1));
+  state.activeBookIndex = idx;
+  loadBookIntoState(idx, true);
+}
+
+function loadBookIntoState(idx, skipSnapshot) {
+  if (!state.books[idx]) return;
+  if (!skipSnapshot) snapshotActiveBook();
+  state.activeBookIndex = idx;
+  const b = state.books[idx];
+
+  state.columns = cloneColsKeepNaN(b.columns);
+  state.plotType = b.plotType || 'bar';
+  state.targetYColIndex = b.targetYColIndex ?? 1;
+  if (b.style) Object.assign(state.style, deepCloneSafe(b.style));
+  if (b.gadgets) Object.assign(state.gadgets, deepCloneSafe(b.gadgets));
+  if (b.view) Object.assign(state.view, deepCloneSafe(b.view));
+  state.overlays = deepCloneSafe(b.overlays || []);
+  state.significanceBrackets = deepCloneSafe(b.significanceBrackets || []);
+
+  // Sync inspector & graph bar controls
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
+  const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+  setVal('propPalette', state.style.palette || 'origin_bar');
+  setVal('propLineWidth', state.style.lineWidth ?? 2);
+  setVal('propSymbolShape', state.style.symbolShape || 'circle');
+  setVal('propSymbolSize', state.style.symbolSize ?? 4);
+  setVal('propLinearWeight', b.linearWeight || 'none');
+  setChk('propShowErrorBars', state.style.showErrorBars);
+  setChk('propFillArea', state.style.fillArea);
+  setChk('propBoxAxes', state.style.boxAxes);
+  setChk('propShowGrid', state.style.showGrid);
+  syncInspectorInputs();
+  if (typeof syncLabelOffsetInputs === 'function') syncLabelOffsetInputs();
+  const aspSel = document.getElementById('graphAspectSelect');
+  if (aspSel) {
+    aspSel.value = state.style.aspectRatio || 'auto';
+    if (typeof updateGraphAspectRatio === 'function') updateGraphAspectRatio();
+  }
+
+  // Restore Book's own Report & Fit Summary
+  const repEl = document.getElementById('reportContent');
+  if (repEl) repEl.innerHTML = b.reportHtml || defaultEmptyReportHTML();
+  const sumEl = document.getElementById('inspectorFitSummary');
+  if (sumEl) sumEl.innerHTML = b.fitSummaryHtml || defaultEmptyFitSummaryHTML();
+  const r2El = document.getElementById('sidebarR2');
+  if (r2El) r2El.textContent = b.sidebarR2 || '—';
+  const badgeEl = document.getElementById('reportBadge');
+  if (badgeEl) badgeEl.classList.toggle('hidden', !b.hasReportBadge);
+
+  const nameInp = document.getElementById('activeDatasetNameInput');
+  if (nameInp) nameInp.value = state.datasetName || 'Yeni_Proje';
+
+  setPlotType(state.plotType);
+  wbResetHist();
+  renderBooksExplorer();
+  updateActiveBookTabLabels();
+  renderAll();
+}
+
+function addNewBook(customName) {
+  snapshotActiveBook();
+  const nextNum = state.books.length + 1;
+  let bName = customName || ('Book' + nextNum);
+  const used = new Set(state.books.map(b => b.name));
+  let k = nextNum;
+  while (used.has(bName)) { k++; bName = 'Book' + k; }
+
+  const freshStyle = deepCloneSafe(state.style);
+  freshStyle.title = '';
+  freshStyle.xLabel = 'X Axis';
+  freshStyle.yLabel = 'Y Data 1';
+  freshStyle.xMin = ''; freshStyle.xMax = '';
+  freshStyle.yMin = ''; freshStyle.yMax = '';
+  freshStyle.xStep = ''; freshStyle.yStep = '';
+  freshStyle.reverseX = false; freshStyle.reverseY = false;
+  freshStyle.legendPos = { rx: null, ry: null };
+  freshStyle.fitEqPos = { rx: null, ry: null };
+  freshStyle.labelOffsets = { title: { dx: 0, dy: 0 }, x: { dx: 0, dy: 0 }, y: { dx: 0, dy: 0 } };
+  freshStyle.aspectRatio = 'auto';
+
+  const newBook = {
+    id: 'book_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+    name: bName,
+    columns: [
+      { letter: 'A', designation: 'X', longName: 'X Axis', units: 'a.u.', comments: '', data: Array(30).fill(NaN) },
+      { letter: 'B', designation: 'Y', longName: 'Y Data 1', units: 'a.u.', comments: '', data: Array(30).fill(NaN) },
+      { letter: 'C', designation: 'yEr', longName: 'Y Error', units: 'a.u.', comments: '', data: Array(30).fill(NaN) }
+    ],
+    plotType: 'bar',
+    targetYColIndex: 1,
+    style: freshStyle,
+    gadgets: deepCloneSafe(state.gadgets),
+    view: { xMin: null, xMax: null, yMin: null, yMax: null, zoomLevel: 100 },
+    overlays: [],
+    significanceBrackets: [],
+    linearWeight: 'none',
+    reportHtml: defaultEmptyReportHTML(),
+    fitSummaryHtml: defaultEmptyFitSummaryHTML(),
+    sidebarR2: '—',
+    hasReportBadge: false
+  };
+
+  state.books.push(newBook);
+  loadBookIntoState(state.books.length - 1, true);
+  setActiveWorkspaceTab('split');
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+  showToast(state.lang === 'tr' ? `${bName} oluşturuldu` : `Created ${bName}`);
+}
+
+function switchBook(idx, targetTab) {
+  if (!state.books[idx]) return;
+  if (idx !== state.activeBookIndex) {
+    loadBookIntoState(idx, false);
+  }
+  if (targetTab) setActiveWorkspaceTab(targetTab);
+}
+
+function renameBookPrompt(idx, e) {
+  if (e) e.stopPropagation();
+  if (!state.books[idx]) return;
+  const cur = state.books[idx].name;
+  const next = prompt(state.lang === 'tr' ? 'Book adını girin:' : 'Enter Book name:', cur);
+  if (!next || !next.trim()) return;
+  state.books[idx].name = next.trim();
+  renderBooksExplorer();
+  updateActiveBookTabLabels();
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+}
+
+function deleteBookAt(idx, e) {
+  if (e) e.stopPropagation();
+  if (state.books.length <= 1) {
+    showToast(state.lang === 'tr' ? 'Projede en az 1 Book bulunmalıdır' : 'Project must have at least 1 Book');
+    return;
+  }
+  const removedName = state.books[idx].name;
+  snapshotActiveBook();
+  state.books.splice(idx, 1);
+  const nextIdx = Math.min(idx, state.books.length - 1);
+  loadBookIntoState(nextIdx, true);
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+  showToast(state.lang === 'tr' ? `${removedName} silindi` : `Deleted ${removedName}`);
+}
+
+function updateActiveBookTabLabels() {
+  const b = state.books[state.activeBookIndex];
+  if (!b) return;
+  const tr = state.lang === 'tr';
+  const num = state.activeBookIndex + 1;
+  const wbSpan = document.querySelector('#wtab-workbook span');
+  const grSpan = document.querySelector('#wtab-graph span');
+  const rpSpan = document.querySelector('#wtab-report span[data-i18n]');
+  if (wbSpan) wbSpan.textContent = `${b.name}: ${tr ? 'Çalışma Sayfası' : 'Worksheet'}`;
+  if (grSpan) grSpan.textContent = `Graph${num} (${b.name})`;
+  if (rpSpan) rpSpan.textContent = `Report${num}: Fit & ANOVA`;
+}
+
+function renderBooksExplorer() {
+  const box = document.getElementById('booksTreeContainer');
+  if (!box) return;
+  if (!Array.isArray(state.books) || !state.books.length) return;
+  const tr = state.lang === 'tr';
+
+  box.innerHTML = state.books.map((b, idx) => {
+    const active = idx === state.activeBookIndex;
+    const num = idx + 1;
+    const colCount = active ? state.columns.length : (b.columns || []).length;
+    const ovCount = active ? (state.overlays || []).length : (b.overlays || []).length;
+    const delBtn = state.books.length > 1
+      ? `<button type="button" onclick="deleteBookAt(${idx}, event)" title="${tr ? 'Sil' : 'Delete'}" class="px-1 text-slate-400 hover:text-rose-500">×</button>`
+      : '';
+    const subItems = active ? `
+      <div class="pl-3 mt-0.5 space-y-0.5 border-l border-slate-200 dark:border-sci-border ml-2">
+        <button type="button" onclick="switchBook(${idx}, 'workbook')" class="w-full text-left px-2 py-1 rounded-md flex items-center gap-2 hover:bg-blue-50 dark:hover:bg-blue-500/10 text-slate-700 dark:text-slate-200 transition">
+          <span class="w-2 h-2 rounded-sm bg-emerald-500 shrink-0"></span>
+          <span class="truncate">${escapeHtml(b.name)} (${tr ? 'Veri' : 'Sheet'})</span>
+        </button>
+        <button type="button" onclick="switchBook(${idx}, 'graph')" class="w-full text-left px-2 py-1 rounded-md flex items-center gap-2 hover:bg-blue-50 dark:hover:bg-blue-500/10 text-slate-700 dark:text-slate-200 transition">
+          <span class="w-2 h-2 rounded-sm bg-blue-600 shrink-0"></span>
+          <span class="truncate">Graph${num} (${tr ? 'Grafik' : 'Graph'}${ovCount ? ` · ${ovCount} fit` : ''})</span>
+        </button>
+        <button type="button" onclick="switchBook(${idx}, 'report')" class="w-full text-left px-2 py-1 rounded-md flex items-center gap-2 hover:bg-blue-50 dark:hover:bg-blue-500/10 text-slate-700 dark:text-slate-200 transition">
+          <span class="w-2 h-2 rounded-sm bg-purple-500 shrink-0"></span>
+          <span class="truncate">Report${num} (Fit &amp; ANOVA)</span>
+        </button>
+        <button type="button" onclick="switchBook(${idx}, 'split')" class="w-full text-left px-2 py-1 rounded-md flex items-center gap-2 hover:bg-blue-50 dark:hover:bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold transition">
+          <span class="w-2 h-2 rounded-sm bg-sky-500 shrink-0"></span>
+          <span class="truncate">${tr ? 'Bölünmüş Görünüm' : 'Split View'}</span>
+        </button>
+      </div>` : '';
+
+    return `
+      <div>
+        <div onclick="switchBook(${idx})" ondblclick="renameBookPrompt(${idx}, event)"
+          class="flex items-center justify-between gap-1 px-2 py-1.5 rounded-md cursor-pointer transition ${active ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-semibold' : 'hover:bg-slate-200/60 dark:hover:bg-white/5 text-slate-700 dark:text-slate-300'}">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-[10px] opacity-70">${active ? '▾' : '▸'}</span>
+            <span class="truncate">${escapeHtml(b.name)}</span>
+          </div>
+          <div class="flex items-center gap-0.5 shrink-0">
+            <span class="text-[9px] font-mono opacity-60 mr-0.5">${colCount}c</span>
+            <button type="button" onclick="renameBookPrompt(${idx}, event)" title="${tr ? 'Yeniden Adlandır' : 'Rename'}" class="px-1 text-[10px] text-slate-400 hover:text-blue-600">✎</button>
+            ${delBtn}
+          </div>
+        </div>
+        ${subItems}
+      </div>`;
+  }).join('');
+}
+
+
+// ============================================================================
+// DRAGGABLE WORKBOOK / GRAPH SPLIT DIVIDER
+// ============================================================================
+let _splitPct = 44;
+try {
+  const savedSplit = parseFloat(localStorage.getItem('abscissa_split_pct'));
+  if (Number.isFinite(savedSplit) && savedSplit >= 15 && savedSplit <= 80) _splitPct = savedSplit;
+} catch (e) {}
+
+function applySplitPaneWidth() {
+  const pBook = document.getElementById('pane-workbook');
+  if (!pBook) return;
+  if (state.activeWorkspaceTab === 'split' && window.innerWidth >= 1024) {
+    pBook.style.width = _splitPct.toFixed(2) + '%';
+    pBook.style.flex = 'none';
+  } else {
+    pBook.style.width = '';
+    pBook.style.flex = '';
+  }
+}
+
+(function initWorkspaceSplitter() {
+  const splitter = document.getElementById('workspaceSplitter');
+  const container = document.getElementById('workspaceContainer');
+  if (!splitter || !container) return;
+
+  let dragging = false;
+
+  splitter.addEventListener('mousedown', e => {
+    if (window.innerWidth < 1024) return;
+    e.preventDefault();
+    dragging = true;
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    splitter.style.background = '#2563eb';
+  });
+
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const rect = container.getBoundingClientRect();
+    if (!rect.width) return;
+    const pct = ((e.clientX - rect.left) / rect.width) * 100;
+    _splitPct = Math.max(15, Math.min(80, pct));
+    applySplitPaneWidth();
+    resizeCanvas();
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (!dragging) return;
+    dragging = false;
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+    splitter.style.background = '';
+    try { localStorage.setItem('abscissa_split_pct', _splitPct.toFixed(2)); } catch (e) {}
+    resizeCanvas();
+  });
+
+  splitter.addEventListener('dblclick', () => {
+    _splitPct = 44;
+    applySplitPaneWidth();
+    try { localStorage.setItem('abscissa_split_pct', '44'); } catch (e) {}
+    resizeCanvas();
+  });
+
+  window.addEventListener('resize', applySplitPaneWidth);
+})();
+
 window.addEventListener('DOMContentLoaded', () => {
   _asReady = false;
   loadSampleDataset('blank');
   renameProject('Yeni_Proje');
+  resetBooksToCurrentState('Book1');
   applyLanguage();
+  if (typeof applySplitPaneWidth === 'function') applySplitPaneWidth();
   setTimeout(resizeCanvas, 50);
   let skip = false;
   try { skip = localStorage.getItem('originlab_skip_welcome') === '1'; } catch (e) {}
