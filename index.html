@@ -126,7 +126,7 @@
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
           <span>Studio</span>
         </button>
-        <button id="hdrImgLabBtn" onclick="openImageLab(false)" title="Görsel Analiz (ImageJ &amp; Contact Angle)"
+        <button id="hdrImgLabBtn" onclick="openImageLab(false)" title="Görsel Analiz &amp; Contact Angle"
           class="px-2.5 py-1 rounded-md hover:bg-emerald-50 dark:hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1.5 transition">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
           <span id="hdrImgLabLbl">Görsel Analiz</span>
@@ -685,9 +685,9 @@
             <div>
               <label data-i18n="ins.palette" class="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">Color Palette</label>
               <select id="propPalette" onchange="updateGraphStyle()" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-sci-border bg-white dark:bg-sci-surface text-xs outline-none">
-                <option value="origin_bar" selected>Origin Pastel / Vivid</option>
+                <option value="origin_bar" selected>Abscissa Pastel / Vivid</option>
                 <option value="nature">Nature Journal</option>
-                <option value="scientific">Origin Classic</option>
+                <option value="scientific">Abscissa Classic</option>
                 <option value="spectro">FTIR / Spectroscopy</option>
                 <option value="acs">ACS / Science</option>
                 <option value="lancet">The Lancet</option>
@@ -775,10 +775,10 @@
           </div>
 
           <div class="grid grid-cols-2 gap-1.5">
-            <input id="propXMin" type="number" step="any" placeholder="X From (Auto)" title="Origin Scale: From > To reverses axis" onchange="updateGraphStyle()" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-sci-border bg-white dark:bg-sci-surface text-[11px] font-mono outline-none" />
-            <input id="propXMax" type="number" step="any" placeholder="X To (Auto)" title="Origin Scale: From > To reverses axis" onchange="updateGraphStyle()" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-sci-border bg-white dark:bg-sci-surface text-[11px] font-mono outline-none" />
-            <input id="propYMin" type="number" step="any" placeholder="Y From (Auto)" title="Origin Scale: From > To reverses axis" onchange="updateGraphStyle()" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-sci-border bg-white dark:bg-sci-surface text-[11px] font-mono outline-none" />
-            <input id="propYMax" type="number" step="any" placeholder="Y To (Auto)" title="Origin Scale: From > To reverses axis" onchange="updateGraphStyle()" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-sci-border bg-white dark:bg-sci-surface text-[11px] font-mono outline-none" />
+            <input id="propXMin" type="number" step="any" placeholder="X From (Auto)" title="Scale: From > To reverses axis" onchange="updateGraphStyle()" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-sci-border bg-white dark:bg-sci-surface text-[11px] font-mono outline-none" />
+            <input id="propXMax" type="number" step="any" placeholder="X To (Auto)" title="Scale: From > To reverses axis" onchange="updateGraphStyle()" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-sci-border bg-white dark:bg-sci-surface text-[11px] font-mono outline-none" />
+            <input id="propYMin" type="number" step="any" placeholder="Y From (Auto)" title="Scale: From > To reverses axis" onchange="updateGraphStyle()" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-sci-border bg-white dark:bg-sci-surface text-[11px] font-mono outline-none" />
+            <input id="propYMax" type="number" step="any" placeholder="Y To (Auto)" title="Scale: From > To reverses axis" onchange="updateGraphStyle()" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-sci-border bg-white dark:bg-sci-surface text-[11px] font-mono outline-none" />
             <input id="propXInc" type="number" step="any" min="0" placeholder="X Step (Auto)" title="Major Tick Increment (X)" onchange="updateGraphStyle()" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-sci-border bg-white dark:bg-sci-surface text-[11px] font-mono outline-none" />
             <input id="propYInc" type="number" step="any" min="0" placeholder="Y Step (Auto)" title="Major Tick Increment (Y)" onchange="updateGraphStyle()" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-sci-border bg-white dark:bg-sci-surface text-[11px] font-mono outline-none" />
           </div>
@@ -1274,7 +1274,7 @@
         </div>
 
         <div class="p-2.5 rounded-lg bg-slate-100 dark:bg-sci-surface/70 text-[11px] text-slate-600 dark:text-slate-400">
-          <strong>OriginLab Syntax Tip:</strong> Reference any column by letter <code class="text-blue-600 dark:text-cyan-400">col(A)</code>, <code class="text-blue-600 dark:text-cyan-400">col(B)</code>, row index <code class="text-blue-600 dark:text-cyan-400">i</code> (1-based), or vector helpers <code class="text-blue-600 dark:text-cyan-400">min(col(B))</code>, <code class="text-blue-600 dark:text-cyan-400">max(col(B))</code>, <code class="text-blue-600 dark:text-cyan-400">mean(col(B))</code>, <code class="text-blue-600 dark:text-cyan-400">std(col(B))</code>, <code class="text-blue-600 dark:text-cyan-400">sum(col(B))</code>, <code class="text-blue-600 dark:text-cyan-400">first(col(B))</code>, <code class="text-blue-600 dark:text-cyan-400">area(col(A), col(B))</code>.
+          <strong>Abscissa Syntax Tip:</strong> Reference any column by letter <code class="text-blue-600 dark:text-cyan-400">col(A)</code>, <code class="text-blue-600 dark:text-cyan-400">col(B)</code>, row index <code class="text-blue-600 dark:text-cyan-400">i</code> (1-based), or vector helpers <code class="text-blue-600 dark:text-cyan-400">min(col(B))</code>, <code class="text-blue-600 dark:text-cyan-400">max(col(B))</code>, <code class="text-blue-600 dark:text-cyan-400">mean(col(B))</code>, <code class="text-blue-600 dark:text-cyan-400">std(col(B))</code>, <code class="text-blue-600 dark:text-cyan-400">sum(col(B))</code>, <code class="text-blue-600 dark:text-cyan-400">first(col(B))</code>, <code class="text-blue-600 dark:text-cyan-400">area(col(A), col(B))</code>.
         </div>
       </div>
       <div class="px-4 py-3 border-t border-slate-200 dark:border-sci-border bg-slate-50 dark:bg-sci-surface/40 flex items-center justify-between gap-2 text-xs">
@@ -1823,7 +1823,7 @@
                 <div class="wlc-badge-ico teal">
                   <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
                 </div>
-                <h3 id="wlcIlabTitle">Görsel Analiz (ImageJ)</h3>
+                <h3 id="wlcIlabTitle">Görsel Analiz</h3>
                 <p id="wlcIlabDesc">Temas açısı (Contact Angle), ölçek kalibrasyonu, yoğunluk profili, LUT, filtreler, Western Blot dansitometrisi ve parçacık/hücre sayımı.</p>
               </div>
               <div>
@@ -1890,7 +1890,7 @@
 <script>
 /**
  * ============================================================================
- * ORIGINLAB STUDIO PRO — SCIENTIFIC ENGINE, SIGNIFICANCE SUITE
+ * ABSCISSA — SCIENTIFIC ENGINE, SIGNIFICANCE SUITE
  * ============================================================================
  */
 
@@ -3102,7 +3102,7 @@ async function handleUploadedFile(file) {
     return;
   }
   if (lower.endsWith('.opju') || lower.endsWith('.opj')) {
-    showToast(state.lang === 'tr' ? '.opju/.opj desteklenmiyor. OriginPro’dan CSV olarak dışa aktarın.' : '.opju/.opj is not supported. Export as CSV from OriginPro.');
+    showToast(state.lang === 'tr' ? '.opju/.opj desteklenmiyor. Lütfen verilerinizi CSV olarak dışa aktarın.' : '.opju/.opj is not supported. Please export your data as CSV.');
     return;
   }
   const text = await file.text();
@@ -3736,13 +3736,13 @@ function exportProjectJSON() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = baseName + '.originlab.json';
+  a.download = baseName + '.abscissa.json';
   a.click();
   URL.revokeObjectURL(url);
   closeExportModal();
   showToast(state.lang === 'tr'
-    ? `Proje kaydedildi: ${baseName}.originlab.json`
-    : `Saved project: ${baseName}.originlab.json`);
+    ? `Proje kaydedildi: ${baseName}.abscissa.json`
+    : `Saved project: ${baseName}.abscissa.json`);
 }
 
 function restoreProjectJSON(parsed, filename) {
@@ -6828,7 +6828,7 @@ function printPublicationPDF() {
 }
 
 function exportCSV() {
-  const filename = (document.getElementById('exportFilenameInput').value.trim() || 'OriginLab_Export') + '.csv';
+  const filename = (document.getElementById('exportFilenameInput').value.trim() || 'Abscissa_Export') + '.csv';
   const headers = state.columns.map(c => `"${c.longName} (${c.units})"`).join(',');
   const rowCount = Math.max(...state.columns.map(c => c.data.length), 0);
   const rows = [headers];
@@ -7051,7 +7051,7 @@ function syncWelcomeLanguage() {
     ? 'Vektör şemalar, 2000+ NIH BioArt bilimsel görseli ve kimyasal yapı (SMILES) çizimleri için tasarım stüdyosu.'
     : 'Vector figure studio with 2,000+ NIH BioArt illustrations, Bézier tools & SMILES chemistry renderer.');
   set('wlcStuBtn', tr ? 'Studio’yu Aç →' : 'Open Studio →');
-  set('wlcIlabTitle', tr ? 'Görsel Analiz (ImageJ)' : 'Image Analysis (ImageJ)');
+  set('wlcIlabTitle', tr ? 'Görsel Analiz' : 'Image Analysis');
   set('wlcIlabDesc', tr
     ? 'Temas açısı (Contact Angle), ölçek kalibrasyonu, yoğunluk profili, LUT, filtreler, Western Blot dansitometrisi ve parçacık/hücre sayımı.'
     : 'Contact angle (θ), scale calibration, line intensity profile, LUTs, filters, Western Blot densitometry & particle/cell counting.');
@@ -11864,7 +11864,7 @@ window.ilExportCSV=()=>{
  if(!ilResults.length){notify('Önce en az 1 ölçüm yapın');return;}
  const rows=['#,Type,Value,Numeric,Mean,SD,IntDen'].concat(ilResults.map((r,i)=>`${i+1},"${r.type}","${r.val}",${r.num||0},${r.mean||0},${r.sd||0},${r.intDen||0}`));
  const blob=new Blob([rows.join('\n')],{type:'text/csv;charset=utf-8;'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='abscissa_imagej_results.csv';a.click();
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='abscissa_gorsel_analiz.csv';a.click();
 };
 window.ilCopyResults=()=>{
  if(!ilResults.length)return;
