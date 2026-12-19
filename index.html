@@ -7779,7 +7779,7 @@ window.addEventListener('DOMContentLoaded', () => {
   <div class="stage2" style="position:relative">
    <canvas id="scRulerH" height="18" title="Aşağı sürükleyerek yatay kılavuz çek" style="position:absolute;top:0;left:18px;width:calc(100% - 18px);height:18px;z-index:4;cursor:ns-resize;background:#161b26;border-bottom:1px solid #262e3f"></canvas>
    <canvas id="scRulerV" width="18" title="Sağa sürükleyerek dikey kılavuz çek" style="position:absolute;top:18px;left:0;width:18px;height:calc(100% - 18px);z-index:4;cursor:ew-resize;background:#161b26;border-right:1px solid #262e3f"></canvas>
-   <div style="position:absolute;top:0;left:0;width:18px;height:18px;z-index:5;background:#161b26;border-right:1px solid #262e3f;border-bottom:1px solid #262e3f;font-size:8px;color:#64748b;display:flex;align-items:center;justify-content:center">px</div>
+   <div id="scRulerCorner" style="position:absolute;top:0;left:0;width:18px;height:18px;z-index:5;background:#161b26;border-right:1px solid #262e3f;border-bottom:1px solid #262e3f;font-size:8px;color:#64748b;display:flex;align-items:center;justify-content:center">px</div>
    <style>#hint{display:none!important}</style>
    <div id="scSnapPop" hidden style="position:absolute;top:24px;right:16px;z-index:12;background:#161b26;border:1px solid #334155;border-radius:10px;padding:10px 12px;box-shadow:0 12px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:6px;font-size:11.5px;min-width:170px">
      <b style="font-size:11px;color:#94a3b8;text-transform:uppercase">Yapışma Ayarları</b>
@@ -7997,6 +7997,8 @@ window.addEventListener('DOMContentLoaded', () => {
 #stu.stu-light #pS button,#stu.stu-light #pS input,#stu.stu-light #pS select,#stu.stu-light #pS textarea,#stu.stu-light #pC button,#stu.stu-light #pC input{background:#f8fafc!important;border-color:#cbd5e1!important;color:#0f172a!important}
 #stu.stu-light #pS button.pri,#stu.stu-light #pC button.pri,#stu.stu-light #pS .tl button.act{background:linear-gradient(135deg,#2563eb,#0284c7)!important;color:#fff!important}
 #stu.stu-light #pS .stage2{background:#e2e8f0!important}
+#stu.stu-light #scRulerH,#stu.stu-light #scRulerV,#stu.stu-light #scRulerCorner{background:#f8fafc!important;border-color:#cbd5e1!important;color:#475569!important}
+#stu.stu-light #bioKutuphaneGrid>div,#stu.stu-light #bioArtSavedGrid>div{background:#f8fafc!important;border-color:#cbd5e1!important;color:#0f172a!important}
 #stu.stu-light #pC .kv{background:#f8fafc!important;border-color:#cbd5e1!important;color:#334155!important}
 #stu.stu-light select,#stu.stu-light option{background-color:#ffffff!important;color:#0f172a!important}
 </style>
@@ -8368,8 +8370,9 @@ function drawRulers(){
  const ch=rh.getContext('2d'),cv=rv.getContext('2d');
  ch.setTransform(dpr,0,0,dpr,0,0);cv.setTransform(dpr,0,0,dpr,0,0);
  ch.clearRect(0,0,cssW,18);cv.clearRect(0,0,18,cssH);
- ch.fillStyle='#94a3b8';ch.strokeStyle='#475569';ch.font='9px Inter,monospace';ch.lineWidth=1;
- cv.fillStyle='#94a3b8';cv.strokeStyle='#475569';cv.font='9px Inter,monospace';cv.lineWidth=1;
+ const isLt=$('stu')&&$('stu').classList.contains('stu-light');
+ ch.fillStyle=isLt?'#475569':'#94a3b8';ch.strokeStyle=isLt?'#cbd5e1':'#475569';ch.font='9px Inter,monospace';ch.lineWidth=1;
+ cv.fillStyle=isLt?'#475569':'#94a3b8';cv.strokeStyle=isLt?'#cbd5e1':'#475569';cv.font='9px Inter,monospace';cv.lineWidth=1;
  const steps=[5,10,20,50,100,200,500,1000];
  const step=steps.find(s=>s*cam.z>=58)||1000,minor=step/5;
  const x0=Math.floor((cam.x+18/cam.z)/step)*step-step,x1=cam.x+(cssW+18)/cam.z+step;
@@ -8594,10 +8597,11 @@ function renderHistoryPanel(){
 }
 window.scJumpHistory=idx=>{if(idx<0||idx>=hist.length)return;hi=idx;loadJ(hist[hi]);refresh();};
 window.scToggleHelpModal=()=>{$('scHelpModal').hidden=!$('scHelpModal').hidden;};
-window.syncStudioTheme=()=>{const st=$('stu');if(st)st.classList.toggle('stu-light',!document.documentElement.classList.contains('dark'));};
+window.syncStudioTheme=()=>{const st=$('stu');if(st)st.classList.toggle('stu-light',!document.documentElement.classList.contains('dark'));if(typeof drawRulers==='function')drawRulers();};
 window.syncStudioLang=()=>{
  const tr=state.lang==='tr';
  const set=(id,t)=>{const el=$(id);if(el)el.textContent=t;};
+ const barB=document.querySelector('#stu .bar b');if(barB)barB.textContent=tr?'Stüdyo':'Studio';
  set('tbS',tr?'🧬 Şema Stüdyosu':'🧬 Schema Studio');
  set('tbC',tr?'⚗️ Kimyasal Yapı (SMILES)':'⚗️ Chemistry (SMILES)');
  set('stuLangBtn',tr?'EN':'TR');
@@ -8610,6 +8614,27 @@ window.syncStudioLang=()=>{
   tabs[2].textContent=tr?'Geçmiş':'History';
   tabs[3].textContent=tr?'Kütüphane':'Library';
  }
+ // Translate Schema Studio context bar buttons & Library labels
+ const txMap=tr?{
+  'Group':'Grupla','Ungroup':'Çöz','Convert to Curves':"Curves'e Çevir",'Save':'Kaydet','Open':'Aç','Export…':'Dışa Aktar…',
+  'Size':'Boyut','🎨 Add from NIH BioArt':"🎨 NIH BioArt'tan Görsel Ekle",'+ Add to Schema':'+ Şemaya Ekle'
+ }:{
+  'Grupla':'Group','Çöz':'Ungroup',"Curves'e Çevir":'Convert to Curves','Kaydet':'Save','Aç':'Open','Dışa Aktar…':'Export…',
+  'Boyut':'Size',"🎨 NIH BioArt'tan Görsel Ekle":'🎨 Add from NIH BioArt','+ Şemaya Ekle':'+ Add to Schema'
+ };
+ document.querySelectorAll('#pS .ctx button, #pS .ctx option, #tlb button').forEach(el=>{
+  const t=el.textContent.trim();if(txMap[t])el.textContent=txMap[t];
+ });
+ const kLbl=document.querySelector('#tlb div[style*="uppercase"]');
+ if(kLbl)kLbl.textContent=tr?'BioArt Koleksiyonum':'My BioArt Collection';
+ const hMap=tr?{
+  'Document & Artboards':"Belge & Artboard'lar",'Transform & Pivot':'Dönüşüm & Pivot','Fill':'Dolgu','Stroke':'Çizgi',
+  'Opacity & Blend Mode':'Opaklık & Karıştırma Modu','Effects & Mask':'Efektler & Maske','Node Tool (A)':'Düğüm Aracı (A)','Convert to Curves':'Eğriye Çevir'
+ }:{
+  "Belge & Artboard'lar":'Document & Artboards','Dönüşüm & Pivot':'Transform & Pivot','Dolgu':'Fill','Çizgi':'Stroke',
+  'Opaklık & Karıştırma Modu':'Opacity & Blend Mode','Efektler & Maske':'Effects & Mask','Düğüm Aracı (A)':'Node Tool (A)','Eğriye Çevir':'Convert to Curves'
+ };
+ document.querySelectorAll('#tpr h4').forEach(el=>{const t=el.textContent.trim();if(hMap[t])el.textContent=hMap[t];});
 };
 syncStudioTheme();syncStudioLang();
 function refresh(){draw();fillPanel();layers();renderHistoryPanel();}
