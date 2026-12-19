@@ -844,14 +844,23 @@
             </div>
           </div>
 
-          <div>
-            <label data-i18n="ins.sgWindow" class="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">Savitzky-Golay Window</label>
-            <select id="propSGWindow" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-sci-border bg-white dark:bg-sci-surface text-xs outline-none">
-              <option value="5">5-Point Quadratic</option>
-              <option value="7" selected>7-Point Quadratic</option>
-              <option value="9">9-Point Quadratic</option>
-              <option value="11">11-Point Quadratic</option>
-            </select>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label data-i18n="ins.sgWindow" class="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">Savitzky-Golay</label>
+              <select id="propSGWindow" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-sci-border bg-white dark:bg-sci-surface text-xs outline-none">
+                <option value="5">5-Point</option>
+                <option value="7" selected>7-Point</option>
+                <option value="9">9-Point</option>
+                <option value="11">11-Point</option>
+              </select>
+            </div>
+            <div>
+              <label data-i18n="ins.linWeight" class="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">Linear Weighting</label>
+              <select id="propLinearWeight" onchange="if(state.overlays.some(o=>o.type==='fit'&&o.eqLines)) runAnalysis('linear')" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-sci-border bg-white dark:bg-sci-surface text-xs outline-none">
+                <option value="none">No Weighting (OLS)</option>
+                <option value="instrumental">Instrumental (1/SD²)</option>
+              </select>
+            </div>
           </div>
 
           <div id="inspectorFitBox" class="p-2.5 rounded-lg bg-white dark:bg-sci-surface border border-slate-200 dark:border-sci-border space-y-1">
@@ -2045,7 +2054,8 @@ const I18N = {
     'ins.fitParams': 'Fitting & Signal Parameters',
     'ins.targetY': 'Target Y Column',
     'ins.polyOrder': 'Poly Fit Order',
-    'ins.sgWindow': 'Savitzky-Golay Window',
+    'ins.sgWindow': 'Savitzky-Golay',
+    'ins.linWeight': 'Linear Weighting',
     'ins.latestFit': 'Latest Fit Summary',
     'ins.clearOverlays': 'Clear Overlays & Fits',
     'mod.new.title': 'Create New Project',
@@ -2298,7 +2308,8 @@ const I18N = {
     'ins.fitParams': 'Fit & Sinyal Parametreleri',
     'ins.targetY': 'Hedef Y Sütunu',
     'ins.polyOrder': 'Polinom Derecesi',
-    'ins.sgWindow': 'Savitzky-Golay Penceresi',
+    'ins.sgWindow': 'Savitzky-Golay',
+    'ins.linWeight': 'Lineer Ağırlık',
     'ins.latestFit': 'Son Fit Özeti',
     'ins.clearOverlays': 'Fit & Katmanları Temizle',
     'mod.new.title': 'Yeni Proje Oluştur',
@@ -4323,10 +4334,17 @@ const ctx = canvas.getContext('2d');
 let lastMouseCanvasPos = null;
 let isPanning = false;
 let isDraggingLegend = false;
+let isDraggingFitEq = false;
+let fitEqDragOffset = { dx: 0, dy: 0 };
 let draggingLabelKey = null;
 let labelDragStart = { mx: 0, my: 0, ox: 0, oy: 0 };
 let legendDragOffset = { dx: 0, dy: 0 };
 let panStart = { x: 0, y: 0 };
+function hitFitEq(mx, my) {
+  const r = state.fitEqRect;
+  return !!(r && mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h);
+}
+
 function hitLegend(mx, my) {
   const lr = state.legendRect;
   return lr && mx >= lr.x && mx <= lr.x + lr.w && my >= lr.y && my <= lr.y + lr.h;
@@ -4918,6 +4936,44 @@ function drawGraph(customCtx = null, customW = null, customH = null, forceWhiteB
     });
   }
 
+  // On-Graph Fit Equation Box (Excel-style: y = ax + b / R² = ..., Draggable!)
+  state.fitEqRect = null;
+  const eqOv = [...state.overlays].reverse().find(ov => Array.isArray(ov.eqLines) && ov.eqLines.length > 0);
+  if (eqOv && plotW > 180) {
+    const fScale = Number(state.style.fontScale) || 1;
+    const eqFont = gFont(12.5, 'Inter', 0);
+    c.save();
+    c.font = eqFont;
+    const lineH = Math.round(18 * fScale);
+    const maxTw = Math.max(...eqOv.eqLines.map(ln => c.measureText(ln).width), 80);
+    const boxW = Math.round(maxTw + 22);
+    const boxH = Math.round(eqOv.eqLines.length * lineH + 14);
+    const fp = state.style.fitEqPos || { rx: null, ry: null };
+    const maxFx = Math.max(pad.left, W - boxW - 6);
+    const maxFy = Math.max(pad.top, H - boxH - 6);
+    const defFx = pad.left + 16;
+    const defFy = pad.top + 14;
+    const fx = fp.rx !== null ? Math.max(6, Math.min(maxFx, pad.left + fp.rx * plotW)) : defFx;
+    const fy = fp.ry !== null ? Math.max(6, Math.min(maxFy, pad.top + fp.ry * plotH)) : defFy;
+    if (!customCtx) state.fitEqRect = { x: fx, y: fy, w: boxW, h: boxH, padLeft: pad.left, padTop: pad.top, plotW, plotH };
+
+    c.fillStyle = isDark ? 'rgba(17, 22, 34, 0.86)' : 'rgba(255, 255, 255, 0.90)';
+    c.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.25)' : 'rgba(15, 23, 42, 0.14)';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.roundRect(fx, fy, boxW, boxH, 6);
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = axisColor;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    eqOv.eqLines.forEach((ln, idx) => {
+      c.fillText(ln, fx + boxW / 2, fy + 7 + lineH * (idx + 0.5));
+    });
+    c.restore();
+  }
+
   // Interactive Crosshair
   if (!customCtx && state.gadgets.crosshair && lastMouseCanvasPos) {
     const { mx, my } = lastMouseCanvasPos;
@@ -5421,6 +5477,17 @@ canvas.addEventListener('mousemove', e => {
     return;
   }
 
+  if (isDraggingFitEq && state.fitEqRect) {
+    const r = state.fitEqRect;
+    const nx = mx - fitEqDragOffset.dx;
+    const ny = my - fitEqDragOffset.dy;
+    state.style.fitEqPos = {
+      rx: (nx - r.padLeft) / (r.plotW || 1),
+      ry: (ny - r.padTop) / (r.plotH || 1)
+    };
+    drawGraph();
+    return;
+  }
   if (isDraggingLegend && state.legendRect) {
     const lr = state.legendRect;
     const newLx = mx - legendDragOffset.dx;
@@ -5460,7 +5527,7 @@ canvas.addEventListener('mousemove', e => {
     return;
   }
 
-  canvas.style.cursor = (hitLegend(mx, my) || hitLabel(mx, my)) ? 'move' : 'crosshair';
+  canvas.style.cursor = (hitFitEq(mx, my) || hitLegend(mx, my) || hitLabel(mx, my)) ? 'move' : 'crosshair';
   lastMouseCanvasPos = { mx, my };
   if (state.gadgets.crosshair) drawGraph();
 });
@@ -5480,6 +5547,12 @@ canvas.addEventListener('mousedown', e => {
     canvas.style.cursor = 'grabbing';
     return;
   }
+  if (hitFitEq(mx, my)) {
+    isDraggingFitEq = true;
+    fitEqDragOffset = { dx: mx - state.fitEqRect.x, dy: my - state.fitEqRect.y };
+    canvas.style.cursor = 'grabbing';
+    return;
+  }
   if (hitLegend(mx, my)) {
     isDraggingLegend = true;
     legendDragOffset = { dx: mx - state.legendRect.x, dy: my - state.legendRect.y };
@@ -5493,6 +5566,10 @@ canvas.addEventListener('mousedown', e => {
 window.addEventListener('mouseup', () => {
   if (draggingLabelKey) {
     draggingLabelKey = null;
+    canvas.style.cursor = 'crosshair';
+  }
+  if (isDraggingFitEq) {
+    isDraggingFitEq = false;
     canvas.style.cursor = 'crosshair';
   }
   if (isDraggingLegend) {
@@ -5509,6 +5586,11 @@ canvas.addEventListener('dblclick', e => {
   if (lk) {
     state.style.labelOffsets[lk] = { dx: 0, dy: 0 };
     syncLabelOffsetInputs();
+    drawGraph();
+    return;
+  }
+  if (hitFitEq(mx, my)) {
+    state.style.fitEqPos = { rx: null, ry: null };
     drawGraph();
     return;
   }
@@ -5632,27 +5714,148 @@ function runAnalysis(mode) {
 
   if (mode === 'linear') {
     const n = x.length;
-    const mx = x.reduce((a, b) => a + b, 0) / n;
-    const my = y.reduce((a, b) => a + b, 0) / n;
-    let num = 0, den = 0;
-    for (let i = 0; i < n; i++) {
-      num += (x[i] - mx) * (y[i] - my);
-      den += (x[i] - mx) ** 2;
+    const weightMode = (document.getElementById('propLinearWeight') || {}).value || 'none';
+    const xCol = state.columns.find(col => col.designation === 'X') || state.columns[0];
+    const yIdx = state.columns[state.targetYColIndex] ? state.targetYColIndex : 1;
+    const yCol = state.columns[yIdx];
+    const adjErr = state.columns[yIdx + 1] && state.columns[yIdx + 1].designation === 'yEr'
+      ? state.columns[yIdx + 1]
+      : state.columns.find(c => c.designation === 'yEr');
+
+    let weights = null;
+    if (weightMode === 'instrumental' && adjErr && xCol && yCol) {
+      const xIsText = isTextColumn(xCol);
+      const wList = [];
+      const mLen = Math.min(xCol.data.length, yCol.data.length, adjErr.data.length);
+      for (let i = 0; i < mLen; i++) {
+        const xv = xIsText ? (i + 1) : Number(xCol.data[i]);
+        const yv = Number(yCol.data[i]);
+        const ev = Math.abs(Number(adjErr.data[i]));
+        if (Number.isFinite(xv) && Number.isFinite(yv)) {
+          if (Number.isFinite(ev) && ev > 0) wList.push(1 / (ev * ev));
+          else wList.push(NaN);
+        }
+      }
+      if (wList.length === n && wList.every(w => Number.isFinite(w) && w > 0)) {
+        weights = wList;
+      } else {
+        showToast(state.lang === 'tr' ? 'Geçerli yEr (SD) sütunu yok; ağırlıksız (OLS) uygulandı' : 'No valid yEr (SD) column; falling back to OLS');
+      }
     }
-    const slope = num / (den || 1);
-    const intercept = my - slope * mx;
-    const yPred = x.map(xv => slope * xv + intercept);
-    const stats = computeFitStats(y, yPred, 2);
+
+    let slope, intercept, slopeErr, interceptErr, stats, titleStr;
+    if (weights) {
+      let S = 0, Sx = 0, Sy = 0, Sxx = 0, Sxy = 0;
+      for (let i = 0; i < n; i++) {
+        const w = weights[i];
+        S += w; Sx += w * x[i]; Sy += w * y[i]; Sxx += w * x[i] * x[i]; Sxy += w * x[i] * y[i];
+      }
+      const delta = (S * Sxx - Sx * Sx) || 1;
+      slope = (S * Sxy - Sx * Sy) / delta;
+      intercept = (Sxx * Sy - Sx * Sxy) / delta;
+      const yBarW = Sy / (S || 1);
+      let rssW = 0, tssW = 0, rssUnw = 0;
+      for (let i = 0; i < n; i++) {
+        const pred = slope * x[i] + intercept;
+        const r = y[i] - pred;
+        rssW += weights[i] * r * r;
+        tssW += weights[i] * (y[i] - yBarW) * (y[i] - yBarW);
+        rssUnw += r * r;
+      }
+      const r2 = tssW > 0 ? Math.max(0, 1 - rssW / tssW) : 1;
+      const dof = Math.max(1, n - 2);
+      const adjR2 = 1 - (1 - r2) * (n - 1) / dof;
+      const chiRed = rssW / dof;
+      slopeErr = Math.sqrt(Math.max(0, chiRed * S / delta));
+      interceptErr = Math.sqrt(Math.max(0, chiRed * Sxx / delta));
+      stats = { r2, adjR2, rmse: Math.sqrt(rssUnw / n), sse: rssW, n };
+      titleStr = 'Linear Regression (Instrumental 1/SD²)';
+    } else {
+      const mx = x.reduce((a, b) => a + b, 0) / n;
+      const my = y.reduce((a, b) => a + b, 0) / n;
+      let num = 0, den = 0;
+      for (let i = 0; i < n; i++) {
+        num += (x[i] - mx) * (y[i] - my);
+        den += (x[i] - mx) ** 2;
+      }
+      slope = num / (den || 1);
+      intercept = my - slope * mx;
+      const yPred = x.map(xv => slope * xv + intercept);
+      stats = computeFitStats(y, yPred, 2);
+      slopeErr = stats.rmse / Math.sqrt(den || 1);
+      interceptErr = stats.rmse * Math.sqrt(1 / n + mx * mx / (den || 1));
+      titleStr = 'Linear Regression (OLS)';
+    }
 
     const xMin = Math.min(...x), xMax = Math.max(...x);
     const fitX = [xMin, xMax];
     const fitY = fitX.map(xv => slope * xv + intercept);
 
-    pushOverlay({ type: 'fit', label: `Linear Fit (${yName})`, color: '#e11d48', x: fitX, y: fitY, dashed: false });
-    publishReport('Linear Regression (OLS)', `y = a + b·x`, stats, [
-      { param: 'Intercept (a)', val: intercept.toFixed(5), err: (stats.rmse * Math.sqrt(1 / n + mx * mx / (den || 1))).toFixed(5) },
-      { param: 'Slope (b)', val: slope.toFixed(5), err: (stats.rmse / Math.sqrt(den || 1)).toFixed(5) }
-    ]);
+    const fmtFitNum = v => {
+      if (!Number.isFinite(v)) return '0';
+      if (Math.abs(v) < 1e-12) return '0';
+      return String(Number(v.toFixed(4)));
+    };
+    const aStr = fmtFitNum(slope);
+    const bAbs = fmtFitNum(Math.abs(intercept));
+    const eqLine = Math.abs(intercept) < 1e-12
+      ? `y = ${aStr}x`
+      : `y = ${aStr}x ${intercept < 0 ? '-' : '+'} ${bAbs}`;
+    const r2Line = `R² = ${fmtFitNum(stats.r2)}`;
+
+    const absSlope = Math.abs(slope) || 1e-12;
+    const xUnit = (xCol && xCol.units && xCol.units !== 'a.u.') ? (' ' + xCol.units) : '';
+    const rssForSyx = x.reduce((acc, xv, i) => {
+      const r = y[i] - (slope * xv + intercept);
+      return acc + r * r;
+    }, 0);
+    const syx = Math.sqrt(rssForSyx / Math.max(1, n - 2));
+    const lodRes = (3.3 * syx) / absSlope;
+    const loqRes = (10 * syx) / absSlope;
+
+    let blankSd = NaN;
+    if (adjErr && xCol) {
+      let bIdx = 0;
+      const zeroIdx = xCol.data.findIndex(v => Number(v) === 0);
+      if (zeroIdx >= 0) bIdx = zeroIdx;
+      const candidate = Math.abs(Number(adjErr.data[bIdx]));
+      if (Number.isFinite(candidate) && candidate > 0) blankSd = candidate;
+    }
+    const lodBlank = Number.isFinite(blankSd) ? (3.3 * blankSd) / absSlope : NaN;
+    const loqBlank = Number.isFinite(blankSd) ? (10 * blankSd) / absSlope : NaN;
+
+    const reportRows = [
+      { param: 'Slope (a)', val: slope.toFixed(5), err: slopeErr.toFixed(5) },
+      { param: 'Intercept (b)', val: intercept.toFixed(5), err: interceptErr.toFixed(5) },
+      { param: 'Residual SD (Sy/x)', val: syx.toFixed(5), err: '—' },
+      { param: 'LOD (3.3·Sy/x / |a|)', val: lodRes.toFixed(4) + xUnit, err: 'ICH Q2' },
+      { param: 'LOQ (10·Sy/x / |a|)', val: loqRes.toFixed(4) + xUnit, err: 'ICH Q2' }
+    ];
+    if (Number.isFinite(lodBlank)) {
+      reportRows.push({ param: 'LOD (3.3·SD_blank / |a|)', val: lodBlank.toFixed(4) + xUnit, err: `SD=${blankSd}` });
+      reportRows.push({ param: 'LOQ (10·SD_blank / |a|)', val: loqBlank.toFixed(4) + xUnit, err: `SD=${blankSd}` });
+    }
+
+    pushOverlay({
+      type: 'fit',
+      label: `Linear Fit (${yName})`,
+      color: '#e11d48',
+      x: fitX,
+      y: fitY,
+      dashed: false,
+      eqLines: [eqLine, r2Line]
+    });
+    publishReport(titleStr, `${eqLine}   |   ${r2Line}`, stats, reportRows);
+    const sumEl = document.getElementById('inspectorFitSummary');
+    if (sumEl) {
+      const lodHtml = `
+        <div class="mt-1.5 pt-1.5 border-t border-slate-200 dark:border-sci-border space-y-0.5">
+          <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">LOD / LOQ (ICH Q2)</div>
+          <div>LOD = <span class="text-blue-600 dark:text-cyan-400 font-semibold">${lodRes.toFixed(4)}${escapeHtml(xUnit)}</span> | LOQ = <span class="text-blue-600 dark:text-cyan-400 font-semibold">${loqRes.toFixed(4)}${escapeHtml(xUnit)}</span></div>
+          ${Number.isFinite(lodBlank) ? `<div class="text-[10px] text-slate-500 dark:text-slate-400">Blank SD (${blankSd}): LOD=${lodBlank.toFixed(4)}${escapeHtml(xUnit)} | LOQ=${loqBlank.toFixed(4)}${escapeHtml(xUnit)}</div>` : ''}
+        </div>`;
+      sumEl.insertAdjacentHTML('beforeend', lodHtml);
+    }
   } else if (mode === 'poly') {
     const deg = Math.min(parseInt(document.getElementById('propPolyOrder').value, 10) || 3, Math.max(1, x.length - 2));
     const m = deg + 1;
