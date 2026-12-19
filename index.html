@@ -1539,8 +1539,12 @@
     #welcomeOverlay .wlc-intro p { font-size: 13px; color: #64748b; margin: 0; }
     .dark #welcomeOverlay .wlc-intro p { color: #94a3b8; }
 
-    #welcomeOverlay .wlc-hero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    @media (max-width: 840px) { #welcomeOverlay .wlc-hero { grid-template-columns: 1fr; } }
+    #welcomeOverlay .wlc-hero { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (max-width: 720px) { #welcomeOverlay .wlc-hero { grid-template-columns: 1fr; } }
+    #welcomeOverlay .wlc-choice.stu:hover { border-color: #0ea5e9; box-shadow: 0 18px 36px -14px rgba(14,165,233,.28); }
+    #welcomeOverlay .wlc-badge-ico.sky { background: #e0f2fe; color: #0284c7; }
+    .dark #welcomeOverlay .wlc-badge-ico.sky { background: rgba(14,165,233,.22); color: #38bdf8; }
+    #welcomeOverlay .wlc-cta.sky { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; box-shadow: 0 6px 16px -4px rgba(2,132,199,.5); }
 
     #welcomeOverlay .wlc-choice {
       position: relative; display: flex; flex-direction: column; justify-content: space-between;
@@ -1761,8 +1765,6 @@
                 <button type="button" onclick="welcomeStartBlank()" id="wlcScratchBtn" class="wlc-cta blue">+ Boş Çalışma Kitabı Oluştur</button>
                 <div class="wlc-sublinks">
                   <button type="button" onclick="welcomeOpenFile()" id="wlcImportBtn" class="wlc-pill">📂 Dosya Aç (CSV / JSON)</button>
-                  <button type="button" onclick="welcomeOpenStudio('schema')" id="wlcSchemaBtn" class="wlc-pill">🧬 Şema Stüdyosu</button>
-                  <button type="button" onclick="welcomeOpenStudio('chem')" id="wlcChemBtn" class="wlc-pill">⚗️ Kimya</button>
                 </div>
               </div>
             </div>
@@ -1787,7 +1789,25 @@
               </div>
             </div>
 
-            <!-- Card 3: Resume Last Session -->
+            <!-- Card 3: Dedicated Abscissa Studio -->
+            <div class="wlc-choice stu">
+              <div>
+                <div class="wlc-badge-ico sky">
+                  <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+                </div>
+                <h3 id="wlcStuTitle">Abscissa Studio</h3>
+                <p id="wlcStuDesc">Vektör şemalar, 2000+ NIH BioArt bilimsel görseli ve kimyasal yapı (SMILES) çizimleri için tasarım stüdyosu.</p>
+              </div>
+              <div>
+                <button type="button" onclick="welcomeOpenStudio('schema')" id="wlcStuBtn" class="wlc-cta sky">Studio’yu Aç →</button>
+                <div class="wlc-sublinks">
+                  <button type="button" onclick="welcomeOpenStudio('bioart')" class="wlc-pill">NIH BioArt</button>
+                  <button type="button" onclick="welcomeOpenStudio('chem')" class="wlc-pill">SMILES</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 4: Resume Last Session -->
             <div id="wlcResumeCard" class="wlc-choice res">
               <div>
                 <div class="wlc-badge-ico indigo">
@@ -6996,8 +7016,11 @@ function syncWelcomeLanguage() {
     : 'Opens a clean A(X), B(Y) workbook. Paste directly from Excel, import CSV/JSON, or enter measurements manually.');
   set('wlcScratchBtn', tr ? '+ Boş Çalışma Kitabı Oluştur' : '+ Create Blank Workbook');
   set('wlcImportBtn', tr ? '📂 Dosya Aç (CSV / JSON)' : '📂 Open File (CSV / JSON)');
-  set('wlcSchemaBtn', tr ? '🧬 Şema Stüdyosu' : '🧬 Schema Studio');
-  set('wlcChemBtn', tr ? '⚗️ Kimya' : '⚗️ Chemistry');
+  set('wlcStuTitle', 'Abscissa Studio');
+  set('wlcStuDesc', tr
+    ? 'Vektör şemalar, 2000+ NIH BioArt bilimsel görseli ve kimyasal yapı (SMILES) çizimleri için tasarım stüdyosu.'
+    : 'Vector figure studio with 2,000+ NIH BioArt illustrations, Bézier tools & SMILES chemistry renderer.');
+  set('wlcStuBtn', tr ? 'Studio’yu Aç →' : 'Open Studio →');
   set('wlcTplTitle', tr ? 'Hazır Şablonla Başla' : 'Start with a Template');
   set('wlcTplDesc', tr
     ? 'Biyoloji, Nanomalzeme, Spektroskopi ve Fizik alanları için önceden yapılandırılmış 22 yayına hazır bilimsel grafik şablonu.'
