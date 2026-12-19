@@ -7771,9 +7771,10 @@ window.addEventListener('DOMContentLoaded', () => {
    <button onclick="scSave()">Kaydet</button><button onclick="$('scFile').click()">Aç</button><input type="file" id="scFile" accept=".json" hidden>
    <button onclick="scExport('svg')">SVG</button><button onclick="scExport('png')">PNG</button><button class="pri" onclick="scOpenExportModal()">Dışa Aktar…</button></div>
   <div class="stage2" style="position:relative">
-   <canvas id="scRulerH" height="18" title="Aşağı sürükleyerek yatay kılavuz çek" style="position:absolute;top:0;left:18px;right:0;height:18px;z-index:4;cursor:ns-resize;background:#161b26;border-bottom:1px solid #262e3f"></canvas>
-   <canvas id="scRulerV" width="18" title="Sağa sürükleyerek dikey kılavuz çek" style="position:absolute;top:18px;left:0;bottom:0;width:18px;z-index:4;cursor:ew-resize;background:#161b26;border-right:1px solid #262e3f"></canvas>
+   <canvas id="scRulerH" height="18" title="Aşağı sürükleyerek yatay kılavuz çek" style="position:absolute;top:0;left:18px;width:calc(100% - 18px);height:18px;z-index:4;cursor:ns-resize;background:#161b26;border-bottom:1px solid #262e3f"></canvas>
+   <canvas id="scRulerV" width="18" title="Sağa sürükleyerek dikey kılavuz çek" style="position:absolute;top:18px;left:0;width:18px;height:calc(100% - 18px);z-index:4;cursor:ew-resize;background:#161b26;border-right:1px solid #262e3f"></canvas>
    <div style="position:absolute;top:0;left:0;width:18px;height:18px;z-index:5;background:#161b26;border-right:1px solid #262e3f;border-bottom:1px solid #262e3f;font-size:8px;color:#64748b;display:flex;align-items:center;justify-content:center">px</div>
+   <style>#hint{display:none!important}</style>
    <div id="scSnapPop" hidden style="position:absolute;top:24px;right:16px;z-index:12;background:#161b26;border:1px solid #334155;border-radius:10px;padding:10px 12px;box-shadow:0 12px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:6px;font-size:11.5px;min-width:170px">
      <b style="font-size:11px;color:#94a3b8;text-transform:uppercase">Yapışma Ayarları</b>
      <label class="ck"><input type="checkbox" id="snObj" checked onchange="scSnapCfg.obj=this.checked"> Nesneler</label>
@@ -8335,26 +8336,33 @@ window.scDistribute=axis=>{
 };
 
 function drawRulers(){
- const rh=$('scRulerH'),rv=$('scRulerV');if(!rh||!rv)return;
- const W=svg.clientWidth||900,H=svg.clientHeight||600;
- if(rh.width!==Math.max(1,W-18))rh.width=Math.max(1,W-18);
- if(rv.height!==Math.max(1,H-18))rv.height=Math.max(1,H-18);
+ const rh=$('scRulerH'),rv=$('scRulerV'),st=svg.parentElement;if(!rh||!rv||!st)return;
+ const dpr=window.devicePixelRatio||1;
+ const cssW=Math.max(1,st.clientWidth-18),cssH=Math.max(1,st.clientHeight-18);
+ if(rh.width!==Math.round(cssW*dpr)||rh.height!==Math.round(18*dpr)){rh.width=Math.round(cssW*dpr);rh.height=Math.round(18*dpr);}
+ if(rv.width!==Math.round(18*dpr)||rv.height!==Math.round(cssH*dpr)){rv.width=Math.round(18*dpr);rv.height=Math.round(cssH*dpr);}
  const ch=rh.getContext('2d'),cv=rv.getContext('2d');
- ch.clearRect(0,0,rh.width,18);cv.clearRect(0,0,18,rv.height);
- ch.fillStyle='#94a3b8';ch.strokeStyle='#475569';ch.font='9px monospace';
- cv.fillStyle='#94a3b8';cv.strokeStyle='#475569';cv.font='9px monospace';
- const step=cam.z<0.4?200:cam.z<0.9?100:50;
- const x0=Math.floor(cam.x/step)*step,x1=cam.x+W/cam.z;
- for(let x=x0;x<=x1;x+=step){
-  const sx=(x-cam.x)*cam.z-18;if(sx<0||sx>rh.width)continue;
-  ch.beginPath();ch.moveTo(sx,10);ch.lineTo(sx,18);ch.stroke();
-  ch.fillText(String(Math.round(x)),sx+2,9);
+ ch.setTransform(dpr,0,0,dpr,0,0);cv.setTransform(dpr,0,0,dpr,0,0);
+ ch.clearRect(0,0,cssW,18);cv.clearRect(0,0,18,cssH);
+ ch.fillStyle='#94a3b8';ch.strokeStyle='#475569';ch.font='9px Inter,monospace';ch.lineWidth=1;
+ cv.fillStyle='#94a3b8';cv.strokeStyle='#475569';cv.font='9px Inter,monospace';cv.lineWidth=1;
+ const steps=[5,10,20,50,100,200,500,1000];
+ const step=steps.find(s=>s*cam.z>=58)||1000,minor=step/5;
+ const x0=Math.floor((cam.x+18/cam.z)/step)*step-step,x1=cam.x+(cssW+18)/cam.z+step;
+ for(let x=x0;x<=x1;x+=minor){
+  const sx=(x-cam.x)*cam.z-18;if(sx<-2||sx>cssW+2)continue;
+  const isMaj=Math.abs(Math.round(x/step)*step-x)<1e-6;
+  const px=Math.round(sx)+0.5;
+  ch.beginPath();ch.moveTo(px,isMaj?6:13);ch.lineTo(px,18);ch.stroke();
+  if(isMaj)ch.fillText(String(Math.round(x)),px+3,10);
  }
- const y0=Math.floor(cam.y/step)*step,y1=cam.y+H/cam.z;
- for(let y=y0;y<=y1;y+=step){
-  const sy=(y-cam.y)*cam.z-18;if(sy<0||sy>rv.height)continue;
-  cv.beginPath();cv.moveTo(10,sy);cv.lineTo(18,sy);cv.stroke();
-  cv.save();cv.translate(9,sy+2);cv.rotate(-Math.PI/2);cv.fillText(String(Math.round(y)),0,0);cv.restore();
+ const y0=Math.floor((cam.y+18/cam.z)/step)*step-step,y1=cam.y+(cssH+18)/cam.z+step;
+ for(let y=y0;y<=y1;y+=minor){
+  const sy=(y-cam.y)*cam.z-18;if(sy<-2||sy>cssH+2)continue;
+  const isMaj=Math.abs(Math.round(y/step)*step-y)<1e-6;
+  const py=Math.round(sy)+0.5;
+  cv.beginPath();cv.moveTo(isMaj?6:13,py);cv.lineTo(18,py);cv.stroke();
+  if(isMaj){cv.save();cv.translate(10,py+3);cv.rotate(-Math.PI/2);cv.fillText(String(Math.round(y)),0,0);cv.restore();}
  }
 }
 
