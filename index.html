@@ -7780,7 +7780,7 @@ window.addEventListener('DOMContentLoaded', () => {
      <label class="ck"><input type="checkbox" id="snGuide" checked onchange="scSnapCfg.guide=this.checked"> Kılavuzlar</label>
      <label class="ck"><input type="checkbox" id="snGrid" onchange="scSnapCfg.grid=this.checked"> Izgara (25px)</label>
      <label class="ck"><input type="checkbox" id="snArt" checked onchange="scSnapCfg.art=this.checked"> Artboard Kenarı</label>
-     <button type="button" onclick="doc.guides=[];commit();$('scSnapPop').hidden=true;" style="margin-top:4px;font-size:10.5px">Kılavuzları Temizle</button>
+     <button type="button" onclick="doc.guides=[];commit();document.getElementById('scSnapPop').hidden=true;" style="margin-top:4px;font-size:10.5px">Kılavuzları Temizle</button>
    </div>
    <svg id="scSvg" viewBox="0 0 1000 620"></svg><div id="hint"></div>
   </div>
@@ -7933,7 +7933,7 @@ window.addEventListener('DOMContentLoaded', () => {
   <div style="width:100%;max-width:440px;background:#161b26;border:1px solid #303b52;border-radius:16px;padding:16px;color:#e2e8f0;box-shadow:0 24px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:10px;font-size:12px">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #262e3f;padding-bottom:8px">
       <b style="font-size:14px">Yayın Kalitesinde Şema Dışa Aktar</b>
-      <button type="button" onclick="$('scExportModal').hidden=true" style="padding:2px 8px">&times;</button>
+      <button type="button" onclick="document.getElementById('scExportModal').hidden=true" style="padding:2px 8px">&times;</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <label style="display:flex;flex-direction:column;gap:4px">Kapsam
@@ -7951,16 +7951,17 @@ window.addEventListener('DOMContentLoaded', () => {
     </div>
     <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="sceTrans"> Şeffaf Arkaplan (PNG / SVG)</label>
     <div style="display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #262e3f;padding-top:10px">
-      <button type="button" onclick="$('scExportModal').hidden=true">İptal</button>
+      <button type="button" onclick="document.getElementById('scExportModal').hidden=true">İptal</button>
       <button type="button" class="pri" onclick="scRunModalExport()">Dışa Aktar</button>
     </div>
   </div>
 </div>
+<style>#stu [hidden]{display:none!important}</style>
 <div id="scHelpModal" hidden onclick="if(event.target===this)this.hidden=true" style="position:fixed;inset:0;z-index:95;background:rgba(9,14,26,.68);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px">
   <div style="width:100%;max-width:520px;background:#161b26;border:1px solid #303b52;border-radius:16px;padding:18px;color:#e2e8f0;box-shadow:0 24px 60px rgba(0,0,0,.6);font-size:12px">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #262e3f;padding-bottom:8px;margin-bottom:12px">
       <b style="font-size:14px">Abscissa Şema Stüdyosu — Klavye Kısayolları</b>
-      <button type="button" onclick="$('scHelpModal').hidden=true" style="padding:2px 8px">&times;</button>
+      <button type="button" onclick="document.getElementById('scHelpModal').hidden=true" style="padding:2px 8px">&times;</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;line-height:1.7">
       <div><b>V</b> — Seçim Aracı</div><div><b>Ctrl+Z / Ctrl+Y</b> — Geri Al / Yinele</div>
