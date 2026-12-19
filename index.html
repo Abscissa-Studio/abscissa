@@ -3039,6 +3039,16 @@ window.addEventListener('drop', e => {
 
 async function handleUploadedFile(file) {
   const lower = file.name.toLowerCase();
+  if (/\.(svg|png|jpe?g|webp|gif)$/i.test(lower) || (file.type && (file.type === 'image/svg+xml' || file.type.startsWith('image/')))) {
+    if (typeof closeWelcomeOverlay === 'function') closeWelcomeOverlay(true);
+    if (typeof window._importFileToSchema === 'function') {
+      window._importFileToSchema(file);
+      showToast(state.lang === 'tr' ? `${file.name} Şema Stüdyosunda açıldı` : `Opened ${file.name} in Schema Studio`);
+    } else {
+      showToast(state.lang === 'tr' ? 'SVG ve görsel dosyaları yalnızca Şema Stüdyosunda açılır.' : 'SVG and image files open only in Schema Studio.');
+    }
+    return;
+  }
   if (lower.endsWith('.opju') || lower.endsWith('.opj')) {
     showToast(state.lang === 'tr' ? '.opju/.opj desteklenmiyor. OriginPro’dan CSV olarak dışa aktarın.' : '.opju/.opj is not supported. Export as CSV from OriginPro.');
     return;
@@ -10042,6 +10052,7 @@ function syncSchemaWelcomeUI(){
   if(btn){btn.disabled=false;btn.textContent=tr?'↺ Son Şemayı Yükle':'↺ Load Last Schema';}
  }
 }
+window._importFileToSchema=file=>{_scSessionStarted=true;openStudio('schema',true);const W=svg.clientWidth||900,H=svg.clientHeight||600;importBioArtFile(file,cam.x+W/cam.z/2,cam.y+H/cam.z/2,true);};
 window.openSchemaWelcome=()=>{syncSchemaWelcomeUI();$('scWelcomeOverlay').hidden=false;};
 window.scWelcomeBlank=(w,h)=>{
  items=[];uid=1;doc={w:w||1000,h:h||620,bg:'#ffffff'};sel.clear();selN.clear();isoGid=0;soloId=0;
