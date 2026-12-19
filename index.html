@@ -7700,6 +7700,19 @@ window.addEventListener('DOMContentLoaded', () => {
 #pS .tp input[type=text]{width:100%;padding:5px 8px;margin-bottom:5px}#pS input[type=color]{width:40px;height:26px;padding:1px}#pS .tp input[type=range]{width:100%;padding:0}#pS .ck{flex:0!important;white-space:nowrap}
 #pS .ly{display:flex;gap:8px;align-items:center;padding:5px 6px;border-radius:6px;cursor:pointer}#pS .ly:hover{background:#38383d}#pS .ly.on{background:#2f80ed55}#pS .ly b{flex:1;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#pS .ly em{font-size:10px;opacity:.6}#pS .mut{color:#8a8a93}
 #pS .grid button{background:#fff;border-color:#4a4a50}
+@keyframes stuFadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes stuModalIn{from{opacity:0;transform:scale(.99)}to{opacity:1;transform:scale(1)}}
+#stu.on{animation:stuModalIn .18s cubic-bezier(.16,1,.3,1) both}
+#stu .pane.on{animation:stuFadeIn .2s cubic-bezier(.16,1,.3,1) both}
+#stu .tp:not([hidden]){animation:stuFadeIn .16s ease-out both}
+#stu .bar button,#stu .tl button,#stu .ctx button,.tab-pill{transition:background .15s ease,color .15s ease,border-color .15s ease,transform .14s ease}
+#stu .tl button:hover{transform:scale(1.06)}
+#pS .tp textarea{width:100%;padding:6px 8px;margin-bottom:5px;border-radius:6px;background:#38383d;border:1px solid #4a4a50;color:#e6e6e9;font:inherit;resize:vertical;min-height:54px}
+#pS .symbar{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:6px}
+#pS .symbar button{padding:2px 6px;font-size:11px;min-width:24px;line-height:1.3}
+#pS .ctx .csize{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#cbd5e1}
+#pS .ctx .csize input{width:54px;padding:3px 5px;text-align:center;font-size:11px}
+#pS .ctx .csize select{padding:3px 5px;font-size:11px}
 </style>
 <div id="stu">
  <div class="bar"><b>Stüdyo</b>
@@ -7715,6 +7728,19 @@ window.addEventListener('DOMContentLoaded', () => {
    <button onclick="scZ(2)" title="En öne">⇈</button><button onclick="scZ(1)" title="Bir öne (Ctrl+])">↑</button><button onclick="scZ(-1)" title="Bir arkaya (Ctrl+[)">↓</button><button onclick="scZ(-2)" title="En arkaya">⇊</button><i></i>
    <button onclick="scGroup(1)" title="Grupla (Ctrl+G)">Grupla</button><button onclick="scGroup(0)" title="Grubu çöz (Ctrl+Shift+G)">Çöz</button><button onclick="scDup()" title="Çoğalt (Ctrl+D)">⧉</button><button onclick="scDel()" title="Sil (Del)">🗑</button>
    <span style="flex:1"></span>
+   <span class="csize" title="Kanvas Boyutu (px)">
+     <select id="scCanvasPreset" onchange="scApplyCanvasPreset(this.value)">
+       <option value="">Boyut</option>
+       <option value="1000x620">1000×620</option>
+       <option value="1200x675">16:9 (1200×675)</option>
+       <option value="1000x1000">1:1 (1000×1000)</option>
+       <option value="1050x700">Nature (1050×700)</option>
+       <option value="600x500">1-Sütun (600×500)</option>
+       <option value="1400x900">Poster (1400×900)</option>
+     </select>
+     <input id="tbDocW" type="number" min="200" max="4000" step="20" value="1000" onchange="scSetDocSize()" title="Genişlik (px)">×<input id="tbDocH" type="number" min="200" max="4000" step="20" value="620" onchange="scSetDocSize()" title="Yükseklik (px)">
+   </span><i></i>
+   <button id="scGridBtn" onclick="scToggleGrid()" title="Kılavuz Izgarası (Dışa aktarmada görünmez)">⊞</button>
    <button onclick="scZoom(.8)">−</button><button id="zPct" onclick="scFit()" title="Sığdır (Ctrl+0)" style="min-width:56px">100%</button><button onclick="scZoom(1.25)">+</button><i></i>
    <button onclick="scSave()">Kaydet</button><button onclick="$('scFile').click()">Aç</button><input type="file" id="scFile" accept=".json" hidden>
    <button onclick="scExport('svg')">SVG</button><button class="pri" onclick="scExport('png')">PNG</button></div>
@@ -7726,14 +7752,24 @@ window.addEventListener('DOMContentLoaded', () => {
    <div id="prDoc"><h4>Belge</h4><div class="row"><label>G<input type="number" id="dW"></label><label>Y<input type="number" id="dH"></label></div><div class="row"><label>Zemin<input type="color" id="dBg"></label></div><p class="mut">Bir nesne seçin veya soldaki araçlarla çizin. Kütüphane sekmesinden hazır ikon ve sahneler eklenir (sürükle-bırak çalışır).</p></div>
    <div id="prObj" style="display:none">
     <h4>Dönüşüm</h4><div class="row"><label>X<input type="number" data-f="x"></label><label>Y<input type="number" data-f="y"></label></div>
-    <div class="row"><label>G<input type="number" data-f="w"></label><label>Y<input type="number" data-f="h"></label></div><div class="row"><label>Açı°<input type="number" data-f="r"></label></div>
+    <div class="row"><label>G<input type="number" data-f="w"></label><label>Y<input type="number" data-f="h"></label></div>
+    <div class="row"><label>Açı°<input type="number" data-f="r"></label><button type="button" onclick="scFlip('x')" title="Yatay Çevir">⇄</button><button type="button" onclick="scFlip('y')" title="Dikey Çevir">⇅</button></div>
     <div id="secF"><h4>Dolgu</h4><div class="row"><input type="color" data-f="fill"><label class="ck"><input type="checkbox" data-f="nofill">Yok</label></div>
      <div class="row" id="gRow"><select data-f="gmode" id="gm"><option value="solid">Düz renk</option><option value="lin">Doğrusal gradyan</option></select></div>
      <div class="row" id="gRow2" style="display:none"><input type="color" data-f="gb" id="gb"><label>Açı°<input type="number" data-f="gang" id="gang"></label></div></div>
     <div id="secS"><h4>Çizgi</h4><div class="row"><input type="color" data-f="stroke"><label class="ck"><input type="checkbox" data-f="nostroke">Yok</label><label class="ck"><input type="checkbox" data-f="dash">Kesikli</label><label>Kalınlık<input type="number" min="0" step=".5" data-f="sw"></label></div></div>
-    <div id="secE"><h4>Çizgi ucu & Eğim</h4><div class="row"><select data-f="end"><option value="arrow">Ok</option><option value="bar">Çubuk (inhibisyon)</option><option value="none">Yok</option></select></div><div class="row"><label>Eğim<input type="range" min="-220" max="220" step="2" data-f="bend"></label></div></div>
+    <div id="secE"><h4>Çizgi ucu &amp; Eğim</h4><div class="row"><select data-f="end"><option value="arrow">Tek Ok (→)</option><option value="both">Çift Ok (↔)</option><option value="bar">Çubuk (inhibisyon)</option><option value="none">Yok</option></select></div><div class="row"><label>Eğim<input type="range" min="-220" max="220" step="2" data-f="bend"></label></div></div>
     <div id="secR"><h4>Köşe yarıçapı</h4><input type="range" min="0" max="60" data-f="rad"></div>
-    <div id="secT"><h4>Metin</h4><input type="text" id="tTxt" data-f="text" placeholder="Çok satır: \n · Alt/üst: Fe_3O_4, ^1O_2"><div class="row"><label>Boyut<input type="number" min="6" data-f="fs"></label><label class="ck"><input type="checkbox" data-f="italic">İtalik</label><label class="ck"><input type="checkbox" data-f="normalw">İnce</label></div></div>
+    <div id="secPoly" style="display:none"><h4>Çokgen Şekli</h4><div class="row"><select data-f="sides"><option value="3">Üçgen</option><option value="4">Baklava</option><option value="5">Beşgen</option><option value="6">Altıgen</option><option value="8">Sekizgen</option><option value="star">Yıldız</option></select></div></div>
+    <div id="secT"><h4>Metin</h4>
+      <textarea id="tTxt" data-f="text" rows="3" placeholder="Metin yazın (Alt/üst: Fe_3O_4, ^1O_2)"></textarea>
+      <div class="symbar">
+        <button type="button" onclick="scInsSym('α')">α</button><button type="button" onclick="scInsSym('β')">β</button><button type="button" onclick="scInsSym('γ')">γ</button><button type="button" onclick="scInsSym('μ')">μ</button><button type="button" onclick="scInsSym('°')">°</button><button type="button" onclick="scInsSym('±')">±</button><button type="button" onclick="scInsSym('→')">→</button><button type="button" onclick="scInsSym('⇄')">⇄</button><button type="button" onclick="scInsSym('_2')">₂</button><button type="button" onclick="scInsSym('^{2+}')">²⁺</button>
+      </div>
+      <div class="row"><select data-f="ff"><option value="Inter,Arial,sans-serif">Inter (Sans)</option><option value="Arial,sans-serif">Arial</option><option value="Georgia,serif">Georgia (Serif)</option><option value="'Times New Roman',serif">Times New Roman</option><option value="'JetBrains Mono',monospace">Monospace</option></select><select data-f="align" style="max-width:78px"><option value="middle">Orta</option><option value="start">Sol</option><option value="end">Sağ</option></select></div>
+      <div class="row"><label>Boyut<input type="number" min="6" data-f="fs"></label><label class="ck"><input type="checkbox" data-f="italic">İtalik</label><label class="ck"><input type="checkbox" data-f="normalw">İnce</label></div>
+      <div class="row"><label class="ck"><input type="checkbox" data-f="bgbox">Etiket kutusu</label><input type="color" data-f="bgcol" value="#ffffff" title="Etiket kutu rengi"></div>
+    </div>
     <h4>Opaklık</h4><input type="range" min="0" max="1" step=".01" data-f="op">
    </div></div>
   <div id="tly" class="tp" hidden></div>
@@ -7775,7 +7811,7 @@ window.addEventListener('DOMContentLoaded', () => {
     <div style="flex:1;min-width:0;padding:10px;display:flex;flex-direction:column;gap:6px">
       <iframe id="bioArtFrame" src="about:blank" style="flex:1;width:100%;height:100%;border:1px solid #334155;border-radius:10px;background:#fff" referrerpolicy="no-referrer"></iframe>
       <div style="font-size:10.5px;opacity:.65;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
-        <span>İpucu: Beğendiğin görseli <b>SVG</b> veya <b>PNG</b> indirip sağdaki kutuya sürükle, ya da görsele sağ tıklayıp <b>Resmi Kopyala → Ctrl+V</b> yap.</span>
+        <span>İpucu: Beğendiğin görsele sağ tıklayıp <b>Resmi Kopyala</b> de, ardından sağdaki <b>Kopyalanan Görseli Ekle</b> butonuna tıkla veya <b>Ctrl+V</b> yap.</span>
         <span>Çerçeve açılmazsa üstteki <b>↗ Tarayıcıda Aç</b> butonunu kullanabilirsin.</span>
       </div>
     </div>
@@ -7784,15 +7820,12 @@ window.addEventListener('DOMContentLoaded', () => {
     <div style="width:270px;flex-shrink:0;border-left:1px solid #334155;background:#162033;display:flex;flex-direction:column;padding:10px;gap:10px;overflow-y:auto">
       <div id="bioTabDropZone"
         onclick="if(event.target===this||event.target.dataset.pasteArea)bioTabPasteFromClipboard()"
-        ondragover="event.preventDefault();event.stopPropagation();this.style.borderColor='#38bdf8';this.style.background='rgba(56,189,248,.18)'"
-        ondragleave="event.stopPropagation();this.style.borderColor='rgba(56,189,248,.4)';this.style.background='rgba(14,165,233,.08)'"
-        ondrop="bioTabHandleDrop(event)"
-        style="padding:14px 10px;border-radius:11px;border:1.5px dashed rgba(56,189,248,.4);background:rgba(14,165,233,.08);text-align:center;display:flex;flex-direction:column;gap:8px;transition:all .15s;cursor:pointer">
-        <div data-paste-area="1" style="font-size:20px;line-height:1">⬇</div>
-        <div data-paste-area="1" style="font-size:12px;font-weight:700;color:#e0f2fe">Görseli Sürükle veya Tıkla-Yapıştır</div>
-        <div data-paste-area="1" style="font-size:10.5px;opacity:.78;line-height:1.35">Soldaki şekli buraya sürükle, ya da <b>Resmi Kopyala</b> yapıp buraya tıkla / <b>Ctrl+V</b></div>
+        style="padding:14px 10px;border-radius:11px;border:1.5px solid rgba(56,189,248,.32);background:rgba(14,165,233,.08);text-align:center;display:flex;flex-direction:column;gap:8px;transition:all .15s;cursor:pointer">
+        <div data-paste-area="1" style="font-size:20px;line-height:1">📋</div>
+        <div data-paste-area="1" style="font-size:12px;font-weight:700;color:#e0f2fe">Kopyalanan Görseli Ekle</div>
+        <div data-paste-area="1" style="font-size:10.5px;opacity:.78;line-height:1.35">BioArt'ta görsele <b>sağ tık → Resmi Kopyala</b> yap, ardından buraya tıkla veya <b>Ctrl+V</b> bas</div>
         <div style="display:flex;flex-direction:column;gap:5px;margin-top:2px">
-          <button type="button" onclick="event.stopPropagation();bioTabPasteFromClipboard()" style="width:100%;padding:7px 8px;background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600;font-size:11.5px">📋 Kopyalanan Görseli Ekle (Ctrl+V)</button>
+          <button type="button" onclick="event.stopPropagation();bioTabPasteFromClipboard()" style="width:100%;padding:7px 8px;background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600;font-size:11.5px">📋 Panodan Ekle (Ctrl+V)</button>
           <button type="button" onclick="event.stopPropagation();$('bioArtFileInp').click()" style="width:100%;padding:6px 8px;background:#10b981;border-color:#10b981;color:#fff;font-weight:600;font-size:11px">📂 Dosya Seç (SVG / PNG)</button>
         </div>
         <label onclick="event.stopPropagation()" style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:10.5px;opacity:.85;cursor:pointer;user-select:none;margin-top:2px">
@@ -8024,17 +8057,33 @@ const cur=()=>items.filter(i=>sel.has(i.id)),one=()=>{const c=cur();return c.len
 function pathD(it){const P=it.pts,H=it.hs||[];if(!P.length)return'';let d=`M${P[0]}`;const sg=(a,b)=>{const ho=H[a]&&H[a].o,hi=H[b]&&H[b].i;if(!ho&&!hi)return`L${P[b]}`;const o=ho||[0,0],i=hi||[0,0];return`C${P[a][0]+o[0]},${P[a][1]+o[1]} ${P[b][0]+i[0]},${P[b][1]+i[1]} ${P[b]}`;};
  for(let k=1;k<P.length;k++)d+=sg(k-1,k);if(it.closed&&P.length>1)d+=sg(P.length-1,0)+'Z';return d;}
 function el(it){if(!it.grad||it.type=='icon'||it.type=='raw'||it.type=='line')return el0(it);return`<defs><linearGradient id="g${it.id}" x1="0" y1="0" x2="1" y2="0" gradientTransform="rotate(${it.grad.ang} .5 .5)"><stop offset="0" stop-color="${it.fill}"/><stop offset="1" stop-color="${it.grad.b}"/></linearGradient></defs>`+el0({...it,fill:`url(#g${it.id})`});}
-function el0(it){const T=`translate(${it.x} ${it.y}) rotate(${it.r})`,op=it.op<1?` opacity="${it.op}"`:'',F=it.fill||'none',da=it.dash?` stroke-dasharray="${(it.sw||2)*2.6} ${(it.sw||2)*1.8}"`:'',S=it.stroke&&it.stroke!='none'?` stroke="${it.stroke}" stroke-width="${it.sw}" stroke-linejoin="round"${da}`:'';
+function polyPts(sides,w,h){
+ const rx=w/2,ry=h/2,pts=[];
+ if(sides=='star'){
+  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,k=i%2?.44:1;pts.push(`${(rx*k*Math.cos(a)).toFixed(1)},${(ry*k*Math.sin(a)).toFixed(1)}`);}
+  return pts.join(' ');
+ }
+ const n=Math.max(3,parseInt(sides,10)||3);
+ for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n;pts.push(`${(rx*Math.cos(a)).toFixed(1)},${(ry*Math.sin(a)).toFixed(1)}`);}
+ return pts.join(' ');
+}
+function el0(it){const fl=(it.fx||it.fy)?` scale(${it.fx?-1:1} ${it.fy?-1:1})`:'',T=`translate(${it.x} ${it.y}) rotate(${it.r})${fl}`,op=it.op<1?` opacity="${it.op}"`:'',F=it.fill||'none',da=it.dash?` stroke-dasharray="${(it.sw||2)*2.6} ${(it.sw||2)*1.8}"`:'',S=it.stroke&&it.stroke!='none'?` stroke="${it.stroke}" stroke-width="${it.sw}" stroke-linejoin="round"${da}`:'';
  switch(it.type){
  case'rect':return`<rect x="${-it.w/2}" y="${-it.h/2}" width="${it.w}" height="${it.h}" rx="${it.rad}" fill="${F}"${S}${op} transform="${T}"/>`;
  case'ellipse':return`<ellipse rx="${it.w/2}" ry="${it.h/2}" fill="${F}"${S}${op} transform="${T}"/>`;
- case'text':{const ls=String(it.text||'').split(/\r?\n|\\n/),fw=it.normalw?'400':'600',fsy=it.italic?' font-style="italic"':'';if(ls.length<=1)return`<text transform="${T}" text-anchor="middle" dominant-baseline="central" font-family="Inter,Arial,sans-serif" font-size="${it.fs}" font-weight="${fw}"${fsy} fill="${F}"${op}>${fmtRich(ls[0]||'')}</text>`;const lh=it.fs*1.28,y0=-((ls.length-1)*lh)/2;return`<text transform="${T}" text-anchor="middle" dominant-baseline="central" font-family="Inter,Arial,sans-serif" font-size="${it.fs}" font-weight="${fw}"${fsy} fill="${F}"${op}>${ls.map((l,i)=>`<tspan x="0" y="${(y0+i*lh).toFixed(1)}">${fmtRich(l)}</tspan>`).join('')}</text>`;}
- case'line':{const[a,b]=it.pts,bend=it.bend||0,cp=lineCtrl(it),g=bend?Math.atan2(b[1]-cp[1],b[0]-cp[0]):Math.atan2(b[1]-a[1],b[0]-a[0]),hs=it.sw*3+8,c=Math.cos(g),s=Math.sin(g),e=it.end=='arrow'?hs*.6:0,be=[b[0]-c*e,b[1]-s*e];
+ case'poly':return`<polygon points="${polyPts(it.sides||3,it.w,it.h)}" fill="${F}"${S}${op} transform="${T}"/>`;
+ case'text':{const ls=String(it.text||'').split(/\r?\n|\\n/),fw=it.normalw?'400':'600',fsy=it.italic?' font-style="italic"':'',ff=it.ff||'Inter,Arial,sans-serif',al=it.align||'middle',tx=al=='start'?(-it.w/2+4):al=='end'?(it.w/2-4):0;
+  const pill=it.bgbox?`<rect x="${(-it.w/2-10).toFixed(1)}" y="${(-it.h/2-5).toFixed(1)}" width="${(it.w+20).toFixed(1)}" height="${(it.h+10).toFixed(1)}" rx="7" fill="${it.bgcol||'#ffffff'}" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="1.2"/>`:'';
+  const body=ls.length<=1?`<text x="${tx.toFixed(1)}" text-anchor="${al}" dominant-baseline="central" font-family="${ff}" font-size="${it.fs}" font-weight="${fw}"${fsy} fill="${F}">${fmtRich(ls[0]||'')}</text>`:(()=>{const lh=it.fs*1.28,y0=-((ls.length-1)*lh)/2;return`<text text-anchor="${al}" dominant-baseline="central" font-family="${ff}" font-size="${it.fs}" font-weight="${fw}"${fsy} fill="${F}">${ls.map((l,i)=>`<tspan x="${tx.toFixed(1)}" y="${(y0+i*lh).toFixed(1)}">${fmtRich(l)}</tspan>`).join('')}</text>`;})();
+  return`<g transform="${T}"${op}>${pill}${body}</g>`;}
+ case'line':{const[a,b]=it.pts,bend=it.bend||0,cp=lineCtrl(it),g=bend?Math.atan2(b[1]-cp[1],b[0]-cp[0]):Math.atan2(b[1]-a[1],b[0]-a[0]),g0=bend?Math.atan2(a[1]-cp[1],a[0]-cp[0]):Math.atan2(a[1]-b[1],a[0]-b[0]),hs=it.sw*3+8,c=Math.cos(g),s=Math.sin(g),e=(it.end=='arrow'||it.end=='both')?hs*.6:0,e0=it.end=='both'?hs*.6:0,be=[b[0]-c*e,b[1]-s*e],ae=[a[0]-Math.cos(g0)*e0,a[1]-Math.sin(g0)*e0];
   const hx=n=>[b[0]-hs*Math.cos(g+n),b[1]-hs*Math.sin(g+n)];
-  const head=it.end=='arrow'?`<polygon points="${b} ${hx(.45)} ${hx(-.45)}" fill="${it.stroke}"/>`:it.end=='bar'?`<line x1="${b[0]-s*hs*.7}" y1="${b[1]+c*hs*.7}" x2="${b[0]+s*hs*.7}" y2="${b[1]-c*hs*.7}" stroke="${it.stroke}" stroke-width="${it.sw*1.5}" stroke-linecap="round"/>`:'';
-  const body=bend?`<path d="M${a[0]},${a[1]} Q${cp[0].toFixed(1)},${cp[1].toFixed(1)} ${be[0].toFixed(1)},${be[1].toFixed(1)}" fill="none" stroke="${it.stroke}" stroke-width="${it.sw}" stroke-linecap="round"${da}/><path d="M${a[0]},${a[1]} Q${cp[0].toFixed(1)},${cp[1].toFixed(1)} ${b[0]},${b[1]}" fill="none" stroke="transparent" stroke-width="14"/>`:`<line x1="${a[0]}" y1="${a[1]}" x2="${be[0]}" y2="${be[1]}" stroke="${it.stroke}" stroke-width="${it.sw}" stroke-linecap="round"${da}/><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="transparent" stroke-width="14"/>`;
-  return`<g${op}>${body}${head}</g>`;}
- case'path':return`<path d="${pathD(it)}" fill="${it.closed?F:'none'}"${S||` stroke="#000"${da}`}${op} stroke-linecap="round"/>`;
+  const hx0=n=>[a[0]-hs*Math.cos(g0+n),a[1]-hs*Math.sin(g0+n)];
+  const headB=(it.end=='arrow'||it.end=='both')?`<polygon points="${b} ${hx(.45)} ${hx(-.45)}" fill="${it.stroke}"/>`:it.end=='bar'?`<line x1="${b[0]-s*hs*.7}" y1="${b[1]+c*hs*.7}" x2="${b[0]+s*hs*.7}" y2="${b[1]-c*hs*.7}" stroke="${it.stroke}" stroke-width="${it.sw*1.5}" stroke-linecap="round"/>`:'';
+  const headA=it.end=='both'?`<polygon points="${a} ${hx0(.45)} ${hx0(-.45)}" fill="${it.stroke}"/>`:'';
+  const body=bend?`<path d="M${ae[0].toFixed(1)},${ae[1].toFixed(1)} Q${cp[0].toFixed(1)},${cp[1].toFixed(1)} ${be[0].toFixed(1)},${be[1].toFixed(1)}" fill="none" stroke="${it.stroke}" stroke-width="${it.sw}" stroke-linecap="round"${da}/><path d="M${a[0]},${a[1]} Q${cp[0].toFixed(1)},${cp[1].toFixed(1)} ${b[0]},${b[1]}" fill="none" stroke="transparent" stroke-width="14"/>`:`<line x1="${ae[0].toFixed(1)}" y1="${ae[1].toFixed(1)}" x2="${be[0].toFixed(1)}" y2="${be[1].toFixed(1)}" stroke="${it.stroke}" stroke-width="${it.sw}" stroke-linecap="round"${da}/><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="transparent" stroke-width="14"/>`;
+  return`<g${op}>${body}${headB}${headA}</g>`;}
+ case'path':return`<path d="${pathD(it)}" fill="${it.closed?F:'none'}"${S||` stroke="#000"${da}`}${op} stroke-linecap="round" stroke-linejoin="round"/>`;
  case'raw':return`<g transform="${T} scale(${it.w/it.rw} ${it.h/it.rh})"${op}>${it.raw}</g>`;
  default:return`<g transform="${T} scale(${it.w/100} ${it.h/100})" style="color:${it.fill}"${op}><rect x="-50" y="-50" width="100" height="100" fill="transparent"/>${ICON[it.k]}</g>`;}}
 const HN={tl:'nwse',br:'nwse',tr:'nesw',bl:'nesw',t:'ns',b:'ns',l:'ew',r:'ew'};
@@ -8050,17 +8099,27 @@ function overlay(){const z=1/cam.z,hs=9*z,B='#2f80ed',c=cur(),o=one();let s='<g 
  if(o&&o.pts){o.pts.forEach((p,i)=>s+=`<circle data-h="p${i}" pointer-events="all" cx="${p[0]}" cy="${p[1]}" r="${5*z}" fill="#fff" stroke="${B}" stroke-width="${1.5*z}" style="cursor:move"/>`);if(o.type=='line'){const m=lineMid(o);s+=`<circle data-h="bend" pointer-events="all" cx="${m[0].toFixed(1)}" cy="${m[1].toFixed(1)}" r="${5*z}" fill="#f59e0b" stroke="#fff" stroke-width="${1.5*z}" style="cursor:grab"/>`;}}
  else if(o&&!o.lock&&!o.hide){s+=`<g transform="translate(${o.x} ${o.y}) rotate(${o.r})">`+[['tl',-1,-1],['t',0,-1],['tr',1,-1],['r',1,0],['br',1,1],['b',0,1],['bl',-1,1],['l',-1,0]].map(([n,a,b])=>`<rect data-h="${n}" pointer-events="all" x="${a*o.w/2-hs/2}" y="${b*o.h/2-hs/2}" width="${hs}" height="${hs}" fill="#fff" stroke="${B}" stroke-width="${1.5*z}" style="cursor:${HN[n]}-resize"/>`).join('')+`<line pointer-events="none" x1="0" y1="${-o.h/2}" x2="0" y2="${-o.h/2-26*z}" stroke="${B}" stroke-width="${z}"/><circle data-h="rot" pointer-events="all" cx="0" cy="${-o.h/2-26*z}" r="${5.5*z}" fill="#fff" stroke="${B}" stroke-width="${1.5*z}" style="cursor:grab"/></g>`;}
  return s;}
+let scShowGrid=false;
+window.scToggleGrid=()=>{scShowGrid=!scShowGrid;const b=$('scGridBtn');if(b)b.classList.toggle('act',scShowGrid);draw();};
+window.scSetDocSize=()=>{const w=Math.max(200,Math.min(4000,+$('tbDocW').value||doc.w)),h=Math.max(200,Math.min(4000,+$('tbDocH').value||doc.h));doc.w=w;doc.h=h;$('dW').value=w;$('dH').value=h;commit();scFit();};
+window.scApplyCanvasPreset=v=>{if(!v)return;const[w,h]=v.split('x').map(Number);if(w>0&&h>0){doc.w=w;doc.h=h;$('tbDocW').value=w;$('tbDocH').value=h;$('dW').value=w;$('dH').value=h;commit();scFit();}};
+window.scFlip=ax=>{const c=cur();if(!c.length)return;c.forEach(it=>{if(ax=='x')it.fx=!it.fx;else it.fy=!it.fy;});commit();};
+window.scInsSym=sym=>{const ta=$('tTxt');if(!ta)return;const s=ta.selectionStart??ta.value.length,e=ta.selectionEnd??ta.value.length;ta.value=ta.value.slice(0,s)+sym+ta.value.slice(e);ta.focus();ta.selectionStart=ta.selectionEnd=s+sym.length;ta.dispatchEvent(new Event('input',{bubbles:true}));commit();};
 function draw(){const W=svg.clientWidth||900,H=svg.clientHeight||600;svg.setAttribute('viewBox',`${cam.x} ${cam.y} ${W/cam.z} ${H/cam.z}`);
- let s=`<rect x="6" y="8" width="${doc.w}" height="${doc.h}" fill="#000" opacity=".4"/><rect width="${doc.w}" height="${doc.h}" fill="${doc.bg}"/>`;
+ if($('tbDocW')&&document.activeElement!==$('tbDocW'))$('tbDocW').value=doc.w;
+ if($('tbDocH')&&document.activeElement!==$('tbDocH'))$('tbDocH').value=doc.h;
+ let gridSvg='';
+ if(scShowGrid){gridSvg=`<defs><pattern id="scGridPat" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M 25 0 L 0 0 0 25" fill="none" stroke="rgba(148,163,184,0.32)" stroke-width="0.8"/></pattern></defs><rect width="${doc.w}" height="${doc.h}" fill="url(#scGridPat)" pointer-events="none"/>`;}
+ let s=`<rect x="6" y="8" width="${doc.w}" height="${doc.h}" fill="#000" opacity=".4"/><rect width="${doc.w}" height="${doc.h}" fill="${doc.bg}"/>${gridSvg}`;
  items.forEach(it=>{if(!it.hide)s+=`<g class="it" data-id="${it.id}"${it.lock?' pointer-events="none"':''}>${el(it)}</g>`;});
  svg.innerHTML=s+overlay();$('zPct').textContent=Math.round(cam.z*100)+'%';}
 function fillPanel(){const c=cur(),it=c[0];$('prDoc').style.display=c.length?'none':'';$('prObj').style.display=c.length?'':'none';
  if(!it){$('dW').value=doc.w;$('dH').value=doc.h;$('dBg').value=doc.bg;return;}
  const has=t=>c.some(i=>i.type==t),isL=c.every(i=>i.type=='line'||(i.type=='path'&&!i.closed)),isI=c.every(i=>i.type=='icon'||i.type=='raw');
  document.querySelectorAll('#prObj [data-f]').forEach(inp=>{const f=inp.dataset.f;if(document.activeElement===inp)return;
-  if(inp.type=='checkbox')inp.checked=f=='nofill'?(!it.fill||it.fill=='none'):f=='dash'?!!it.dash:f=='italic'?!!it.italic:f=='normalw'?!!it.normalw:(!it.stroke||it.stroke=='none');
-  else if(f=='fill'||f=='stroke')inp.value=/^#[0-9a-f]{6}$/i.test(it[f])?it[f]:'#000000';else if(f=='bend')inp.value=it.bend||0;else inp.value=typeof it[f]=='number'?+it[f].toFixed(2):(it[f]??'');});
- $('secF').style.display=isL||it.type=='raw'?'none':'';$('gRow').style.display=isI?'none':'';$('gm').value=it.grad?'lin':'solid';$('gRow2').style.display=it.grad&&!isI?'':'none';if(it.grad){if(document.activeElement!==$('gb'))$('gb').value=it.grad.b;if(document.activeElement!==$('gang'))$('gang').value=it.grad.ang;}$('secS').style.display=isI?'none':'';$('secE').style.display=has('line')?'':'none';$('secR').style.display=has('rect')?'':'none';$('secT').style.display=has('text')?'':'none';}
+  if(inp.type=='checkbox')inp.checked=f=='nofill'?(!it.fill||it.fill=='none'):f=='dash'?!!it.dash:f=='italic'?!!it.italic:f=='normalw'?!!it.normalw:f=='bgbox'?!!it.bgbox:(!it.stroke||it.stroke=='none');
+  else if(f=='fill'||f=='stroke'||f=='bgcol')inp.value=/^#[0-9a-f]{6}$/i.test(it[f])?it[f]:(f=='bgcol'?'#ffffff':'#000000');else if(f=='bend')inp.value=it.bend||0;else if(f=='sides')inp.value=String(it.sides||3);else if(f=='ff')inp.value=it.ff||'Inter,Arial,sans-serif';else if(f=='align')inp.value=it.align||'middle';else inp.value=typeof it[f]=='number'?+it[f].toFixed(2):(it[f]??'');});
+ $('secF').style.display=isL||it.type=='raw'?'none':'';$('gRow').style.display=isI?'none':'';$('gm').value=it.grad?'lin':'solid';$('gRow2').style.display=it.grad&&!isI?'':'none';if(it.grad){if(document.activeElement!==$('gb'))$('gb').value=it.grad.b;if(document.activeElement!==$('gang'))$('gang').value=it.grad.ang;}$('secS').style.display=isI?'none':'';$('secE').style.display=has('line')?'':'none';$('secR').style.display=has('rect')?'':'none';if($('secPoly'))$('secPoly').style.display=has('poly')?'':'none';$('secT').style.display=has('text')?'':'none';}
 function layers(){$('tly').innerHTML=[...items].reverse().map(it=>`<div class="ly${sel.has(it.id)?' on':''}" data-id="${it.id}"><span data-a="hide" title="Göster/gizle">${it.hide?'○':'●'}</span><span data-a="lock" title="Kilitle">${it.lock?'🔒':'🔓'}</span><b>${esc(it.type=='text'?it.text||'Metin':nameOf(it))}</b>${it.gid?'<em>grup</em>':''}</div>`).join('')||'<p class="mut">Katman yok.</p>';}
 function refresh(){draw();fillPanel();layers();}
 function commit(){hist=hist.slice(0,hi+1);hist.push(JSON.stringify({items,uid,doc}));if(hist.length>120)hist.shift();hi=hist.length-1;try{localStorage.setItem('ols_scheme',hist[hi]);}catch(e){}refresh();}
@@ -8069,8 +8128,8 @@ window.scUndo=()=>{if(hi>0){hi--;loadJ(hist[hi]);refresh();}};window.scRedo=()=>
 function pickIds(id,add){const it=items.find(i=>i.id==id),ids=it.gid?items.filter(i=>i.gid==it.gid).map(i=>i.id):[id];if(!add)sel=new Set(ids);else if(ids.every(i=>sel.has(i)))ids.forEach(i=>sel.delete(i));else ids.forEach(i=>sel.add(i));}
 const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y];};
 function setTool(t){if(pen&&t!='p')penEnd(0,1);tool=t;document.querySelectorAll('#tl button').forEach(b=>b.classList.toggle('act',b.dataset.t==t));svg.style.cursor=t=='v'?'default':t=='h'?'grab':'crosshair';
- $('hint').textContent={v:'Seç: tıkla / sürükle · Shift: çoklu · Alt: yapışmayı kapat · Ok tuşları: ince taşıma',h:'Kaydır: sürükle',r:'Dikdörtgen: sürükle · Shift: kare',e:'Elips: sürükle · Shift: daire',l:'Çizgi/ok: sürükle · Shift: 15° açı',p:'Kalem: tıkla = köşe, tıkla+sürükle = eğri · ilk noktaya tıkla = kapat · çift tık/Enter = bitir · düğüme çift tık = köşe/yumuşak',t:'Metin: tuvale tıkla'}[t];}
-const TOOLS=[['v','Seç (V)','<path d="M5 3l12 7-5 1.5L10 17z"/>'],['h','Kaydır (H)','<path d="M6 10V5.5a1.5 1.5 0 013 0V10m0-5a1.5 1.5 0 013 0v5m0-3.5a1.5 1.5 0 013 0V12a6 6 0 01-6 6 5 5 0 01-4-2l-3-4a1.5 1.5 0 012-2l2 2"/>'],['r','Dikdörtgen (R)','<rect x="3" y="5" width="14" height="10" rx="1"/>'],['e','Elips (E)','<ellipse cx="10" cy="10" rx="7" ry="5.5"/>'],['l','Çizgi / Ok (L)','<path d="M4 16L16 4M16 4h-5M16 4v5"/>'],['p','Kalem (P)','<path d="M3 17l2-6 8-8 4 4-8 8z"/>'],['t','Metin (T)','<path d="M5 5h10M10 5v11"/>']];
+ $('hint').textContent={v:'Seç: tıkla / sürükle · Shift: çoklu · Alt: yapışmayı kapat · Ok tuşları: ince taşıma',h:'Kaydır: sürükle',r:'Dikdörtgen: sürükle · Shift: kare',e:'Elips / Daire: sürükle · Shift: daire',u:'Çokgen (Üçgen/Altıgen/Yıldız): sürükle · Sağ panelden şekli değiştir',l:'Ok / Çizgi: sürükle · Shift: 15° açı',d:'Çift Yönlü Ok (↔): sürükle · Shift: 15° açı',p:'Kalem (Bézier): tıkla = köşe, sürükle = eğri · Enter = bitir',b:'Serbest Fırça: basılı tutup serbestçe çiz',t:'Metin: tuvale tıkla · Sağ panelden font, kutu ve sembol ekle'}[t]||'';}
+const TOOLS=[['v','Seç (V)','<path d="M5 3l12 7-5 1.5L10 17z"/>'],['h','Kaydır (H)','<path d="M6 10V5.5a1.5 1.5 0 013 0V10m0-5a1.5 1.5 0 013 0v5m0-3.5a1.5 1.5 0 013 0V12a6 6 0 01-6 6 5 5 0 01-4-2l-3-4a1.5 1.5 0 012-2l2 2"/>'],['r','Dikdörtgen (R)','<rect x="3" y="5" width="14" height="10" rx="1"/>'],['e','Elips / Daire (E)','<ellipse cx="10" cy="10" rx="7" ry="5.5"/>'],['u','Çokgen: Üçgen / Altıgen / Yıldız (U)','<polygon points="10,3 17,16 3,16"/>'],['l','Ok / Çizgi (L)','<path d="M4 16L16 4M16 4h-5M16 4v5"/>'],['d','Çift Yönlü Ok (D)','<path d="M4 10h12M7 7l-3 3 3 3M13 7l3 3-3 3"/>'],['p','Kalem / Bézier (P)','<path d="M3 17l2-6 8-8 4 4-8 8z"/>'],['b','Serbest Fırça (B)','<path d="M4 15c2-4 4-4 6 0s4 4 6-3"/>'],['t','Metin (T)','<path d="M5 5h10M10 5v11"/>']];
 $('tl').innerHTML=TOOLS.map(([k,t,p])=>`<button data-t="${k}" title="${t}"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${p}</svg></button>`).join('');
 $('tl').onclick=e=>{const b=e.target.closest('button');if(b)setTool(b.dataset.t);};
 function penEnd(close,cancel){if(pen&&!cancel&&pen.pts.length>=2){const it=base({type:'path',pts:pen.pts,hs:pen.hs,closed:!!close,fill:'#bfdbfe',stroke:'#1e40af',sw:3});sync(it);items.push(it);sel=new Set([it.id]);pen=null;setTool('v');commit();return;}pen=null;if(!cancel)draw();}
@@ -8086,7 +8145,8 @@ svg.addEventListener('pointerdown',e=>{if(e.target.closest&&document.activeEleme
  if(e.button!=0)return;
  if(tool=='p'){if(!pen)pen={pts:[],hs:[],cur:null};if(pen.pts.length>2&&Math.hypot(p[0]-pen.pts[0][0],p[1]-pen.pts[0][1])<9/cam.z){penEnd(1);return;}pen.pts.push(p);pen.hs.push(null);drag={m:'penh',i:pen.pts.length-1};svg.setPointerCapture(e.pointerId);draw();return;}
  if(tool=='t'){const it=base({type:'text',text:'Metin',x:p[0],y:p[1],fill:'#0f172a',fs:28});fitText(it);items.push(it);sel=new Set([it.id]);setTool('v');window._ft=1;commit();return;}
- if(tool=='r'||tool=='e'||tool=='l'){const it=base(tool=='l'?{type:'line',pts:[p,p],stroke:'#334155',sw:4,fill:'none',end:'arrow'}:{type:tool=='r'?'rect':'ellipse',x:p[0],y:p[1],w:1,h:1,fill:'#93c5fd',stroke:'#1d4ed8',sw:2});items.push(it);sel=new Set([it.id]);drag={m:'create',it,p0:p};svg.setPointerCapture(e.pointerId);return;}
+ if(tool=='b'){const it=base({type:'path',pts:[p],hs:[null],closed:false,fill:'none',stroke:'#2563eb',sw:3.5});sync(it);items.push(it);sel=new Set([it.id]);drag={m:'brush',it,moved:0};svg.setPointerCapture(e.pointerId);return;}
+ if(tool=='r'||tool=='e'||tool=='u'||tool=='l'||tool=='d'){const it=base((tool=='l'||tool=='d')?{type:'line',pts:[p,p],stroke:'#334155',sw:4,fill:'none',end:tool=='d'?'both':'arrow'}:tool=='u'?{type:'poly',sides:3,x:p[0],y:p[1],w:1,h:1,fill:'#a7f3d0',stroke:'#047857',sw:2}:{type:tool=='r'?'rect':'ellipse',x:p[0],y:p[1],w:1,h:1,fill:'#93c5fd',stroke:'#1d4ed8',sw:2});items.push(it);sel=new Set([it.id]);drag={m:'create',it,p0:p};svg.setPointerCapture(e.pointerId);return;}
  const h=e.target.closest('[data-h]'),g=e.target.closest('.it');
  if(h){const n=h.dataset.h;if(n.startsWith('m:')){const c=cur(),b=ubb(c);drag={m:n=='m:rot'?'mrot':'msize',n:n.slice(2),o:c.map(i=>({it:i,s:JSON.parse(JSON.stringify(i))})),b,a0:Math.atan2(p[1]-(b[1]+b[3])/2,p[0]-(b[0]+b[2])/2)*180/Math.PI+90,moved:0};svg.setPointerCapture(e.pointerId);return;}
   const it=one();drag={m:n=='rot'?'rot':n=='bend'?'bend':/^p\d+$/.test(n)?'pt':/^h[io]\d+$/.test(n)?'hd':'size',it,o:JSON.parse(JSON.stringify(it)),n,moved:0};svg.setPointerCapture(e.pointerId);return;}
@@ -8106,6 +8166,7 @@ svg.addEventListener('pointermove',e=>{const p=pt(e);
  if(drag.m=='mrot'){const b=drag.b,cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;let da=Math.atan2(p[1]-cy,p[0]-cx)*180/Math.PI+90-drag.a0;if(e.shiftKey)da=Math.round(da/15)*15;
   drag.o.forEach(({it,s})=>{if(s.pts){it.pts=s.pts.map(q=>{const[u,v]=rot(q[0]-cx,q[1]-cy,da);return[cx+u,cy+v];});if(s.hs)it.hs=s.hs.map(h=>h&&{i:rot(h.i[0],h.i[1],da),o:rot(h.o[0],h.o[1],da)});sync(it);}else{const[u,v]=rot(s.x-cx,s.y-cy,da);it.x=cx+u;it.y=cy+v;it.r=s.r+da;}});drag.moved=1;draw();fillPanel();return;}
  const it=drag.it;
+ if(drag.m=='brush'){const last=it.pts[it.pts.length-1];if(!last||Math.hypot(p[0]-last[0],p[1]-last[1])>4/cam.z){it.pts.push(p);it.hs.push(null);sync(it);drag.moved=1;draw();}return;}
  if(drag.m=='create'){const q=drag.p0;if(it.type=='line'){let t=[...p];if(e.shiftKey){const a=Math.round(Math.atan2(p[1]-q[1],p[0]-q[0])/(Math.PI/12))*Math.PI/12,d=Math.hypot(p[0]-q[0],p[1]-q[1]);t=[q[0]+d*Math.cos(a),q[1]+d*Math.sin(a)];}it.pts=[q,t];sync(it);}
   else{let w=Math.abs(p[0]-q[0]),h=Math.abs(p[1]-q[1]);if(e.shiftKey)w=h=Math.max(w,h);it.w=Math.max(1,w);it.h=Math.max(1,h);it.x=q[0]+(p[0]<q[0]?-w/2:w/2);it.y=q[1]+(p[1]<q[1]?-h/2:h/2);}drag.moved=1;draw();fillPanel();return;}
  if(drag.m=='pt'){const i=+drag.n.slice(1);it.pts[i]=p;sync(it);drag.moved=1;draw();fillPanel();return;}
@@ -8118,6 +8179,7 @@ svg.addEventListener('pointermove',e=>{const p=pt(e);
   if(keep){const k=Math.max(w/o.w,h/o.h);w=o.w*k;h=o.h*k;cx=a[0]+dx*w/2;cy=a[1]+dy*h/2;}
   const[wx,wy]=rot(cx,cy,o.r);it.x=o.x+wx;it.y=o.y+wy;if(it.type=='text'){it.fs=Math.max(6,o.fs*h/o.h);fitText(it);it.x=o.x+wx;}else{it.w=w;it.h=h;}drag.moved=1;draw();fillPanel();}});
 svg.addEventListener('pointerup',e=>{if(window._ft){window._ft=0;setTimeout(()=>{$('tTxt').focus();$('tTxt').select();},0);}if(!drag)return;const d=drag;drag=null;guides=[];marq=null;setTool(tool);
+ if(d.m=='brush'){if(d.it.pts.length<2){items=items.filter(i=>i.id!==d.it.id);sel.clear();draw();return;}setTool('v');commit();return;}
  if(d.m=='create'){const it=d.it;if(!d.moved||(it.type!='line'&&it.w<4&&it.h<4)){if(it.type=='line')it.pts=[[d.p0[0],d.p0[1]],[d.p0[0]+120,d.p0[1]]];else{it.w=120;it.h=it.type=='rect'?80:90;it.x=d.p0[0]+60;it.y=d.p0[1]+it.h/2;}sync(it);}setTool('v');commit();return;}
  if(d.m=='pan'||d.m=='penh'){draw();return;}if(d.m=='marq'){refresh();return;}if(d.moved)commit();else refresh();});
 svg.addEventListener('dblclick',e=>{if(pen){pen.pts.pop();pen.hs.pop();penEnd(0);return;}
@@ -8833,7 +8895,7 @@ document.addEventListener('keydown',e=>{if(!$('stu').classList.contains('on')||!
  else if(k=='delete'||k=='backspace'){scDel();e.preventDefault();}else if(k=='escape'){if(pen)penEnd(0,1);sel.clear();setTool('v');refresh();}
  else if(k=='enter'&&pen)penEnd(0);
  else if(k.startsWith('arrow')&&sel.size){const d=e.shiftKey?10:1;cur().forEach(i=>mv(i,k=='arrowleft'?-d:k=='arrowright'?d:0,k=='arrowup'?-d:k=='arrowdown'?d:0));draw();fillPanel();clearTimeout(window._nt);window._nt=setTimeout(commit,300);e.preventDefault();}
- else if(!m&&'vhrelpt'.includes(k)&&k.length==1)setTool(k);});
+ else if(!m&&'vhreuldpbt'.includes(k)&&k.length==1)setTool(k);});
 document.addEventListener('keyup',e=>{if(e.code=='Space'){space=false;setTool(tool);}});
 window.studioMode=m=>{$('pS').classList.toggle('on',m=='schema');$('pC').classList.toggle('on',m=='chem');if($('pB'))$('pB').classList.toggle('on',m=='bioart');$('tbS').classList.toggle('act',m=='schema');$('tbC').classList.toggle('act',m=='chem');if($('tbB'))$('tbB').classList.toggle('act',m=='bioart');if(m=='bioart'){const fr=$('bioArtFrame');if(fr&&fr.src==='about:blank')fr.src='https://bioart.niaid.nih.gov/discover';}
  if(m=='chem'&&!lastChem){$('smi').value=EX.Aspirin;chemDraw();}if(m=='schema'){refresh();if(!fitted){fitted=1;scFit();}}};
