@@ -8047,7 +8047,139 @@ function zoomAt(p,f){const nz=Math.min(8,Math.max(.1,cam.z*f));cam.x=p[0]-(p[0]-
 window.scZoom=f=>{const W=svg.clientWidth,H=svg.clientHeight;zoomAt([cam.x+W/cam.z/2,cam.y+H/cam.z/2],f);};
 window.scFit=()=>{const W=svg.clientWidth||900,H=svg.clientHeight||600;cam.z=Math.min((W-100)/doc.w,(H-100)/doc.h);cam.x=doc.w/2-W/cam.z/2;cam.y=doc.h/2-H/cam.z/2;draw();};
 new ResizeObserver(()=>{if($('pS').classList.contains('on'))draw();}).observe(svg);
-svg.addEventListener('dragover',e=>e.preventDefault());svg.addEventListener('drop',e=>{e.preventDefault();const k=e.dataTransfer.getData('text/plain');if(ICON[k]){const p=pt(e);addIcon(k,p[0],p[1]);}});
+svg.addEventListener('dragover',e=>e.preventDefault());
+svg.addEventListener('drop',e=>{
+ e.preventDefault();
+ if(e.dataTransfer.files&&e.dataTransfer.files.length){
+  const p=pt(e);
+  [...e.dataTransfer.files].forEach((f,idx)=>importBioArtFile(f,p[0]+idx*24,p[1]+idx*24));
+  return;
+ }
+ const k=e.dataTransfer.getData('text/plain');
+ if(ICON[k]){const p=pt(e);addIcon(k,p[0],p[1]);}
+});
+
+// ===== NIH BioArt Source (bioart.niaid.nih.gov) Search + SVG/PNG Import + Paste =====
+const _bioImported=[];
+function addBioArtBoxToSidebar(){
+ const libEl=$('lib');
+ if(!libEl||$('bioArtBox'))return;
+ const box=document.createElement('div');
+ box.id='bioArtBox';
+ box.style.cssText='margin:0 0 8px;padding:8px;border-radius:8px;background:rgba(14,165,233,.10);border:1px solid rgba(56,189,248,.28);display:flex;flex-direction:column;gap:6px';
+ box.innerHTML=`
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:4px">
+   <span style="font-size:11px;font-weight:700;color:#7dd3fc">🧬 NIH BioArt (2000+ SVG)</span>
+   <a href="https://bioart.niaid.nih.gov/" target="_blank" rel="noopener" style="font-size:10px;color:#38bdf8;text-decoration:none">Siteyi Aç ↗</a>
+  </div>
+  <div style="display:flex;gap:4px">
+   <input id="bioArtQuery" type="text" placeholder="Ara: macrophage, mouse..." style="flex:1;min-width:0;padding:4px 6px;font-size:11px" onkeydown="if(event.key==='Enter')openBioArtSearch()"/>
+   <button type="button" onclick="openBioArtSearch()" style="padding:4px 7px;font-size:11px;white-space:nowrap">Ara ↗</button>
+  </div>
+  <div style="display:flex;gap:4px">
+   <button type="button" onclick="$('bioArtFileInp').click()" style="flex:1;padding:5px 6px;font-size:11px;font-weight:600;background:#0284c7;border-color:#0284c7;color:#fff">📂 SVG / PNG İçe Aktar</button>
+  </div>
+  <div style="font-size:10px;opacity:.72;line-height:1.35">İpucu: İndirdiğin <b>.svg/.png</b> dosyasını tuvale sürükle veya siteden <b>Resmi Kopyala → Ctrl+V</b> yap.</div>
+  <input id="bioArtFileInp" type="file" accept=".svg,.png,.jpg,.jpeg,.webp,image/*" multiple style="display:none"/>
+  <div id="bioArtSavedWrap" style="display:none">
+   <div style="font-size:10px;font-weight:700;opacity:.7;margin-bottom:4px">İçe Aktarılanlar</div>
+   <div id="bioArtSavedGrid" class="grid"></div>
+  </div>`;
+ libEl.parentNode.insertBefore(box,libEl);
+ $('bioArtFileInp').onchange=e=>{
+  const files=[...(e.target.files||[])];
+  const W=svg.clientWidth||900,H=svg.clientHeight||600,cx=cam.x+W/cam.z/2,cy=cam.y+H/cam.z/2;
+  files.forEach((f,idx)=>importBioArtFile(f,cx+idx*28,cy+idx*28));
+  e.target.value='';
+ };
+}
+
+window.openBioArtSearch=()=>{
+ const q=(($('bioArtQuery')||{}).value||'').trim();
+ const url=q?('https://bioart.niaid.nih.gov/discover?q='+encodeURIComponent(q)):'https://bioart.niaid.nih.gov/discover';
+ window.open(url,'_blank','noopener');
+};
+
+function placeBioRaw(raw,rw,rh,label,x,y){
+ const maxDim=240,k=Math.min(maxDim/Math.max(rw,rh,1),2.5);
+ const w=Math.max(24,rw*k),h=Math.max(24,rh*k);
+ const it=base({type:'raw',raw,rw,rh,w,h,x,y});
+ items.push(it);sel=new Set([it.id]);commit();
+ if(!_bioImported.some(b=>b.label===label&&b.raw===raw)){
+  _bioImported.push({raw,rw,rh,label});
+  renderBioImportedGrid();
+ }
+}
+
+function renderBioImportedGrid(){
+ const wrap=$('bioArtSavedWrap'),grid=$('bioArtSavedGrid');
+ if(!wrap||!grid)return;
+ wrap.style.display=_bioImported.length?'block':'none';
+ grid.innerHTML=_bioImported.map((b,idx)=>`<button type="button" title="${esc(b.label)} (ekle)" onclick="stampBioImported(${idx})"><svg viewBox="${-b.rw/2} ${-b.rh/2} ${b.rw} ${b.rh}">${b.raw}</svg></button>`).join('');
+}
+
+window.stampBioImported=idx=>{
+ const b=_bioImported[idx];if(!b)return;
+ const W=svg.clientWidth||900,H=svg.clientHeight||600;
+ placeBioRaw(b.raw,b.rw,b.rh,b.label,cam.x+W/cam.z/2,cam.y+H/cam.z/2);
+};
+
+function importBioArtFile(file,x,y){
+ if(!file)return;
+ const name=(file.name||'BioArt').replace(/\.[^/.]+$/,'');
+ if(/\.svg$/i.test(file.name)||file.type==='image/svg+xml'){
+  const fr=new FileReader();
+  fr.onload=()=>{
+   const txt=String(fr.result||'').replace(/<script[\s\S]*?<\/script>/gi,'');
+   const docSvg=new DOMParser().parseFromString(txt,'image/svg+xml').querySelector('svg');
+   if(!docSvg)return;
+   let vx=0,vy=0,vw=200,vh=200;
+   const vb=(docSvg.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
+   if(vb.length===4&&vb.every(Number.isFinite)&&vb[2]>0&&vb[3]>0){[vx,vy,vw,vh]=vb;}
+   else{
+    const aw=parseFloat(docSvg.getAttribute('width')),ah=parseFloat(docSvg.getAttribute('height'));
+    if(aw>0&&ah>0){vw=aw;vh=ah;}
+   }
+   const uidPfx='ba'+Date.now().toString(36)+Math.floor(Math.random()*999)+'_';
+   let inner=docSvg.innerHTML.replace(/\bid="([^"]+)"/g,`id="${uidPfx}$1"`).replace(/url\(#([^)]+)\)/g,`url(#${uidPfx}$1)`).replace(/href="#([^"]+)"/g,`href="#${uidPfx}$1"`);
+   const raw=`<svg x="${-vw/2}" y="${-vh/2}" width="${vw}" height="${vh}" viewBox="${vx} ${vy} ${vw} ${vh}" overflow="visible">${inner}</svg>`;
+   placeBioRaw(raw,vw,vh,name,x,y);
+  };
+  fr.readAsText(file);
+ }else if((file.type||'').startsWith('image/')){
+  const fr=new FileReader();
+  fr.onload=()=>{
+   const dataUrl=String(fr.result||'');
+   const img=new Image();
+   img.onload=()=>{
+    const iw=img.naturalWidth||240,ih=img.naturalHeight||240;
+    const raw=`<image href="${dataUrl}" x="${-iw/2}" y="${-ih/2}" width="${iw}" height="${ih}" preserveAspectRatio="none"/>`;
+    placeBioRaw(raw,iw,ih,name,x,y);
+   };
+   img.src=dataUrl;
+  };
+  fr.readAsDataURL(file);
+ }
+}
+
+document.addEventListener('paste',e=>{
+ const stu=$('stu'),ps=$('pS');
+ if(!stu||!stu.classList.contains('on')||!ps||!ps.classList.contains('on'))return;
+ const tag=(document.activeElement||{}).tagName||'';
+ if(tag==='INPUT'||tag==='TEXTAREA')return;
+ const itemsClip=[...(e.clipboardData?.items||[])];
+ const imgItem=itemsClip.find(i=>i.type&&i.type.startsWith('image/'));
+ if(imgItem){
+  const f=imgItem.getAsFile();
+  if(f){
+   e.preventDefault();
+   const W=svg.clientWidth||900,H=svg.clientHeight||600;
+   importBioArtFile(f,cam.x+W/cam.z/2,cam.y+H/cam.z/2);
+  }
+ }
+});
+
+addBioArtBoxToSidebar();
 $('lib').ondragstart=e=>{const b=e.target.closest('button');if(b)e.dataTransfer.setData('text/plain',b.dataset.k);};
 function addIcon(k,x,y){const it=base({type:'icon',k,fill:DEF[k],x,y,w:110,h:110});items.push(it);sel=new Set([it.id]);commit();}
 window._c2s=()=>{if(!lastChem)chemDraw();if(!lastChem)return;const k=Math.min(1.3,300/Math.max(lastChem.w,lastChem.h)),it=base({type:'raw',raw:lastChem.inner,rw:lastChem.w,rh:lastChem.h,w:lastChem.w*k,h:lastChem.h*k,x:doc.w/2,y:doc.h/2});items.push(it);sel=new Set([it.id]);studioMode('schema');commit();};
