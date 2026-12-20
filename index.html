@@ -13024,9 +13024,11 @@ document.addEventListener('pointerdown',function(e){
 
 
 <style>
-#hdrImgLabBtn{transition:background .16s ease,color .16s ease,box-shadow .18s ease}
+#hdrImgLabBtn,header nav button[onclick="openStudio('schema')"]{transition:background .16s ease,color .16s ease,box-shadow .18s ease}
 #hdrImgLabBtn:hover{background:rgba(16,185,129,.12)!important;color:#047857!important;box-shadow:0 0 12px -2px rgba(16,185,129,.32)!important}
 .dark #hdrImgLabBtn:hover{background:rgba(16,185,129,.18)!important;color:#34d399!important;box-shadow:0 0 14px -2px rgba(16,185,129,.42)!important}
+header nav button[onclick="openStudio('schema')"]:hover{background:rgba(37,99,235,.12)!important;box-shadow:0 0 12px -2px rgba(37,99,235,.32)!important}
+.dark header nav button[onclick="openStudio('schema')"]:hover{background:rgba(59,130,246,.18)!important;box-shadow:0 0 14px -2px rgba(59,130,246,.42)!important}
 </style>
 
 </body>
