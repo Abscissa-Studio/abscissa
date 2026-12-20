@@ -10182,7 +10182,10 @@ hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
 #imgLab button,#imgLab input,#imgLab select{font:inherit;background:#202736;border:1px solid #303b52;color:#e2e8f0;border-radius:7px;padding:4px 8px;cursor:pointer;transition:background .14s,border-color .14s,color .14s,transform .12s}
 #imgLab input[type=number],#imgLab input[type=text]{cursor:text}
 #imgLab input:focus,#imgLab select:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.22)}
-#imgLab button:hover{background:#2b3549;border-color:#475569;color:#fff}
+#imgLab button{transition:background .15s ease,border-color .15s ease,color .15s ease,transform .12s cubic-bezier(.16,1,.3,1),box-shadow .16s ease}
+#imgLab button:hover{background:#2b3549;border-color:#3b82f6;color:#fff;transform:translateY(-1px);box-shadow:0 4px 12px -4px rgba(37,99,235,.35)}
+#imgLab button:active{transform:scale(.95)!important;box-shadow:none!important}
+#imgLab .il-drop button:hover,#imgLab .il-menu>button:hover,#imgLab .il-roi-item button:hover{transform:none;box-shadow:none}
 #imgLab button.pri,#imgLab button.act{background:linear-gradient(135deg,#2563eb,#0284c7)!important;border-color:transparent!important;color:#fff!important;font-weight:600;box-shadow:0 3px 10px -3px rgba(37,99,235,.55)}
 #imgLab button.teal{background:linear-gradient(135deg,#0d9488,#0284c7)!important;border-color:transparent!important;color:#fff!important;font-weight:600;box-shadow:0 3px 10px -3px rgba(13,148,136,.55)}
 #imgLab .il-bar .il-rbtn{background:rgba(255,255,255,.04);border:1px solid rgba(148,163,184,.2);color:#cbd5e1;border-radius:8px;padding:4px 10px;font-size:11.5px;font-weight:600}
@@ -10485,6 +10488,19 @@ hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
           </div>
         </div>
 
+        <div id="ilPointBox" class="il-sec" style="border-color:rgba(250,204,21,.45);display:none">
+          <h4><span>🎯 Nokta Sayacı (Point Counter)</span></h4>
+          <div id="ilPointReadout" class="il-valbox" style="display:flex;align-items:baseline;justify-content:space-between">
+            <span style="font-size:18px;font-weight:800;color:#facc15" id="ilPointNum">0</span>
+            <span style="font-size:11px;opacity:.75" id="ilPointSub">Sol tık: ekle · Sağ tık: geri al</span>
+          </div>
+          <div class="il-row">
+            <button type="button" onclick="ilUndoPoint()" style="font-size:11px">↶ Geri Al</button>
+            <button type="button" onclick="ilResetPoints()" style="font-size:11px">Sıfırla</button>
+            <button type="button" class="pri" onclick="ilAddPointResult()" style="flex:1;font-size:11px">+ Tabloya Ekle</button>
+          </div>
+        </div>
+
         <div class="il-sec">
           <h4><span>📐 Ölçek Kalibrasyonu (Set Scale)</span></h4>
           <div class="il-row">
@@ -10628,6 +10644,10 @@ hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
             <button type="button" onclick="ilBinaryOp('close')">Close</button>
             <button type="button" onclick="ilBinaryOp('fillholes')">Fill Holes</button>
             <button type="button" class="teal" onclick="ilBinaryOp('watershed')">Watershed</button>
+          </div>
+          <div class="il-row" style="margin-top:2px">
+            <button type="button" onclick="ilUndo()" style="flex:1;font-size:11px">↶ Geri Al</button>
+            <button type="button" id="ilBinResetBtn" onclick="ilApplyFilter('revert')" style="flex:1.3;font-size:11px">↺ Görüntüyü Sıfırla</button>
           </div>
         </div>
 
@@ -10855,11 +10875,36 @@ const TOOL_HINTS={
  contact:'Temas Açısı (θ): 1) Sol taban, 2) Sağ taban, 3) Tepe (veya "Oto Algıla")',
  pan:'Tuvali kaydırmak için sürükleyin · Tekerlek: Yakınlaştır/Uzaklaştır'
 };
+function updatePointCounter(){
+ const box=$('ilPointBox');if(!box)return;
+ const show=(ilTool==='point'||ilPoints.length>0);
+ box.style.display=show?'flex':'none';
+ const num=$('ilPointNum');if(num)num.textContent=String(ilPoints.length);
+ const sub=$('ilPointSub');
+ if(sub){
+  if(ilPoints.length){
+   const lp=ilPoints[ilPoints.length-1];
+   sub.textContent=`Son: (${Math.round(lp[0])}, ${Math.round(lp[1])})`;
+  }else{
+   sub.textContent='Sol tık: ekle · Sağ tık: geri al';
+  }
+ }
+}
+window.ilUndoPoint=()=>{if(ilPoints.length){ilPoints.pop();updatePointCounter();ilRender();}};
+window.ilResetPoints=()=>{ilPoints=[];updatePointCounter();ilRender();};
+window.ilAddPointResult=()=>{
+ if(!ilPoints.length){notify('Önce görüntü üzerinde en az 1 nokta işaretleyin');return;}
+ ilResults.push({type:'Point Count',val:`${ilPoints.length} pt`,num:ilPoints.length,mean:0,sd:0,intDen:0});
+ ilRenderResults();notify(`Nokta sayısı eklendi: ${ilPoints.length}`);
+};
+window.ilAddPointAt=(x,y)=>{ilPoints.push([x,y]);updatePointCounter();ilRender();};
 window.ilSetTool=t=>{
  ilTool=t;ilPolyDraft=[];ilFreeDraft=[];
  document.querySelectorAll('#ilTools button[data-t]').forEach(b=>b.classList.toggle('act',b.dataset.t===t));
  $('ilToolHint').textContent=TOOL_HINTS[t]||'';
  cv.style.cursor=t==='pan'?'grab':t==='wand'?'cell':'crosshair';
+ if(t==='point')ilSwitchTab('ilTabAnalyze');
+ updatePointCounter();
  ilRender();
 };
 $('ilTools').onclick=e=>{const b=e.target.closest('button[data-t]');if(b)ilSetTool(b.dataset.t);};
@@ -10925,7 +10970,7 @@ window.ilClearOverlay=()=>{
  ilContactPts=[];ilContactExtra=null;ilAnglePts=[];ilPoints=[];
  ilRoi=null;ilPolyDraft=[];ilFreeDraft=[];ilParticles=[];window.ilParticles=ilParticles;
  $('ilPartSummary').style.display='none';$('ilSendPartBtn').style.display='none';
- updateContactReadout();ilRender();
+ updateContactReadout();updatePointCounter();ilRender();
 };
 window.ilResetContact=()=>{ilContactPts=[];ilContactExtra=null;updateContactReadout();ilRender();};
 window.ilSetContactPts=pts=>{ilContactPts=pts||[];ilContactExtra=null;updateContactReadout();ilRender();return computeContactAngle();};
@@ -11091,7 +11136,7 @@ window.ilApplyFilter=op=>{
  if(op==='revert'){
   pushUndo();
   ilWorkCv.width=ilOrigCv.width;ilWorkCv.height=ilOrigCv.height;ilWorkCtx.drawImage(ilOrigCv,0,0);
-  cv.width=ilOrigCv.width;cv.height=ilOrigCv.height;ilResetBC();updateImgInfo();ilFitZoom();ilRender();
+  cv.width=ilOrigCv.width;cv.height=ilOrigCv.height;$('ilThreshOn').checked=false;ilParticles=[];window.ilParticles=ilParticles;$('ilPartSummary').style.display='none';$('ilSendPartBtn').style.display='none';ilResetBC();updateImgInfo();ilFitZoom();ilRender();
   notify('Orijinal görüntüye dönüldü');return;
  }
  if(op==='rot90'||op==='rot270'||op==='fliph'||op==='flipv'){
@@ -11722,7 +11767,7 @@ function canvasPt(e){
  return[(e.clientX-r.left)*(cv.width/r.width),(e.clientY-r.top)*(cv.height/r.height)];
 }
 cv.addEventListener('contextmenu',e=>{
- if(ilTool==='point'&&ilPoints.length){e.preventDefault();ilPoints.pop();ilRender();}
+ if(ilTool==='point'&&ilPoints.length){e.preventDefault();ilPoints.pop();updatePointCounter();ilRender();}
 });
 cv.addEventListener('dblclick',e=>{
  if(!ilHasImg)return;
@@ -11746,7 +11791,7 @@ cv.addEventListener('pointerdown',e=>{
   ilContactPts.push(p);updateContactReadout();ilRender();return;
  }
  if(ilTool==='angle'){if(ilAnglePts.length>=3)ilAnglePts=[];ilAnglePts.push(p);ilRender();return;}
- if(ilTool==='point'){ilPoints.push(p);ilRender();return;}
+ if(ilTool==='point'){ilPoints.push(p);updatePointCounter();ilRender();return;}
  if(ilTool==='wand'){ilWandAt(p[0],p[1]);return;}
  if(ilTool==='polygon'||ilTool==='polyline'){ilPolyDraft.push(p);ilRender();return;}
  if(ilTool==='freehand'){ilFreeDraft=[p];cv.setPointerCapture(e.pointerId);return;}
