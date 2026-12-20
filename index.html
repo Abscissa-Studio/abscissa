@@ -3248,7 +3248,7 @@ function renderWorkbook() {
 
   state.columns.forEach((col, cIdx) => {
     col.letter = getColLetter(cIdx);
-    const desColor = col.designation === 'X' ? 'text-emerald-600 dark:text-emerald-400' : (col.designation === 'yEr' ? 'text-amber-600 dark:text-amber-400' : 'text-blue-600 dark:text-blue-400');
+    const desColor = col.designation === 'X' ? 'text-emerald-600 dark:text-emerald-400' : (col.designation === 'yEr' ? 'text-amber-600 dark:text-amber-400' : (col.designation === 'Info' ? 'text-slate-500 dark:text-slate-400' : 'text-blue-600 dark:text-blue-400'));
     const sparkColor = palette[cIdx % palette.length];
     const xTextBadge = (col.designation === 'X' && isTextColumn(col)) ? ' • Aa' : '';
 
@@ -5146,7 +5146,7 @@ function drawGroupedColumnChart(c, W, H, pad, plotW, plotH, xCol, yCols, errCol,
   }
 
   const slotW = plotW / Math.max(1, groups.length);
-  const barW = Math.min(82, slotW * 0.72);
+  const barW = groups.length === 1 ? Math.min(88, plotW * 0.24) : Math.min(82, slotW * 0.72);
   const groupAnchors = [];
   const barOutlineColor = isDark ? '#e2e8f0' : '#000000';
 
@@ -5193,6 +5193,21 @@ function drawGroupedColumnChart(c, W, H, pad, plotW, plotH, xCol, yCols, errCol,
       c.stroke();
     }
 
+    // Academic value label above bar / error bar
+    if (state.style.showBarValues) {
+      const unit = state.style.barValueUnit || '';
+      const valTxt = (state.style.showErrorBars && g.sd > 0)
+        ? `${g.mean.toFixed(1)} ± ${g.sd.toFixed(1)}${unit}`
+        : `${g.mean.toFixed(1)}${unit}`;
+      c.save();
+      c.fillStyle = axisColor;
+      c.font = gFont(11.5, 'JetBrains Mono', 100);
+      c.textAlign = 'center';
+      c.textBaseline = 'bottom';
+      c.fillText(valTxt, cx, topAnchorY - 6);
+      c.restore();
+    }
+
     groupAnchors.push({ cx, topY: topAnchorY });
 
     // X Category Label
@@ -5202,6 +5217,31 @@ function drawGroupedColumnChart(c, W, H, pad, plotW, plotH, xCol, yCols, errCol,
     c.textBaseline = 'top';
     c.fillText(g.name, cx, pad.top + plotH + 9);
   });
+
+  // Optional Academic Reference Line (e.g. θ = 90° Hydrophilic / Hydrophobic threshold)
+  if (state.style.refLineY !== null && state.style.refLineY !== undefined && Number.isFinite(Number(state.style.refLineY))) {
+    const ryVal = Number(state.style.refLineY);
+    if (ryVal >= yMin && ryVal <= yMax) {
+      const ry = toY(ryVal);
+      c.save();
+      c.strokeStyle = isDark ? '#94a3b8' : '#64748b';
+      c.lineWidth = 1.25;
+      c.setLineDash([6, 4]);
+      c.beginPath();
+      c.moveTo(pad.left, ry);
+      c.lineTo(pad.left + plotW, ry);
+      c.stroke();
+      c.setLineDash([]);
+      if (state.style.refLineLabel) {
+        c.fillStyle = isDark ? '#cbd5e1' : '#475569';
+        c.font = 'italic 600 10.5px Inter, sans-serif';
+        c.textAlign = 'right';
+        c.textBaseline = 'bottom';
+        c.fillText(state.style.refLineLabel, pad.left + plotW - 6, ry - 5);
+      }
+      c.restore();
+    }
+  }
 
   // Draw Significance Brackets & Stars (***)
   drawSignificanceBracketsOnContext(c, groupAnchors, barOutlineColor, pad, plotH);
@@ -5412,44 +5452,136 @@ function drawBoxPlot(c, W, H, pad, plotW, plotH, isDark) {
 }
 
 function drawHistogramPlot(c, W, H, pad, plotW, plotH, isDark) {
-  const col = state.columns[state.targetYColIndex] || state.columns[1];
-  const vals = col.data.filter(Number.isFinite);
+  const col = state.columns[state.targetYColIndex] || state.columns.find(cc => cc.designation === 'Y') || state.columns[1];
+  if (!col) return;
+  const vals = col.data.map(Number).filter(Number.isFinite);
   if (!vals.length) return;
-  const min = Math.min(...vals), max = Math.max(...vals);
-  const binCount = Math.max(6, Math.min(18, Math.ceil(Math.sqrt(vals.length))));
-  const binW = (max - min || 1) / binCount;
+  const n = vals.length;
+  const sorted = [...vals].sort((a, b) => a - b);
+  const min = sorted[0], max = sorted[n - 1];
+  const mean = vals.reduce((a, b) => a + b, 0) / n;
+  const sd = n > 1 ? Math.sqrt(vals.reduce((s, v) => s + (v - mean) * (v - mean), 0) / (n - 1)) : 0;
+  const median = n % 2 === 1 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+
+  const span = max - min || 1;
+  const binCount = Math.max(6, Math.min(18, Math.ceil(Math.sqrt(n))));
+  const binW = span / binCount;
   const bins = Array(binCount).fill(0);
   vals.forEach(v => {
-    const idx = Math.min(binCount - 1, Math.floor((v - min) / binW));
+    const idx = Math.max(0, Math.min(binCount - 1, Math.floor((v - min) / binW)));
     bins[idx]++;
   });
 
   const maxFreq = Math.max(...bins, 1);
+  const gaussPeak = (sd > 0 && n >= 3) ? n * binW / (sd * Math.sqrt(2 * Math.PI)) : 0;
+  const autoYMax = Math.max(maxFreq, gaussPeak) * 1.18;
+
+  const axX = resolveAxisScale(state.style.xMinManual, state.style.xMaxManual, min, max === min ? min + 1 : max, state.style.reverseX, 'linear', state.style.xIncManual, 7);
+  const axY = resolveAxisScale(state.style.yMinManual, state.style.yMaxManual, 0, autoYMax, state.style.reverseY, 'linear', state.style.yIncManual, 6);
+  const xMin = axX.min, xMax = axX.max, yMin = axY.min, yMax = axY.max;
+  const toX = v => pad.left + ((v - xMin) / (xMax - xMin || 1)) * plotW;
+  const toY = v => pad.top + plotH - ((v - yMin) / (yMax - yMin || 1)) * plotH;
+
   const axisColor = isDark ? '#cbd5e1' : '#0f172a';
   const palette = PALETTES[state.style.palette] || PALETTES.nature;
+  const outlineCol = isDark ? '#e2e8f0' : '#0f172a';
 
-  c.strokeStyle = axisColor;
-  c.lineWidth = 1.4;
-  c.strokeRect(pad.left, pad.top, plotW, plotH);
+  if (state.style.showGrid) {
+    c.save();
+    c.strokeStyle = isDark ? 'rgba(148,163,184,0.1)' : 'rgba(15,23,42,0.07)';
+    axY.tickInfo.ticks.forEach(ty => {
+      const sy = toY(ty);
+      if (sy >= pad.top && sy <= pad.top + plotH) { c.beginPath(); c.moveTo(pad.left, sy); c.lineTo(pad.left + plotW, sy); c.stroke(); }
+    });
+    c.restore();
+  }
 
-  const barPixW = plotW / binCount;
+  // Filled histogram bars clipped cleanly to plot frame
+  c.save();
+  c.beginPath(); c.rect(pad.left, pad.top, plotW, plotH); c.clip();
   bins.forEach((count, i) => {
-    const bh = (count / (maxFreq * 1.12)) * plotH;
-    const bx = pad.left + i * barPixW;
-    const by = pad.top + plotH - bh;
-    c.fillStyle = palette[0] + '55';
-    c.strokeStyle = palette[0];
-    c.lineWidth = 1.3;
-    c.fillRect(bx + 2, by, barPixW - 4, bh);
-    c.strokeRect(bx + 2, by, barPixW - 4, bh);
+    const bx0 = toX(min + i * binW), bx1 = toX(min + (i + 1) * binW);
+    const by = toY(count), base = toY(Math.max(yMin, 0));
+    const rx = Math.min(bx0, bx1) + 0.8, rw = Math.max(1, Math.abs(bx1 - bx0) - 1.6);
+    c.fillStyle = palette[0] + 'b8';
+    c.strokeStyle = outlineCol;
+    c.lineWidth = 1.0;
+    c.fillRect(rx, Math.min(by, base), rw, Math.abs(base - by));
+    c.strokeRect(rx, Math.min(by, base), rw, Math.abs(base - by));
   });
 
+  // Fitted Gaussian / Normal Distribution Overlay Curve
+  if (sd > 0 && n >= 3) {
+    c.strokeStyle = isDark ? '#f87171' : '#dc2626';
+    c.lineWidth = 2.1;
+    c.beginPath();
+    const steps = 120;
+    for (let s = 0; s <= steps; s++) {
+      const vx = xMin + (s / steps) * (xMax - xMin);
+      const z = (vx - mean) / sd;
+      const vy = n * binW * (1 / (sd * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * z * z);
+      const px = toX(vx), py = toY(vy);
+      if (s === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.stroke();
+  }
+  c.restore();
+
+  // Publication Frame + Outward Major Ticks
+  c.strokeStyle = axisColor;
+  c.lineWidth = 1.5;
+  c.beginPath();
+  if (state.style.boxAxes) {
+    c.rect(pad.left, pad.top, plotW, plotH);
+  } else {
+    c.moveTo(pad.left, pad.top);
+    c.lineTo(pad.left, pad.top + plotH);
+    c.lineTo(pad.left + plotW, pad.top + plotH);
+  }
+  c.stroke();
+
   c.fillStyle = axisColor;
-  c.font = gFont(13.5, 'Inter', 100);
-  c.textAlign = 'center';
-  c.fillText(`Frequency Distribution — ${col.longName}`, pad.left + plotW / 2, 16);
-  c.font = gFont(12, 'Inter', 0);
-  c.fillText(`${col.longName} (${col.units})`, pad.left + plotW / 2, H - 18);
+  c.font = gFont(11.5, 'Inter', -100);
+  c.textAlign = 'center'; c.textBaseline = 'top';
+  axX.tickInfo.ticks.forEach(tx => {
+    const sx = toX(tx);
+    if (sx < pad.left - 1 || sx > pad.left + plotW + 1) return;
+    c.beginPath(); c.moveTo(sx, pad.top + plotH); c.lineTo(sx, pad.top + plotH + 6); c.stroke();
+    c.fillText(formatTickLabel(tx), sx, pad.top + plotH + 9);
+  });
+  c.textAlign = 'right'; c.textBaseline = 'middle';
+  axY.tickInfo.ticks.forEach(ty => {
+    const sy = toY(ty);
+    if (sy < pad.top - 1 || sy > pad.top + plotH + 1) return;
+    c.beginPath(); c.moveTo(pad.left, sy); c.lineTo(pad.left - 6, sy); c.stroke();
+    c.fillText(formatTickLabel(ty), pad.left - 9, sy);
+  });
+
+  // Top-right academic statistics summary box
+  c.save();
+  const unitTxt = col.units ? ' ' + col.units : '';
+  const lines = [
+    `N = ${n}`,
+    `Mean = ${mean.toFixed(2)} ± ${sd.toFixed(2)}${unitTxt}`,
+    `Median = ${median.toFixed(2)}${unitTxt}`
+  ];
+  const bx = pad.left + plotW - 166, by = pad.top + 10, bw = 156, bh = 56;
+  c.fillStyle = isDark ? 'rgba(15,23,42,0.82)' : 'rgba(255,255,255,0.92)';
+  c.strokeStyle = isDark ? 'rgba(148,163,184,0.35)' : 'rgba(15,23,42,0.22)';
+  c.lineWidth = 1;
+  c.fillRect(bx, by, bw, bh); c.strokeRect(bx, by, bw, bh);
+  c.fillStyle = axisColor; c.font = gFont(10.5, 'JetBrains Mono', 0); c.textAlign = 'left'; c.textBaseline = 'top';
+  lines.forEach((ln, idx) => c.fillText(ln, bx + 8, by + 7 + idx * 15));
+  c.restore();
+
+  // Title & Axis Labels
+  const isExp = c !== ctx;
+  const titleTxt = state.style.title || `Frequency Distribution — ${col.longName}`;
+  const xTxt = state.style.xLabel || `${col.longName}${col.units ? ` (${col.units})` : ''}`;
+  const yTxt = state.style.yLabel || (state.lang === 'tr' ? 'Frekans (Sayı)' : 'Frequency (Count)');
+  drawGraphLabel(c, 'title', titleTxt, pad.left + plotW / 2, 20, gFont(13.5, 'Inter', 100), axisColor, false, isExp);
+  drawGraphLabel(c, 'x', xTxt, pad.left + plotW / 2, H - 16, gFont(13.5, 'Inter', 0), axisColor, false, isExp);
+  drawGraphLabel(c, 'y', yTxt, 18, pad.top + plotH / 2, gFont(13.5, 'Inter', 0), axisColor, true, isExp);
 }
 
 function drawHeatmapPlot(c, W, H, pad, plotW, plotH, isDark) {
@@ -7418,7 +7550,8 @@ function createBookSnapshot(name) {
     reportHtml: repEl ? repEl.innerHTML : defaultEmptyReportHTML(),
     fitSummaryHtml: sumEl ? sumEl.innerHTML : defaultEmptyFitSummaryHTML(),
     sidebarR2: r2El ? r2El.textContent : '—',
-    hasReportBadge: badgeEl ? !badgeEl.classList.contains('hidden') : false
+    hasReportBadge: badgeEl ? !badgeEl.classList.contains('hidden') : false,
+    source: null
   };
 }
 
@@ -7431,8 +7564,10 @@ function snapshotActiveBook() {
   const idx = Math.max(0, Math.min(state.activeBookIndex || 0, state.books.length - 1));
   const curName = state.books[idx]?.name || ('Book' + (idx + 1));
   const curId = state.books[idx]?.id;
+  const curSource = state.books[idx]?.source || null;
   const snap = createBookSnapshot(curName);
   if (curId) snap.id = curId;
+  if (curSource) snap.source = curSource;
   state.books[idx] = snap;
 }
 
@@ -7529,6 +7664,10 @@ function addNewBook(customName) {
   freshStyle.fitEqPos = { rx: null, ry: null };
   freshStyle.labelOffsets = { title: { dx: 0, dy: 0 }, x: { dx: 0, dy: 0 }, y: { dx: 0, dy: 0 } };
   freshStyle.aspectRatio = 'auto';
+  freshStyle.yMinManual = null; freshStyle.yMaxManual = null; freshStyle.yIncManual = null;
+  freshStyle.xMinManual = null; freshStyle.xMaxManual = null; freshStyle.xIncManual = null;
+  freshStyle.refLineY = null; freshStyle.refLineLabel = '';
+  freshStyle.showBarValues = false; freshStyle.barValueUnit = '';
 
   const newBook = {
     id: 'book_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
@@ -7558,6 +7697,64 @@ function addNewBook(customName) {
   if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
   showToast(state.lang === 'tr' ? `${bName} oluşturuldu` : `Created ${bName}`);
 }
+
+window.createImageLabBook = function(opts) {
+  snapshotActiveBook();
+  const baseName = (opts && opts.name) || 'Görsel Analiz';
+  const used = new Set(state.books.map(b => b.name));
+  let bName = baseName, k = 2;
+  while (used.has(bName)) { bName = baseName + ' ' + k; k++; }
+
+  const freshStyle = deepCloneSafe(state.style);
+  freshStyle.title = opts.title || bName;
+  freshStyle.xLabel = opts.xLabel || 'X';
+  freshStyle.yLabel = opts.yLabel || 'Y';
+  freshStyle.xMin = ''; freshStyle.xMax = '';
+  freshStyle.yMin = ''; freshStyle.yMax = '';
+  freshStyle.xStep = ''; freshStyle.yStep = '';
+  freshStyle.xMinManual = null; freshStyle.xMaxManual = null; freshStyle.xIncManual = null;
+  freshStyle.yMinManual = opts.yMinManual !== undefined ? opts.yMinManual : null;
+  freshStyle.yMaxManual = opts.yMaxManual !== undefined ? opts.yMaxManual : null;
+  freshStyle.yIncManual = opts.yIncManual !== undefined ? opts.yIncManual : null;
+  freshStyle.reverseX = false; freshStyle.reverseY = false;
+  freshStyle.legendPos = { rx: null, ry: null };
+  freshStyle.fitEqPos = { rx: null, ry: null };
+  freshStyle.labelOffsets = { title: { dx: 0, dy: 0 }, x: { dx: 0, dy: 0 }, y: { dx: 0, dy: 0 } };
+  freshStyle.aspectRatio = 'auto';
+  freshStyle.showErrorBars = opts.showErrorBars !== undefined ? !!opts.showErrorBars : true;
+  freshStyle.boxAxes = !!opts.boxAxes;
+  freshStyle.showGrid = !!opts.showGrid;
+  freshStyle.refLineY = opts.refLineY !== undefined ? opts.refLineY : null;
+  freshStyle.refLineLabel = opts.refLineLabel || '';
+  freshStyle.showBarValues = !!opts.showBarValues;
+  freshStyle.barValueUnit = opts.barValueUnit || '';
+
+  const newBook = {
+    id: 'book_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+    name: bName,
+    source: 'imagelab',
+    columns: cloneColsKeepNaN(opts.columns || []),
+    plotType: opts.plotType || 'bar',
+    targetYColIndex: opts.targetYColIndex !== undefined ? opts.targetYColIndex : 1,
+    style: freshStyle,
+    gadgets: deepCloneSafe(state.gadgets),
+    view: { xMin: null, xMax: null, yMin: null, yMax: null, zoomLevel: 100 },
+    overlays: [],
+    significanceBrackets: [],
+    linearWeight: 'none',
+    reportHtml: opts.reportHtml || defaultEmptyReportHTML(),
+    fitSummaryHtml: defaultEmptyFitSummaryHTML(),
+    sidebarR2: '—',
+    hasReportBadge: !!opts.reportHtml
+  };
+
+  if (typeof closeWelcomeOverlay === 'function') closeWelcomeOverlay(true);
+  state.books.push(newBook);
+  loadBookIntoState(state.books.length - 1, true);
+  setActiveWorkspaceTab('split');
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+  return newBook;
+};
 
 function switchBook(idx, targetTab) {
   if (!state.books[idx]) return;
@@ -7648,6 +7845,7 @@ function renderBooksExplorer() {
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="text-[10px] opacity-70">${active ? '▾' : '▸'}</span>
             <span class="truncate">${escapeHtml(b.name)}</span>
+            ${b.source === 'imagelab' ? `<span style="font-size:9px;padding:1px 5px;border-radius:4px;background:rgba(16,185,129,.16);color:#10b981;font-weight:700;white-space:nowrap;flex-shrink:0">${tr ? 'Görsel Analiz' : 'Image'}</span>` : ''}
           </div>
           <div class="flex items-center gap-0.5 shrink-0">
             <span class="text-[9px] font-mono opacity-60 mr-0.5">${colCount}c</span>
@@ -10486,6 +10684,7 @@ hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
             <button type="button" onclick="ilResetContact()" style="font-size:11px">Sıfırla</button>
             <button type="button" class="pri" onclick="ilAddContactResult()" style="font-size:11px">+ Ekle</button>
           </div>
+          <button type="button" class="teal" onclick="ilSendContactToAbscissa()" style="width:100%;font-size:11px">📈 Temas Açısını Grafiğe Dök</button>
         </div>
 
         <div id="ilPointBox" class="il-sec" style="border-color:rgba(250,204,21,.45);display:none">
@@ -11539,7 +11738,14 @@ window.ilAutoDetectDroplet=()=>{
 };
 window.ilAddContactResult=()=>{
  const ca=computeContactAngle();if(!ca){notify('Önce damla üzerinde 3 nokta seçin veya Oto Algıla tıklayın');return;}
- ilResults.push({type:'Contact Angle',val:ca.thetaDeg.toFixed(2)+'°',num:+ca.thetaDeg.toFixed(3),mean:+(ca.D/(ilScale.pxPerUnit||1)).toFixed(2),sd:ca.extra?+(Math.abs(ca.extra.tL-ca.extra.tR)/2).toFixed(2):0,intDen:+(ca.h/(ilScale.pxPerUnit||1)).toFixed(2)});
+ const sc=ilScale.pxPerUnit||1;
+ const cls=ca.thetaDeg<10?'Süperhidrofilik':ca.thetaDeg<90?'Hidrofilik':ca.thetaDeg>=150?'Süperhidrofobik':'Hidrofobik';
+ ilResults.push({
+  type:'Contact Angle',val:ca.thetaDeg.toFixed(2)+'°',num:+ca.thetaDeg.toFixed(3),
+  mean:+(ca.D/sc).toFixed(2),baseD:+(ca.D/sc).toFixed(2),heightH:+(ca.h/sc).toFixed(2),
+  sd:ca.extra?+(Math.abs(ca.extra.tL-ca.extra.tR)/2).toFixed(2):0,
+  intDen:+(ca.h/sc).toFixed(2),cls
+ });
  ilRenderResults();notify(`Temas açısı eklendi: ${ca.thetaDeg.toFixed(2)}°`);
 };
 
@@ -11932,44 +12138,185 @@ window.ilCopyResults=()=>{
  const txt=['#\tType\tValue\tMean\tSD\tIntDen'].concat(ilResults.map((r,i)=>`${i+1}\t${r.type}\t${r.val}\t${r.mean||0}\t${r.sd||0}\t${r.intDen||0}`)).join('\n');
  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>notify('Sonuçlar panoya kopyalandı'));
 };
+window.ilSendContactToAbscissa=()=>{
+ let caRows=ilResults.filter(r=>r.type==='Contact Angle');
+ if(!caRows.length){
+  const ca=computeContactAngle();
+  if(!ca){notify('Önce damla üzerinde 3 nokta seçin veya Oto Algıla tıklayın');return;}
+  const sc=ilScale.pxPerUnit||1;
+  const cls=ca.thetaDeg<10?'Süperhidrofilik':ca.thetaDeg<90?'Hidrofilik':ca.thetaDeg>=150?'Süperhidrofobik':'Hidrofobik';
+  caRows=[{
+   num:+ca.thetaDeg.toFixed(2),
+   sd:ca.extra?+(Math.abs(ca.extra.tL-ca.extra.tR)/2).toFixed(2):0,
+   baseD:+(ca.D/sc).toFixed(2),heightH:+(ca.h/sc).toFixed(2),cls
+  }];
+ }
+ const thetas=caRows.map(r=>Number(r.num||0));
+ const meanT=thetas.reduce((a,b)=>a+b,0)/thetas.length;
+ const sdT=thetas.length>1?Math.sqrt(thetas.reduce((s,v)=>s+(v-meanT)*(v-meanT),0)/(thetas.length-1)):0;
+ const maxT=Math.max(...thetas);
+ const u=ilScale.unit;
+ ilFromWelcome=false;closeImageLab();
+ const repHtml=`<div class="p-4 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/60 dark:bg-emerald-950/25 text-xs space-y-1.5">
+  <div class="font-bold text-emerald-700 dark:text-emerald-300">💧 Görsel Analiz — Su Temas Açısı (WCA) Özeti</div>
+  <div>Ölçüm Sayısı (N): <b>${thetas.length}</b> · Ortalama θ: <b>${meanT.toFixed(2)}° ± ${sdT.toFixed(2)}°</b></div>
+  <div>Aralık: <b>${Math.min(...thetas).toFixed(2)}° – ${maxT.toFixed(2)}°</b> · Referans Sınır: <b>θ = 90°</b></div>
+ </div>`;
+ createImageLabBook({
+  name:'Temas Açısı (θ)',
+  plotType:'bar',
+  title:'Su Temas Açısı (Water Contact Angle)',
+  xLabel:'Örnek / Ölçüm',
+  yLabel:'Temas Açısı, θ (°)',
+  yMinManual:0,
+  yMaxManual:maxT>95?180:120,
+  yIncManual:30,
+  showErrorBars:true,
+  showBarValues:true,
+  barValueUnit:'°',
+  refLineY:90,
+  refLineLabel:'θ = 90° (Hidrofilik / Hidrofobik)',
+  reportHtml:repHtml,
+  columns:[
+   {letter:'A',designation:'X',longName:'Örnek',units:'',comments:'Görsel Analiz',data:caRows.map((_,i)=>`Ölçüm ${i+1}`)},
+   {letter:'B',designation:'Y',longName:'Temas Açısı (θ)',units:'°',comments:'Spherical Cap',data:thetas.map(v=>+v.toFixed(2))},
+   {letter:'C',designation:'yEr',longName:'±SD (θ)',units:'°',comments:'Kontur sapması',data:caRows.map(r=>+Number(r.sd||0).toFixed(2))},
+   {letter:'D',designation:'Info',longName:'Taban Çapı (D)',units:u,comments:'Bilgi',data:caRows.map(r=>+Number(r.baseD||r.mean||0).toFixed(2))},
+   {letter:'E',designation:'Info',longName:'Yükseklik (h)',units:u,comments:'Bilgi',data:caRows.map(r=>+Number(r.heightH||r.intDen||0).toFixed(2))},
+   {letter:'F',designation:'Info',longName:'Yüzey Sınıfı',units:'',comments:'Bilgi',data:caRows.map(r=>r.cls||(r.num<90?'Hidrofilik':'Hidrofobik'))}
+  ]
+ });
+ notify('Temas açısı grafiği yeni "Görsel Analiz" Book içinde oluşturuldu');
+};
 window.ilSendProfileToAbscissa=()=>{
  const pr=sampleLineProfile();
  if(!pr){notify('Profil için önce Çizgi veya Kırık Çizgi çizin');return;}
+ const mn=Math.min(...pr.ys),mx=Math.max(...pr.ys),rng=mx-mn||1;
+ const mean=pr.ys.reduce((a,b)=>a+b,0)/pr.ys.length;
+ const u=ilScale.unit;
  ilFromWelcome=false;closeImageLab();
- state.columns=[
-  {letter:'A',designation:'X',longName:'Mesafe',units:ilScale.unit,comments:'Plot Profile',data:pr.xs},
-  {letter:'B',designation:'Y',longName:'Gri Yoğunluk',units:'a.u.',comments:'0–255',data:pr.ys}
- ];
- state.plotType='line';state.style.title='Yoğunluk Profili (Plot Profile)';state.style.xLabel=`Mesafe (${ilScale.unit})`;state.style.yLabel='Yoğunluk (0–255)';
- renderAll();notify('Yoğunluk profili Abscissa grafiğine aktarıldı');
+ const repHtml=`<div class="p-4 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/60 dark:bg-emerald-950/25 text-xs space-y-1.5">
+  <div class="font-bold text-emerald-700 dark:text-emerald-300">📈 Görsel Analiz — Çizgi Yoğunluk Profili</div>
+  <div>Toplam Uzunluk: <b>${pr.xs[pr.xs.length-1].toFixed(2)} ${u}</b> · Nokta (N): <b>${pr.ys.length}</b></div>
+  <div>Min: <b>${mn.toFixed(1)}</b> · Max: <b>${mx.toFixed(1)}</b> · Ortalama: <b>${mean.toFixed(1)}</b> a.u.</div>
+ </div>`;
+ createImageLabBook({
+  name:'Yoğunluk Profili',
+  plotType:'line',
+  title:'Çizgi Yoğunluk Profili (Line Profile)',
+  xLabel:`Mesafe (${u})`,
+  yLabel:'Gri Yoğunluk (a.u.)',
+  boxAxes:true,
+  showErrorBars:false,
+  reportHtml:repHtml,
+  columns:[
+   {letter:'A',designation:'X',longName:'Mesafe',units:u,comments:'Plot Profile',data:pr.xs},
+   {letter:'B',designation:'Y',longName:'Gri Yoğunluk',units:'a.u.',comments:'0–255',data:pr.ys},
+   {letter:'C',designation:'Info',longName:'Normalize (0–1)',units:'norm.',comments:'Min-Max',data:pr.ys.map(v=>+((v-mn)/rng).toFixed(3))}
+  ]
+ });
+ notify('Yoğunluk profili yeni "Görsel Analiz" Book içinde oluşturuldu');
 };
 window.ilSendParticlesToAbscissa=()=>{
  if(!ilParticles.length)return;
- const sc=ilScale.pxPerUnit||1;
+ const sc=ilScale.pxPerUnit||1,u=ilScale.unit,n=ilParticles.length;
+ const diams=ilParticles.map(p=>+(2*Math.sqrt(p.area/Math.PI)/sc).toFixed(2));
+ const sorted=[...diams].sort((a,b)=>a-b);
+ const meanD=diams.reduce((a,b)=>a+b,0)/n;
+ const sdD=n>1?Math.sqrt(diams.reduce((s,v)=>s+(v-meanD)*(v-meanD),0)/(n-1)):0;
+ const medD=n%2===1?sorted[(n-1)/2]:(sorted[n/2-1]+sorted[n/2])/2;
+ const pdi=meanD>0?(sdD/meanD)*(sdD/meanD):0;
+ const meanC=ilParticles.reduce((a,p)=>a+p.circ,0)/n;
  ilFromWelcome=false;closeImageLab();
- state.columns=[
-  {letter:'A',designation:'X',longName:'Parçacık #',units:'#',comments:'',data:ilParticles.map((_,i)=>i+1)},
-  {letter:'B',designation:'Y',longName:'Eşdeğer Çap',units:ilScale.unit,comments:'',data:ilParticles.map(p=>+(2*Math.sqrt(p.area/Math.PI)/sc).toFixed(2))},
-  {letter:'C',designation:'Y',longName:'Alan',units:ilScale.unit+'²',comments:'',data:ilParticles.map(p=>+(p.area/(sc*sc)).toFixed(2))},
-  {letter:'D',designation:'Y',longName:'Dairesellik',units:'',comments:'0–1',data:ilParticles.map(p=>+p.circ.toFixed(3))},
-  {letter:'E',designation:'Y',longName:'Feret',units:ilScale.unit,comments:'',data:ilParticles.map(p=>+(p.feret/sc).toFixed(2))},
-  {letter:'F',designation:'Y',longName:'Ort. Yoğunluk',units:'a.u.',comments:'',data:ilParticles.map(p=>+p.mean.toFixed(1))}
- ];
- state.plotType='histogram';state.style.title=`Parçacık Boyut Dağılımı (N=${ilParticles.length})`;state.style.xLabel=`Çap (${ilScale.unit})`;state.style.yLabel='Frekans';
- renderAll();notify(`${ilParticles.length} parçacık Abscissa'ya aktarıldı`);
+ const repHtml=`<div class="p-4 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/60 dark:bg-emerald-950/25 text-xs space-y-1.5">
+  <div class="font-bold text-emerald-700 dark:text-emerald-300">🧫 Görsel Analiz — Parçacık Boyut Dağılımı</div>
+  <div>Parçacık (N): <b>${n}</b> · Ort. Çap: <b>${meanD.toFixed(2)} ± ${sdD.toFixed(2)} ${u}</b> · Medyan: <b>${medD.toFixed(2)} ${u}</b></div>
+  <div>PDI ((SD/Mean)²): <b>${pdi.toFixed(3)}</b> · Ort. Dairesellik: <b>${meanC.toFixed(3)}</b></div>
+ </div>`;
+ createImageLabBook({
+  name:'Parçacık Boyutu',
+  plotType:'histogram',
+  targetYColIndex:1,
+  title:`Parçacık Boyut Dağılımı (N=${n})`,
+  xLabel:`Eşdeğer Çap (${u})`,
+  yLabel:'Frekans (Sayı)',
+  boxAxes:true,
+  showErrorBars:false,
+  reportHtml:repHtml,
+  columns:[
+   {letter:'A',designation:'X',longName:'Parçacık #',units:'#',comments:'',data:ilParticles.map((_,i)=>i+1)},
+   {letter:'B',designation:'Y',longName:'Eşdeğer Çap',units:u,comments:'Histogram',data:diams},
+   {letter:'C',designation:'Info',longName:'Alan',units:u+'²',comments:'Bilgi',data:ilParticles.map(p=>+(p.area/(sc*sc)).toFixed(2))},
+   {letter:'D',designation:'Info',longName:'Dairesellik',units:'',comments:'0–1',data:ilParticles.map(p=>+p.circ.toFixed(3))},
+   {letter:'E',designation:'Info',longName:'Feret Çapı',units:u,comments:'Bilgi',data:ilParticles.map(p=>+(p.feret/sc).toFixed(2))},
+   {letter:'F',designation:'Info',longName:'AR',units:'',comments:'En/Boy',data:ilParticles.map(p=>+(p.ar||1).toFixed(2))},
+   {letter:'G',designation:'Info',longName:'Ort. Yoğunluk',units:'a.u.',comments:'Bilgi',data:ilParticles.map(p=>+p.mean.toFixed(1))}
+  ]
+ });
+ notify(`${n} parçacık yeni "Görsel Analiz" Book içinde oluşturuldu`);
 };
 window.ilSendResultsToAbscissa=()=>{
- if(!ilResults.length){notify('Önce en az 1 ölçüm yapın');return;}
+ if(!ilResults.length){
+  if(computeContactAngle()){ilSendContactToAbscissa();return;}
+  notify('Önce en az 1 ölçüm yapın');return;
+ }
+ const caCount=ilResults.filter(r=>r.type==='Contact Angle').length;
+ if(caCount>0&&caCount>=ilResults.length/2){ilSendContactToAbscissa();return;}
+ const isRoi=r=>/ROI|RECT|ELLIPSE|POLYGON|FREEHAND|MASK/i.test(r.type||'');
+ const roiRows=ilResults.filter(isRoi);
+ if(roiRows.length>0&&roiRows.length>=ilResults.length/2){
+  const refMean=Number(roiRows[0].mean)||1;
+  ilFromWelcome=false;closeImageLab();
+  const repHtml=`<div class="p-4 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/60 dark:bg-emerald-950/25 text-xs space-y-1.5">
+   <div class="font-bold text-emerald-700 dark:text-emerald-300">📊 Görsel Analiz — ROI Yoğunluk / Dansitometri</div>
+   <div>Toplam Bölge (N): <b>${roiRows.length}</b> · Referans (Bölge 1): <b>${refMean.toFixed(2)} a.u.</b></div>
+  </div>`;
+  createImageLabBook({
+   name:'ROI Dansitometri',
+   plotType:'bar',
+   title:'ROI Yoğunluk Analizi (Dansitometri)',
+   xLabel:'Bölge / Bant',
+   yLabel:'Ortalama Yoğunluk (a.u.)',
+   yMinManual:0,
+   showErrorBars:true,
+   showBarValues:true,
+   reportHtml:repHtml,
+   columns:[
+    {letter:'A',designation:'X',longName:'Bölge / Bant',units:'',comments:'ROI',data:roiRows.map((r,i)=>`${r.type.replace(/\s*\(.+\)/,'')} #${i+1}`)},
+    {letter:'B',designation:'Y',longName:'Ortalama Yoğunluk',units:'a.u.',comments:'Mean',data:roiRows.map(r=>+Number(r.mean||0).toFixed(2))},
+    {letter:'C',designation:'yEr',longName:'±SD',units:'a.u.',comments:'SD',data:roiRows.map(r=>+Number(r.sd||0).toFixed(2))},
+    {letter:'D',designation:'Info',longName:'Bağıl (Fold)',units:'×',comments:'Ref: #1',data:roiRows.map(r=>+(Number(r.mean||0)/refMean).toFixed(3))},
+    {letter:'E',designation:'Info',longName:'IntDen',units:'',comments:'Bilgi',data:roiRows.map(r=>+Number(r.intDen||0).toFixed(1))},
+    {letter:'F',designation:'Info',longName:'Alan',units:ilScale.unit+'²',comments:'Bilgi',data:roiRows.map(r=>+Number(r.num||0).toFixed(2))}
+   ]
+  });
+  notify('ROI dansitometri grafiği yeni "Görsel Analiz" Book içinde oluşturuldu');
+  return;
+ }
+ const t0=ilResults[0].type||'Ölçüm';
+ const isLen=/Length|Polyline/i.test(t0),isAng=/Angle/i.test(t0),isPt=/Point/i.test(t0);
+ const bName=isLen?'Uzunluk Ölçümü':isAng?'Açı Ölçümü':isPt?'Nokta Sayımı':'Görsel Ölçümler';
+ const unit=isLen?ilScale.unit:isAng?'°':isPt?'adet':'';
+ const yLbl=isLen?`Uzunluk (${ilScale.unit})`:isAng?'Açı (°)':isPt?'Nokta Sayısı':'Değer';
  ilFromWelcome=false;closeImageLab();
- state.columns=[
-  {letter:'A',designation:'X',longName:'Ölçüm',units:'',comments:'',data:ilResults.map((r,i)=>`#${i+1} ${r.type}`)},
-  {letter:'B',designation:'Y',longName:'Değer',units:'',comments:'',data:ilResults.map(r=>+Number(r.num||0).toFixed(3))},
-  {letter:'C',designation:'Y',longName:'Mean',units:'a.u.',comments:'',data:ilResults.map(r=>+Number(r.mean||0).toFixed(2))},
-  {letter:'D',designation:'Y',longName:'SD',units:'a.u.',comments:'',data:ilResults.map(r=>+Number(r.sd||0).toFixed(2))},
-  {letter:'E',designation:'Y',longName:'IntDen',units:'',comments:'',data:ilResults.map(r=>+Number(r.intDen||0).toFixed(1))}
- ];
- state.plotType='bar';state.style.title='Görsel Analiz Ölçümleri';state.style.xLabel='Ölçüm';state.style.yLabel='Değer';
- renderAll();notify('Ölçüm tablosu Abscissa çalışma kitabına aktarıldı');
+ createImageLabBook({
+  name:bName,
+  plotType:'bar',
+  title:bName,
+  xLabel:'Ölçüm',
+  yLabel:yLbl,
+  yMinManual:0,
+  showErrorBars:true,
+  showBarValues:true,
+  barValueUnit:isAng?'°':'',
+  columns:[
+   {letter:'A',designation:'X',longName:'Ölçüm',units:'',comments:'',data:ilResults.map((r,i)=>`#${i+1} ${r.type}`)},
+   {letter:'B',designation:'Y',longName:yLbl,units:unit,comments:'',data:ilResults.map(r=>+Number(r.num||0).toFixed(3))},
+   {letter:'C',designation:'yEr',longName:'±SD',units:unit,comments:'',data:ilResults.map(r=>+Number(r.sd||0).toFixed(2))},
+   {letter:'D',designation:'Info',longName:'Ölçüm Tipi',units:'',comments:'Bilgi',data:ilResults.map(r=>r.type)}
+  ]
+ });
+ notify(`"${bName}" yeni Görsel Analiz Book içinde oluşturuldu`);
 };
 window.ilExportPNG=()=>{
  if(!ilHasImg){notify('Önce bir görsel yükleyin');return;}
