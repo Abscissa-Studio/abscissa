@@ -3256,7 +3256,7 @@ function renderWorkbook() {
       <th data-col="${cIdx}" class="px-2 py-1 text-center text-[11px] font-mono font-bold border-r border-b border-slate-200 dark:border-sci-border bg-slate-100/80 dark:bg-sci-surface">
         <div class="flex items-center justify-between gap-1">
           <span>${col.letter}<span class="${desColor}">(${col.designation}${xTextBadge})</span></span>
-          <button onclick="cycleColDesignation(${cIdx})" title="Toggle X / Y / yEr" class="text-[9px] px-1 rounded bg-slate-200/70 dark:bg-white/10 hover:bg-blue-600 hover:text-white transition">⇄</button>
+          <button onclick="cycleColDesignation(${cIdx})" title="Toggle X / Y / yEr / Info" class="text-[9px] px-1 rounded bg-slate-200/70 dark:bg-white/10 hover:bg-blue-600 hover:text-white transition">⇄</button>
         </div>
       </th>`;
 
@@ -3540,7 +3540,11 @@ document.addEventListener('contextmenu', e => {
     items.push({ label: (tr ? 'Satırı Sil: ' : 'Delete Row: ') + (rIdx + 1), danger: true, action: () => deleteRow(rIdx) });
   }
   items.push('-');
-  items.push({ label: tr ? 'Sütun Türünü Değiştir (X / Y / yEr)' : 'Toggle Designation (X / Y / yEr)', action: () => cycleColDesignation(cIdx) });
+  items.push({ label: tr ? 'Sütun Türünü Değiştir (X / Y / yEr / Info)' : 'Cycle Designation (X / Y / yEr / Info)', action: () => cycleColDesignation(cIdx) });
+  items.push({ label: (col.designation === 'X' ? '✓ ' : '   ') + (tr ? 'X Ekseni Yap (X)' : 'Set as X Axis (X)'), action: () => setColDesignation(cIdx, 'X') });
+  items.push({ label: (col.designation === 'Y' ? '✓ ' : '   ') + (tr ? 'Y Verisi Yap (Y)' : 'Set as Y Data (Y)'), action: () => setColDesignation(cIdx, 'Y') });
+  items.push({ label: (col.designation === 'yEr' ? '✓ ' : '   ') + (tr ? 'Hata Çubuğu Yap (yEr)' : 'Set as Error Bar (yEr)'), action: () => setColDesignation(cIdx, 'yEr') });
+  items.push({ label: (col.designation === 'Info' ? '✓ ' : '   ') + (tr ? 'Bilgi / Grafik Dışı Yap (Info)' : 'Set as Info / Non-plotted (Info)'), action: () => setColDesignation(cIdx, 'Info') });
   items.push({ label: tr ? '⚖ Sütunu Normalize Et...' : '⚖ Normalize Column...', action: () => openNormalizeModal(cIdx) });
   items.push({ label: tr ? '+ Yeni Sütun Ekle' : '+ Add New Column', action: () => addNewColumn() });
   items.push({ label: tr ? '+ Yeni Satır Ekle' : '+ Add New Row', action: () => addNewRow() });
@@ -5167,23 +5171,33 @@ function drawGroupedColumnChart(c, W, H, pad, plotW, plotH, xCol, yCols, errCol,
     c.fillRect(cx - barW / 2, rectY, barW, rectH);
     c.strokeRect(cx - barW / 2, rectY, barW, rectH);
 
-    // Individual Replicate Points only when multi-replicate column mode is active
+    // Individual Replicate Points (centered symmetric scatter with crisp publication halo)
+    let highestDotY = barTop;
     if (!useRowCategories && g.vals.length > 1 && g.vals.length <= 30) {
+      const spread = Math.min(g.vals.length, 5);
+      c.save();
       c.fillStyle = barOutlineColor;
+      c.strokeStyle = isDark ? '#0e131f' : '#ffffff';
+      c.lineWidth = 1.2;
       g.vals.forEach((v, rIdx) => {
-        const jitter = ((rIdx % 5) - 2) * (barW * 0.11);
+        const slot = (rIdx % spread) - (spread - 1) / 2;
+        const jitter = slot * (barW * 0.14);
+        const py = toY(v);
+        if (py < highestDotY) highestDotY = py;
         c.beginPath();
-        c.arc(cx + jitter, toY(v), 2.2, 0, Math.PI * 2);
+        c.arc(cx + jitter, py, 2.9, 0, Math.PI * 2);
         c.fill();
+        c.stroke();
       });
+      c.restore();
     }
 
-    // ±yEr / ±SD Error Bar with OriginPro thin crisp caps
-    let topAnchorY = barTop;
+    // ±yEr / ±SD Error Bar with thin crisp caps
+    let topAnchorY = Math.min(barTop, highestDotY);
     if (state.style.showErrorBars && g.sd > 0) {
       const eTop = toY(g.mean + g.sd);
       const eBot = toY(Math.max(0, g.mean - g.sd));
-      topAnchorY = eTop;
+      topAnchorY = Math.min(topAnchorY, eTop);
       c.strokeStyle = barOutlineColor;
       c.lineWidth = 1.1;
       c.beginPath();
@@ -5896,11 +5910,18 @@ function computeFitStats(yObs, yPred, paramCount) {
 
 function cycleColDesignation(i) {
   const c = state.columns[i]; if (!c) return;
-  const order = ['X', 'Y', 'yEr'];
-  c.designation = order[(order.indexOf(c.designation) + 1) % 3];
+  const order = ['X', 'Y', 'yEr', 'Info'];
+  const idx = order.indexOf(c.designation);
+  c.designation = order[(idx + 1) % order.length];
   wbCommit();
   renderAll();
 }
+window.setColDesignation = function(i, des) {
+  const c = state.columns[i]; if (!c) return;
+  c.designation = des;
+  wbCommit();
+  renderAll();
+};
 function fPValue(F, d1, d2) {
   if (!Number.isFinite(F) || F <= 0) return 1;
   return regularizedIncompleteBeta(d2 / 2, d1 / 2, d2 / (d2 + d1 * F));
@@ -7740,7 +7761,7 @@ window.createImageLabBook = function(opts) {
     gadgets: deepCloneSafe(state.gadgets),
     view: { xMin: null, xMax: null, yMin: null, yMax: null, zoomLevel: 100 },
     overlays: [],
-    significanceBrackets: [],
+    significanceBrackets: Array.isArray(opts.significanceBrackets) ? deepCloneSafe(opts.significanceBrackets) : [],
     linearWeight: 'none',
     reportHtml: opts.reportHtml || defaultEmptyReportHTML(),
     fitSummaryHtml: defaultEmptyFitSummaryHTML(),
@@ -10676,6 +10697,12 @@ hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
       <div id="ilTabAnalyze" class="il-tp">
         <div class="il-sec" style="border-color:rgba(20,184,166,.45)">
           <h4><span>💧 Temas Açısı (Contact Angle)</span></h4>
+          <div class="il-row">
+            <label style="flex:0;white-space:nowrap;font-size:10.5px;opacity:.85">Grup:</label>
+            <input type="text" id="ilGroupInput" value="Kontrol" placeholder="Malzeme / Durum (ör. PCL, O₂ Plazma)" oninput="ilSyncGroupInputs(this.value)" style="flex:1;padding:3px 7px;font-size:11px">
+            <button type="button" onclick="ilPromptNewGroup()" title="Yeni Grup / Durum Ekle" style="font-size:11px;padding:3px 7px">+ Grup</button>
+          </div>
+          <div id="ilGroupChips" style="display:flex;flex-wrap:wrap;gap:4px"></div>
           <div id="ilContactReadout" class="il-valbox">
             Damla üzerinde 3 nokta seçin (0/3):<br><span style="opacity:.7">1. Sol taban · 2. Sağ taban · 3. Tepe</span>
           </div>
@@ -10685,6 +10712,7 @@ hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
             <button type="button" class="pri" onclick="ilAddContactResult()" style="font-size:11px">+ Ekle</button>
           </div>
           <button type="button" class="teal" onclick="ilSendContactToAbscissa()" style="width:100%;font-size:11px">📈 Temas Açısını Grafiğe Dök</button>
+          <div id="ilCaGroupSummary" class="il-valbox" style="display:none;font-size:10.5px"></div>
         </div>
 
         <div id="ilPointBox" class="il-sec" style="border-color:rgba(250,204,21,.45);display:none">
@@ -10893,9 +10921,14 @@ hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
               <button type="button" class="il-pill-sm" onclick="ilClearResults()">Temizle</button>
             </span>
           </h4>
+          <div class="il-row">
+            <label style="flex:0;white-space:nowrap;font-size:10.5px;opacity:.85">Aktif Grup:</label>
+            <input type="text" id="ilGroupInput2" value="Kontrol" placeholder="Malzeme / Durum" oninput="ilSyncGroupInputs(this.value)" style="flex:1;padding:3px 7px;font-size:11px">
+            <button type="button" onclick="ilPromptNewGroup()" style="font-size:11px;padding:3px 7px">+ Grup</button>
+          </div>
           <div class="il-tblwrap" style="flex:1;max-height:none">
             <table>
-              <thead><tr><th>#</th><th>Tip</th><th>Değer</th><th>Mean</th><th>SD</th><th>IntDen</th></tr></thead>
+              <thead><tr><th>#</th><th>Grup</th><th>Tip</th><th>Değer</th><th>Mean</th><th>SD</th><th></th></tr></thead>
               <tbody id="ilResBody"></tbody>
             </table>
           </div>
@@ -11019,6 +11052,62 @@ window.ilPasteTip=()=>notify('Görseli kopyaladıktan sonra Ctrl+V ile yapışt�
 window.ilToggleScaleBar=()=>{$('ilShowScaleBar').checked=!$('ilShowScaleBar').checked;ilRender();};
 window.ilToggleInvert=()=>{$('ilInvert').checked=!$('ilInvert').checked;ilRender();};
 window.ilClearResults=()=>{ilResults.length=0;ilRenderResults();};
+window.ilGetActiveGroup=()=>{const el=$('ilGroupInput');return (el&&el.value.trim())||'Kontrol';};
+window.ilSyncGroupInputs=val=>{
+ const g1=$('ilGroupInput'),g2=$('ilGroupInput2');
+ if(g1&&g1.value!==val)g1.value=val;
+ if(g2&&g2.value!==val)g2.value=val;
+ ilUpdateGroupUI();
+};
+window.ilSelectGroup=name=>{ilSyncGroupInputs(name);};
+window.ilPromptNewGroup=()=>{
+ const existing=new Set(ilResults.map(r=>r.group||'Kontrol'));
+ let n=existing.size+2,def='Durum '+n;
+ while(existing.has(def)){n++;def='Durum '+n;}
+ const next=prompt('Yeni malzeme / deney grubu adı (ör. PCL, O₂ Plazma, Kolajen):',def);
+ if(next&&next.trim()){ilSyncGroupInputs(next.trim());}
+};
+window.ilDeleteResult=idx=>{
+ if(idx<0||idx>=ilResults.length)return;
+ ilResults.splice(idx,1);ilRenderResults();
+};
+window.ilRenameResultGroup=idx=>{
+ const r=ilResults[idx];if(!r)return;
+ const next=prompt('Bu ölçümün deney grubu:',r.group||'Kontrol');
+ if(next&&next.trim()){r.group=next.trim();ilRenderResults();}
+};
+function ilCalcStats(vals){
+ const n=vals.length;if(!n)return{n:0,mean:0,sd:0,sem:0,min:0,max:0};
+ const mean=vals.reduce((a,b)=>a+b,0)/n;
+ const sd=n>1?Math.sqrt(vals.reduce((s,v)=>s+(v-mean)*(v-mean),0)/(n-1)):0;
+ return{n,mean,sd,sem:sd/Math.sqrt(n),min:Math.min(...vals),max:Math.max(...vals)};
+}
+function ilUpdateGroupUI(){
+ const active=ilGetActiveGroup();
+ const chipBox=$('ilGroupChips');
+ if(chipBox){
+  const counts=new Map();
+  ilResults.forEach(r=>{const g=r.group||'Kontrol';counts.set(g,(counts.get(g)||0)+1);});
+  if(!counts.has(active))counts.set(active,0);
+  chipBox.innerHTML=Array.from(counts.entries()).map(([g,cnt])=>{
+   const isAct=g===active;
+   const esc=g.replace(/'/g,"\\'");
+   return `<button type="button" onclick="ilSelectGroup('${esc}')" class="il-pill-sm${isAct?' act':''}" style="font-size:10px;padding:2px 7px">${g}${cnt?` (n=${cnt})`:''}</button>`;
+  }).join('');
+ }
+ const sumBox=$('ilCaGroupSummary');
+ if(sumBox){
+  const caRows=ilResults.filter(r=>r.type==='Contact Angle');
+  if(!caRows.length){sumBox.style.display='none';return;}
+  const gm=new Map();
+  caRows.forEach(r=>{const g=r.group||'Kontrol';if(!gm.has(g))gm.set(g,[]);gm.get(g).push(Number(r.num||0));});
+  sumBox.style.display='block';
+  sumBox.innerHTML=Array.from(gm.entries()).map(([g,vs])=>{
+   const st=ilCalcStats(vs);
+   return `<div style="display:flex;justify-content:space-between;gap:8px"><b>${g} (n=${st.n})</b><span>${st.mean.toFixed(1)}${st.n>1?` ± ${st.sd.toFixed(1)}`:''}°</span></div>`;
+  }).join('');
+ }
+}
 
 // Open / Close
 window.welcomeOpenImageLab=presetTool=>{closeWelcomeOverlay(true);openImageLab(true,presetTool);};
@@ -11093,7 +11182,7 @@ window.ilUndoPoint=()=>{if(ilPoints.length){ilPoints.pop();updatePointCounter();
 window.ilResetPoints=()=>{ilPoints=[];updatePointCounter();ilRender();};
 window.ilAddPointResult=()=>{
  if(!ilPoints.length){notify('Önce görüntü üzerinde en az 1 nokta işaretleyin');return;}
- ilResults.push({type:'Point Count',val:`${ilPoints.length} pt`,num:ilPoints.length,mean:0,sd:0,intDen:0});
+ ilResults.push({group:ilGetActiveGroup(),type:'Point Count',val:`${ilPoints.length} pt`,num:ilPoints.length,mean:0,sd:0,intDen:0});
  ilRenderResults();notify(`Nokta sayısı eklendi: ${ilPoints.length}`);
 };
 window.ilAddPointAt=(x,y)=>{ilPoints.push([x,y]);updatePointCounter();ilRender();};
@@ -11736,17 +11825,18 @@ window.ilAutoDetectDroplet=()=>{
  if(ca)notify(`Damla algılandı: θ = ${ca.thetaDeg.toFixed(2)}°`);
  return ca;
 };
-window.ilAddContactResult=()=>{
+window.ilAddContactResult=grpOverride=>{
  const ca=computeContactAngle();if(!ca){notify('Önce damla üzerinde 3 nokta seçin veya Oto Algıla tıklayın');return;}
  const sc=ilScale.pxPerUnit||1;
+ const grp=(grpOverride&&String(grpOverride).trim())||ilGetActiveGroup();
  const cls=ca.thetaDeg<10?'Süperhidrofilik':ca.thetaDeg<90?'Hidrofilik':ca.thetaDeg>=150?'Süperhidrofobik':'Hidrofobik';
  ilResults.push({
-  type:'Contact Angle',val:ca.thetaDeg.toFixed(2)+'°',num:+ca.thetaDeg.toFixed(3),
+  group:grp,type:'Contact Angle',val:ca.thetaDeg.toFixed(2)+'°',num:+ca.thetaDeg.toFixed(3),
   mean:+(ca.D/sc).toFixed(2),baseD:+(ca.D/sc).toFixed(2),heightH:+(ca.h/sc).toFixed(2),
   sd:ca.extra?+(Math.abs(ca.extra.tL-ca.extra.tR)/2).toFixed(2):0,
   intDen:+(ca.h/sc).toFixed(2),cls
  });
- ilRenderResults();notify(`Temas açısı eklendi: ${ca.thetaDeg.toFixed(2)}°`);
+ ilRenderResults();notify(`[${grp}] Temas açısı eklendi: ${ca.thetaDeg.toFixed(2)}°`);
 };
 
 // Magic Wand (4-connected tolerance flood fill)
@@ -12080,18 +12170,18 @@ window.ilMeasureActive=()=>{
  if(!ilHasImg)return;
  if(ilTool==='contact'&&ilContactPts.length===3){ilAddContactResult();return;}
  if(ilTool==='point'&&ilPoints.length){
-  ilResults.push({type:'Point Count',val:`${ilPoints.length} pt`,num:ilPoints.length,mean:0,sd:0,intDen:0});
+  ilResults.push({group:ilGetActiveGroup(),type:'Point Count',val:`${ilPoints.length} pt`,num:ilPoints.length,mean:0,sd:0,intDen:0});
   ilRenderResults();notify(`Nokta sayısı eklendi: ${ilPoints.length}`);return;
  }
  if(ilTool==='angle'&&ilAnglePts.length===3){
   const[a,v,b]=ilAnglePts,v1=[a[0]-v[0],a[1]-v[1]],v2=[b[0]-v[0],b[1]-v[1]];
   const ang=Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/((Math.hypot(...v1)*Math.hypot(...v2))||1))))*180/Math.PI;
-  ilResults.push({type:'Angle',val:ang.toFixed(2)+'°',num:+ang.toFixed(3),mean:0,sd:0,intDen:0});
+  ilResults.push({group:ilGetActiveGroup(),type:'Angle',val:ang.toFixed(2)+'°',num:+ang.toFixed(3),mean:0,sd:0,intDen:0});
   ilRenderResults();return;
  }
  if(!ilRoi){notify('Önce bir ROI (Çizgi, Dikdörtgen, Elips, Çokgen veya Wand) seçin');return;}
  const id=getProcessedImageData();if(!id)return;
- const res=measureRoiObj(ilRoi,id);if(res){ilResults.push(res);ilRenderResults();notify(`Ölçüm eklendi: ${res.val}`);}
+ const res=measureRoiObj(ilRoi,id);if(res){res.group=ilGetActiveGroup();ilResults.push(res);ilRenderResults();notify(`[${res.group}] Ölçüm eklendi: ${res.val}`);}
 };
 window.ilSetRoi=r=>{ilRoi=r;ilRender();};
 window.ilRoiAdd=()=>{
@@ -12103,7 +12193,7 @@ window.ilRoiAdd=()=>{
 window.ilRoiMeasureAll=()=>{
  if(!ilRoiManager.length){notify('ROI yöneticisi boş');return;}
  const id=getProcessedImageData();if(!id)return;
- ilRoiManager.forEach(item=>{const res=measureRoiObj(item.roi,id);if(res){res.type=item.name;ilResults.push(res);}});
+ ilRoiManager.forEach(item=>{const res=measureRoiObj(item.roi,id);if(res){res.group=ilGetActiveGroup();res.type=item.name;ilResults.push(res);}});
  ilRenderResults();ilSwitchTab('ilTabResults');notify(`${ilRoiManager.length} ROI ölçüldü`);
 };
 window.ilRoiSelect=idx=>{
@@ -12122,71 +12212,144 @@ function ilRenderRoiManager(){
 function ilRenderResults(){
  $('ilResCount').textContent=String(ilResults.length);
  $('ilResBody').innerHTML=ilResults.map((r,i)=>
-  `<tr><td>${i+1}</td><td>${r.type}</td><td>${r.val}</td><td>${r.mean||0}</td><td>${r.sd||0}</td><td>${r.intDen||0}</td></tr>`
+  `<tr><td>${i+1}</td><td style="cursor:pointer;color:#2dd4bf" title="Grubu değiştirmek için tıklayın" onclick="ilRenameResultGroup(${i})">${r.group||'Kontrol'}</td><td>${r.type}</td><td>${r.val}</td><td>${r.mean||0}</td><td>${r.sd||0}</td><td><button type="button" onclick="ilDeleteResult(${i})" style="padding:0 4px;font-size:10px;border:0;background:transparent;color:#f87171">×</button></td></tr>`
  ).join('');
+ ilUpdateGroupUI();
 }
 
 // Export & Abscissa Integration
 window.ilExportCSV=()=>{
  if(!ilResults.length){notify('Önce en az 1 ölçüm yapın');return;}
- const rows=['#,Type,Value,Numeric,Mean,SD,IntDen'].concat(ilResults.map((r,i)=>`${i+1},"${r.type}","${r.val}",${r.num||0},${r.mean||0},${r.sd||0},${r.intDen||0}`));
+ const rows=['#,Group,Type,Value,Numeric,Mean,SD,IntDen'].concat(ilResults.map((r,i)=>`${i+1},"${r.group||'Kontrol'}","${r.type}","${r.val}",${r.num||0},${r.mean||0},${r.sd||0},${r.intDen||0}`));
  const blob=new Blob([rows.join('\n')],{type:'text/csv;charset=utf-8;'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='abscissa_gorsel_analiz.csv';a.click();
 };
 window.ilCopyResults=()=>{
  if(!ilResults.length)return;
- const txt=['#\tType\tValue\tMean\tSD\tIntDen'].concat(ilResults.map((r,i)=>`${i+1}\t${r.type}\t${r.val}\t${r.mean||0}\t${r.sd||0}\t${r.intDen||0}`)).join('\n');
+ const txt=['#\tGroup\tType\tValue\tMean\tSD\tIntDen'].concat(ilResults.map((r,i)=>`${i+1}\t${r.group||'Kontrol'}\t${r.type}\t${r.val}\t${r.mean||0}\t${r.sd||0}\t${r.intDen||0}`)).join('\n');
  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>notify('Sonuçlar panoya kopyalandı'));
 };
+function ilBuildPrismGroupBook(opts){
+ const gm=new Map();
+ opts.rows.forEach(r=>{
+  const g=r.group||'Kontrol';
+  if(!gm.has(g))gm.set(g,{name:g,vals:[],sds:[]});
+  gm.get(g).vals.push(+Number(opts.getVal(r)||0).toFixed(3));
+  gm.get(g).sds.push(+Number(r.sd||0).toFixed(3));
+ });
+ const groupList=Array.from(gm.values());
+ const maxN=Math.max(...groupList.map(g=>g.vals.length),1);
+ const cols=[{letter:'A',designation:'X',longName:'Replikat #',units:'#',comments:'Replikat',data:Array.from({length:maxN},(_,i)=>i+1)}];
+ groupList.forEach(g=>{
+  const padded=g.vals.slice();while(padded.length<maxN)padded.push(NaN);
+  cols.push({letter:getColLetter(cols.length),designation:'Y',longName:g.name,units:opts.unit||'',comments:`n=${g.vals.length}`,data:padded});
+ });
+ const allSingle=groupList.every(g=>g.vals.length===1);
+ if(allSingle&&groupList.some(g=>g.sds[0]>0)){
+  const eData=groupList.map(g=>g.sds[0]);while(eData.length<maxN)eData.push(NaN);
+  cols.push({letter:getColLetter(cols.length),designation:'yEr',longName:'±SD',units:opts.unit||'',comments:'Kontur sapması',data:eData});
+ }
+ // Summary Info column (non-plotted reference metadata)
+ const infoRows=groupList.map(g=>{
+  const st=ilCalcStats(g.vals);
+  return `${g.name}: ${st.mean.toFixed(2)}±${st.sd.toFixed(2)}${opts.unit||''} (n=${st.n})`;
+ });
+ while(infoRows.length<maxN)infoRows.push('');
+ cols.push({letter:getColLetter(cols.length),designation:'Info',longName:'Grup Özeti (Mean ± SD)',units:'',comments:'Bilgi',data:infoRows});
+
+ // Automatic Welch's t-test significance brackets (vs. first group / Control)
+ const brackets=[];
+ let tier=0;
+ if(groupList.length>=2&&typeof welchTTest==='function'){
+  const ctrl=groupList[0];
+  for(let i=1;i<groupList.length;i++){
+   const gi=groupList[i];
+   if(ctrl.vals.length>=2&&gi.vals.length>=2){
+    const res=welchTTest(ctrl.vals,gi.vals);
+    if(Number.isFinite(res.p)&&res.p<0.05){
+     const stars=typeof pValueToStars==='function'?pValueToStars(res.p):'*';
+     brackets.push({id:Date.now()+i,g1:0,g2:i,label:stars,tier:tier%3,fontSize:14,pValue:res.p});
+     tier++;
+    }
+   }
+  }
+ }
+ // Compute Report HTML table (Mean ± SD, SEM, Min-Max, p-value vs Control)
+ const maxPeak=Math.max(...groupList.map(g=>{const st=ilCalcStats(g.vals);return st.mean+Math.max(st.sd,allSingle?g.sds[0]:0);}),1);
+ const tblRows=groupList.map((g,i)=>{
+  const st=ilCalcStats(g.vals);
+  let pTxt='—';
+  if(i>0&&groupList[0].vals.length>=2&&g.vals.length>=2&&typeof welchTTest==='function'){
+   const pv=welchTTest(groupList[0].vals,g.vals).p;
+   pTxt=pv<0.0001?'<0.0001 ****':pv<0.001?pv.toFixed(4)+' ***':pv<0.01?pv.toFixed(3)+' **':pv<0.05?pv.toFixed(3)+' *':'ns ('+pv.toFixed(3)+')';
+  }
+  const extraCol=opts.extraColFn?`<td>${opts.extraColFn(st,g)}</td>`:'';
+  return `<tr><td class="font-semibold pr-3 py-1">${g.name}</td><td class="pr-3">${st.n}</td><td class="pr-3 font-mono">${st.mean.toFixed(2)} ± ${st.sd.toFixed(2)}${opts.unit||''}</td><td class="pr-3 font-mono">${st.sem.toFixed(2)}</td><td class="pr-3 font-mono">${st.min.toFixed(1)}–${st.max.toFixed(1)}</td>${extraCol}<td class="font-mono">${pTxt}</td></tr>`;
+ }).join('');
+ const repHtml=`<div class="p-4 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/50 dark:bg-emerald-950/25 text-xs space-y-2">
+  <div class="font-bold text-emerald-700 dark:text-emerald-300">${opts.reportTitle}</div>
+  <div class="overflow-x-auto"><table class="w-full text-left border-collapse">
+   <thead><tr class="border-b border-emerald-200 dark:border-emerald-800/60 text-[10px] uppercase opacity-75">
+    <th class="pr-3 py-1">Grup</th><th class="pr-3">n</th><th class="pr-3">Mean ± SD</th><th class="pr-3">SEM</th><th class="pr-3">Min–Max</th>${opts.extraColHeader?`<th class="pr-3">${opts.extraColHeader}</th>`:''}<th>p (vs ${groupList[0].name})</th>
+   </tr></thead><tbody>${tblRows}</tbody>
+  </table></div>
+  <div class="text-[10.5px] opacity-75">İstatistiksel karşılaştırma: Welch's t-test (* p&lt;0.05, ** p&lt;0.01, *** p&lt;0.001, **** p&lt;0.0001).</div>
+ </div>`;
+
+ let yMaxM=opts.yMaxManual!==undefined?opts.yMaxManual:null;
+ if(yMaxM!==null&&brackets.length){
+  yMaxM=Math.max(yMaxM,Math.ceil((maxPeak*(1.22+0.12*brackets.length))/30)*30);
+ }
+ ilFromWelcome=false;closeImageLab();
+ createImageLabBook({
+  name:opts.name,
+  plotType:'bar',
+  title:opts.title,
+  xLabel:opts.xLabel,
+  yLabel:opts.yLabel,
+  yMinManual:0,
+  yMaxManual:yMaxM,
+  yIncManual:opts.yIncManual!==undefined?opts.yIncManual:null,
+  showErrorBars:true,
+  showBarValues:true,
+  barValueUnit:opts.unit||'',
+  refLineY:opts.refLineY!==undefined?opts.refLineY:null,
+  refLineLabel:opts.refLineLabel||'',
+  significanceBrackets:brackets,
+  reportHtml:repHtml,
+  columns:cols
+ });
+}
 window.ilSendContactToAbscissa=()=>{
  let caRows=ilResults.filter(r=>r.type==='Contact Angle');
  if(!caRows.length){
   const ca=computeContactAngle();
   if(!ca){notify('Önce damla üzerinde 3 nokta seçin veya Oto Algıla tıklayın');return;}
   const sc=ilScale.pxPerUnit||1;
-  const cls=ca.thetaDeg<10?'Süperhidrofilik':ca.thetaDeg<90?'Hidrofilik':ca.thetaDeg>=150?'Süperhidrofobik':'Hidrofobik';
   caRows=[{
-   num:+ca.thetaDeg.toFixed(2),
+   group:ilGetActiveGroup(),type:'Contact Angle',num:+ca.thetaDeg.toFixed(2),
    sd:ca.extra?+(Math.abs(ca.extra.tL-ca.extra.tR)/2).toFixed(2):0,
-   baseD:+(ca.D/sc).toFixed(2),heightH:+(ca.h/sc).toFixed(2),cls
+   baseD:+(ca.D/sc).toFixed(2),heightH:+(ca.h/sc).toFixed(2)
   }];
  }
- const thetas=caRows.map(r=>Number(r.num||0));
- const meanT=thetas.reduce((a,b)=>a+b,0)/thetas.length;
- const sdT=thetas.length>1?Math.sqrt(thetas.reduce((s,v)=>s+(v-meanT)*(v-meanT),0)/(thetas.length-1)):0;
- const maxT=Math.max(...thetas);
- const u=ilScale.unit;
- ilFromWelcome=false;closeImageLab();
- const repHtml=`<div class="p-4 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/60 dark:bg-emerald-950/25 text-xs space-y-1.5">
-  <div class="font-bold text-emerald-700 dark:text-emerald-300">💧 Görsel Analiz — Su Temas Açısı (WCA) Özeti</div>
-  <div>Ölçüm Sayısı (N): <b>${thetas.length}</b> · Ortalama θ: <b>${meanT.toFixed(2)}° ± ${sdT.toFixed(2)}°</b></div>
-  <div>Aralık: <b>${Math.min(...thetas).toFixed(2)}° – ${maxT.toFixed(2)}°</b> · Referans Sınır: <b>θ = 90°</b></div>
- </div>`;
- createImageLabBook({
+ const maxT=Math.max(...caRows.map(r=>Number(r.num||0)));
+ ilBuildPrismGroupBook({
+  rows:caRows,
+  getVal:r=>r.num,
   name:'Temas Açısı (θ)',
-  plotType:'bar',
   title:'Su Temas Açısı (Water Contact Angle)',
-  xLabel:'Örnek / Ölçüm',
+  xLabel:'Malzeme / Deney Grubu',
   yLabel:'Temas Açısı, θ (°)',
-  yMinManual:0,
+  unit:'°',
   yMaxManual:maxT>95?180:120,
   yIncManual:30,
-  showErrorBars:true,
-  showBarValues:true,
-  barValueUnit:'°',
   refLineY:90,
   refLineLabel:'θ = 90° (Hidrofilik / Hidrofobik)',
-  reportHtml:repHtml,
-  columns:[
-   {letter:'A',designation:'X',longName:'Örnek',units:'',comments:'Görsel Analiz',data:caRows.map((_,i)=>`Ölçüm ${i+1}`)},
-   {letter:'B',designation:'Y',longName:'Temas Açısı (θ)',units:'°',comments:'Spherical Cap',data:thetas.map(v=>+v.toFixed(2))},
-   {letter:'C',designation:'yEr',longName:'±SD (θ)',units:'°',comments:'Kontur sapması',data:caRows.map(r=>+Number(r.sd||0).toFixed(2))},
-   {letter:'D',designation:'Info',longName:'Taban Çapı (D)',units:u,comments:'Bilgi',data:caRows.map(r=>+Number(r.baseD||r.mean||0).toFixed(2))},
-   {letter:'E',designation:'Info',longName:'Yükseklik (h)',units:u,comments:'Bilgi',data:caRows.map(r=>+Number(r.heightH||r.intDen||0).toFixed(2))},
-   {letter:'F',designation:'Info',longName:'Yüzey Sınıfı',units:'',comments:'Bilgi',data:caRows.map(r=>r.cls||(r.num<90?'Hidrofilik':'Hidrofobik'))}
-  ]
+  reportTitle:'💧 Görsel Analiz — Su Temas Açısı (WCA) · Mean ± SD',
+  extraColHeader:'Yüzey Sınıfı',
+  extraColFn:st=>st.mean<10?'Süperhidrofilik':st.mean<90?'Hidrofilik':st.mean>=150?'Süperhidrofobik':'Hidrofobik'
  });
- notify('Temas açısı grafiği yeni "Görsel Analiz" Book içinde oluşturuldu');
+ notify('Temas açısı grafiği (Mean ± SD) yeni "Görsel Analiz" Book içinde oluşturuldu');
 };
 window.ilSendProfileToAbscissa=()=>{
  const pr=sampleLineProfile();
@@ -12265,6 +12428,15 @@ window.ilSendResultsToAbscissa=()=>{
  const isRoi=r=>/ROI|RECT|ELLIPSE|POLYGON|FREEHAND|MASK/i.test(r.type||'');
  const roiRows=ilResults.filter(isRoi);
  if(roiRows.length>0&&roiRows.length>=ilResults.length/2){
+  const gmR=new Set(roiRows.map(r=>r.group||'Kontrol'));
+  if(gmR.size>=2&&gmR.size<roiRows.length){
+   ilBuildPrismGroupBook({
+    rows:roiRows,getVal:r=>r.mean,name:'ROI Dansitometri',
+    title:'ROI Yoğunluk Analizi (Mean ± SD)',xLabel:'Deney Grubu',yLabel:'Ortalama Yoğunluk (a.u.)',
+    unit:'',reportTitle:'📊 Görsel Analiz — ROI Dansitometri · Mean ± SD'
+   });
+   notify('Gruplanmış ROI grafiği yeni "Görsel Analiz" Book içinde oluşturuldu');return;
+  }
   const refMean=Number(roiRows[0].mean)||1;
   ilFromWelcome=false;closeImageLab();
   const repHtml=`<div class="p-4 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/60 dark:bg-emerald-950/25 text-xs space-y-1.5">
@@ -12298,6 +12470,15 @@ window.ilSendResultsToAbscissa=()=>{
  const bName=isLen?'Uzunluk Ölçümü':isAng?'Açı Ölçümü':isPt?'Nokta Sayımı':'Görsel Ölçümler';
  const unit=isLen?ilScale.unit:isAng?'°':isPt?'adet':'';
  const yLbl=isLen?`Uzunluk (${ilScale.unit})`:isAng?'Açı (°)':isPt?'Nokta Sayısı':'Değer';
+ const gmO=new Set(ilResults.map(r=>r.group||'Kontrol'));
+ if(gmO.size>=1&&gmO.size<ilResults.length){
+  ilBuildPrismGroupBook({
+   rows:ilResults,getVal:r=>r.num,name:bName,title:`${bName} (Mean ± SD)`,
+   xLabel:'Malzeme / Deney Grubu',yLabel:yLbl,unit:isAng?'°':'',
+   reportTitle:`📊 Görsel Analiz — ${bName} · Mean ± SD`
+  });
+  notify(`"${bName}" (Mean ± SD) yeni Görsel Analiz Book içinde oluşturuldu`);return;
+ }
  ilFromWelcome=false;closeImageLab();
  createImageLabBook({
   name:bName,
