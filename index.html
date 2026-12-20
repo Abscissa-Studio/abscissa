@@ -2892,6 +2892,10 @@ function loadSampleDataset(key) {
   state.style.yIncManual = null;
   state.style.legendPos = { rx: null, ry: null };
   state.style.labelOffsets = { title: { dx: 0, dy: 0 }, x: { dx: 0, dy: 0 }, y: { dx: 0, dy: 0 } };
+  state.style.refLineY = null;
+  state.style.refLineLabel = '';
+  state.style.showBarValues = false;
+  state.style.barValueUnit = '';
   document.getElementById('importedBooksSection').classList.add('hidden');
 
   if (key === 'blank') {
@@ -3763,6 +3767,10 @@ function restoreProjectJSON(parsed, filename) {
     : [];
   state.plotType = parsed.plotType || 'bar';
   state.targetYColIndex = parsed.targetYColIndex ?? 1;
+  state.style.refLineY = null;
+  state.style.refLineLabel = '';
+  state.style.showBarValues = false;
+  state.style.barValueUnit = '';
   if (parsed.style) Object.assign(state.style, parsed.style);
   if (parsed.gadgets) Object.assign(state.gadgets, parsed.gadgets);
   if (parsed.view) Object.assign(state.view, parsed.view);
@@ -7619,6 +7627,10 @@ function loadBookIntoState(idx, skipSnapshot) {
   state.columns = cloneColsKeepNaN(b.columns);
   state.plotType = b.plotType || 'bar';
   state.targetYColIndex = b.targetYColIndex ?? 1;
+  state.style.refLineY = null;
+  state.style.refLineLabel = '';
+  state.style.showBarValues = false;
+  state.style.barValueUnit = '';
   if (b.style) Object.assign(state.style, deepCloneSafe(b.style));
   if (b.gadgets) Object.assign(state.gadgets, deepCloneSafe(b.gadgets));
   if (b.view) Object.assign(state.view, deepCloneSafe(b.view));
