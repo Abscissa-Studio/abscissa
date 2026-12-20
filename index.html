@@ -107,7 +107,7 @@
   <input type="file" id="fileInput" accept=".csv,.txt,.tsv,.json" class="hidden" />
 
   <!-- Top Application Titlebar & Menu -->
-  <header class="h-10 px-3 flex items-center justify-between border-b border-slate-200 dark:border-sci-border bg-white dark:bg-sci-panel/95 text-xs shrink-0">
+  <header style="height:52px;min-height:52px" class="px-3 flex items-center justify-between border-b border-slate-200 dark:border-sci-border bg-white dark:bg-sci-panel/95 text-xs shrink-0">
     <div class="flex items-center gap-2.5">
       <div onclick="openWelcomeOverlay()" title="Abscissa — Başlangıç Ekranı" style="cursor:pointer" class="flex items-center gap-2 font-semibold tracking-tight text-slate-900 dark:text-white">
         <svg id="abscissaHeaderLogo" class="w-6 h-6 shrink-0" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="border-radius:7px;box-shadow:0 2px 8px -2px rgba(37,99,235,.55)"><defs><linearGradient id="absG1" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#2563eb"/><stop offset=".55" stop-color="#0ea5e9"/><stop offset="1" stop-color="#10b981"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#absG1)"/><path d="M5.5 22.5H26.5M23.5 20L26.5 22.5L23.5 25" stroke="rgba(255,255,255,0.7)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.2 22.5L16 7.6L22.8 22.5" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.4" y1="17.5" x2="20.6" y2="17.5" stroke="rgba(255,255,255,0.9)" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7.6" r="2.2" fill="#ffffff"/><circle cx="16" cy="17.5" r="2" fill="#a7f3d0"/></svg>
@@ -1545,8 +1545,8 @@
     #welcomeOverlay .wlc-intro p { font-size: 13px; color: #64748b; margin: 0; }
     .dark #welcomeOverlay .wlc-intro p { color: #94a3b8; }
 
-    #welcomeOverlay .wlc-hero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    @media (max-width: 960px) { #welcomeOverlay .wlc-hero { grid-template-columns: repeat(2, 1fr); } #welcomeOverlay #wlcResumeCard { grid-column: 1 / -1; } }
+    #welcomeOverlay .wlc-hero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: stretch; }
+    @media (max-width: 960px) { #welcomeOverlay .wlc-hero { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 640px) { #welcomeOverlay .wlc-hero { grid-template-columns: 1fr; } }
     #welcomeOverlay .wlc-choice.stu:hover { border-color: #0ea5e9; box-shadow: 0 18px 36px -14px rgba(14,165,233,.28); }
     #welcomeOverlay .wlc-badge-ico.sky { background: #e0f2fe; color: #0284c7; }
@@ -1556,11 +1556,11 @@
     #welcomeOverlay .wlc-badge-ico.teal { background: #ccfbf1; color: #0f766e; }
     .dark #welcomeOverlay .wlc-badge-ico.teal { background: rgba(20,184,166,.22); color: #2dd4bf; }
     #welcomeOverlay .wlc-cta.teal { background: linear-gradient(135deg, #0d9488, #0f766e); color: #fff; box-shadow: 0 6px 16px -4px rgba(13,148,136,.5); }
-    #welcomeOverlay .wlc-choice { order: 1; }
+    #welcomeOverlay .wlc-choice { order: 1; height: 100%; }
     #welcomeOverlay .wlc-choice.stu { order: 2; }
     #welcomeOverlay .wlc-choice.ilab { order: 3; }
     #welcomeOverlay .wlc-choice.tpl { order: 4; }
-    #welcomeOverlay #wlcResumeCard { order: 5; grid-column: span 2; }
+    #welcomeOverlay #wlcResumeCard { order: 5; grid-column: auto; }
 
     #welcomeOverlay .wlc-choice {
       position: relative; display: flex; flex-direction: column; justify-content: space-between;
