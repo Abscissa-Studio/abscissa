@@ -119,7 +119,7 @@
             <circle cx="3" cy="13" r="1.4" fill="currentColor" stroke="none"/>
           </svg>
         </span>
-        <span id="abscissaHeaderLogo" style="font-family:var(--nb-font-head);font-size:17px;font-weight:700;letter-spacing:0.06em;line-height:1">ABSCISSA</span>
+        <span id="abscissaHeaderLogo" style="font-family:var(--nb-font-head);font-size:21px;font-weight:900;letter-spacing:0.06em;line-height:1">ABSCISSA</span>
       </div>
 
       <!-- Menu Bar -->
@@ -228,37 +228,17 @@
     <!-- Ribbon Category Pills -->
     <div class="flex items-center gap-1 pr-2 border-r border-slate-200 dark:border-sci-border shrink-0">
       <button data-i18n="rtab.all" onclick="switchRibbonTab('all')" id="rtab-all" class="px-2 py-1 rounded text-[11px] font-semibold bg-blue-600/10 text-blue-600 dark:text-blue-400">All Tools</button>
-      <button data-i18n="rtab.file" onclick="switchRibbonTab('file')" id="rtab-file" class="px-2 py-1 rounded text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Project & Data</button>
+      <button data-i18n="rtab.file" onclick="switchRibbonTab('file')" id="rtab-file" class="px-2 py-1 rounded text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Data</button>
       <button data-i18n="rtab.plot" onclick="switchRibbonTab('plot')" id="rtab-plot" class="px-2 py-1 rounded text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Plot</button>
       <button data-i18n="rtab.analysis" onclick="switchRibbonTab('analysis')" id="rtab-analysis" class="px-2 py-1 rounded text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Analysis</button>
       <button data-i18n="rtab.gadgets" onclick="switchRibbonTab('gadgets')" id="rtab-gadgets" class="px-2 py-1 rounded text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Significance (***)</button>
     </div>
 
-    <!-- GROUP 1: PROJECT, IMPORT & EXPORT -->
+    <!-- GROUP 1: DATA & FORMULA -->
     <div id="rgroup-file" class="flex items-center gap-1 pr-2.5 border-r border-slate-200 dark:border-sci-border shrink-0">
-      <button onclick="openNewProjectModal()" class="ribbon-btn" title="Create New Project">
-        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-        <span data-i18n="rib.newProject">New Project</span>
-      </button>
-
-      <button onclick="triggerImport()" class="ribbon-btn" title="Open CSV / TSV / JSON">
-        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        <span data-i18n="rib.openOpju">Open File</span>
-      </button>
-
-      <button onclick="toggleSampleDropdown()" class="ribbon-btn" title="Load Built-in Scientific Sample Datasets">
-        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-        <span data-i18n="rib.templates">Templates ▾</span>
-      </button>
-
       <button onclick="openFormulaModal()" class="ribbon-btn" title="Set Column Values f(x)">
         <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7m10-3l-4 4m0-4l4 4"/></svg>
         <span data-i18n="rib.formula">f(x) Formula</span>
-      </button>
-
-      <button onclick="openExportModal()" class="ribbon-btn" title="Export Graph as High-DPI PNG, Vector SVG, PDF or CSV">
-        <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-        <span data-i18n="rib.exportGraph">Export Graph</span>
       </button>
     </div>
 
@@ -470,6 +450,8 @@
 
   <!-- MAIN 3-COLUMN SCIENTIFIC IDE WORKSPACE -->
   <main class="flex-1 flex overflow-hidden relative" id="dropZoneRoot">
+    <button type="button" id="leftEdgeTab" onclick="toggleLeftSidebar()" title="Gezgin / Explorer" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:35;background:var(--nb-surface);color:var(--nb-text);border:2px solid var(--nb-border);border-left:none;border-radius:0 6px 6px 0;padding:10px 4px;font-weight:800;font-size:12px;box-shadow:2px 2px 0 var(--nb-shadow);cursor:pointer;"><span style="display:inline-block;transition:transform .25s ease">‹</span></button>
+    <button type="button" id="rightEdgeTab" onclick="toggleRightSidebar()" title="Ayarlar / Inspector" style="position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:35;background:var(--nb-surface);color:var(--nb-text);border:2px solid var(--nb-border);border-right:none;border-radius:6px 0 0 6px;padding:10px 4px;font-weight:800;font-size:12px;box-shadow:-2px 2px 0 var(--nb-shadow);cursor:pointer;"><span style="display:inline-block;transition:transform .25s ease">›</span></button>
 
     <!-- Drag-and-Drop Overlay for CSV files -->
     <div id="dragDropOverlay" class="hidden fixed inset-0 z-50 bg-blue-600/15 backdrop-blur-sm border-4 border-dashed border-blue-600 flex items-center justify-center pointer-events-none">
@@ -2141,6 +2123,173 @@
   .wlc-bcard-art svg { width: 100%; height: 100%; max-height: 112px; display: block; }
 :root { --svg-stroke: #1e1b18; --svg-shadow: #1e1b18; --svg-surface: #FFFFFF; }
 .dark { --svg-stroke: #F3F5F2; --svg-shadow: #050507; --svg-surface: #22252D; }
+/* Neo-Brutalist Modals: New Project & Export */
+#newProjectModal > div, #exportModal > div {
+  background: var(--nb-surface) !important;
+  color: var(--nb-text) !important;
+  border: 2px solid var(--nb-border) !important;
+  border-radius: 6px !important;
+  box-shadow: 6px 6px 0 var(--nb-shadow) !important;
+  font-family: var(--nb-font-head);
+}
+#newProjectModal button, #exportModal button,
+#newProjectModal input, #exportModal input,
+#newProjectModal select, #exportModal select {
+  border: 1.5px solid var(--nb-border) !important;
+  border-radius: 5px !important;
+  box-shadow: 2px 2px 0 var(--nb-shadow) !important;
+}
+#newProjectModal button.bg-blue-600, #exportModal button.bg-blue-600 {
+  background: var(--nb-blue) !important;
+  color: #FFFFFF !important;
+}
+#newProjectModal button[onclick*="close"], #exportModal button[onclick*="close"] {
+  width: 30px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+/* Smooth Module Opening & Closing Animations */
+@keyframes modSmoothOpen {
+  0% { opacity: 0; transform: translateY(12px) scale(0.99); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes modSmoothClose {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(10px) scale(0.99); }
+}
+#stu.on, #imgLab.on, #drugRelLab.on,
+#scWelcomeOverlay, #ilWelcomeOverlay, #drWelcomeOverlay,
+#newProjectModal:not(.hidden) > div, #exportModal:not(.hidden) > div, #themeModal.on > div {
+  animation: modSmoothOpen 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+#stu.closing, #imgLab.closing, #drugRelLab.closing,
+#newProjectModal.closing > div, #exportModal.closing > div, #themeModal.closing > div {
+  animation: modSmoothClose 0.34s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  #stu.on, #imgLab.on, #drugRelLab.on,
+  #stu.closing, #imgLab.closing, #drugRelLab.closing,
+  #scWelcomeOverlay, #ilWelcomeOverlay, #drWelcomeOverlay {
+    animation: none !important;
+  }
+}
+#leftSidebar, #rightSidebar {
+  transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease, padding 0.28s ease;
+}
+#leftSidebar.sb-collapsed, #rightSidebar.sb-collapsed {
+  width: 0 !important; min-width: 0 !important;
+  padding-left: 0 !important; padding-right: 0 !important;
+  border-width: 0 !important; opacity: 0 !important;
+  overflow: hidden !important; pointer-events: none !important;
+}
+#scWelcomeOverlay #scwBackApp,
+#ilWelcomeOverlay button[onclick*="close"],
+#drWelcomeOverlay button[onclick*="close"] {
+  background: var(--nb-surface) !important;
+  color: var(--nb-text) !important;
+  border: 2px solid var(--nb-border) !important;
+  border-radius: 5px !important;
+  border-top-right-radius: 5px !important;
+  box-shadow: 2px 2px 0 var(--nb-shadow) !important;
+  font-weight: 700 !important;
+  padding: 6px 12px !important;
+  overflow: visible !important;
+  clip-path: none !important;
+  margin-right: 12px !important;
+  transition: transform .16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow .16s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+html #scWelcomeOverlay #scwBackApp:hover,
+#ilWelcomeOverlay button[onclick*="close"]:hover,
+#drWelcomeOverlay button[onclick*="close"]:hover {
+  transform: translate(-2px, -2px) !important;
+  box-shadow: 3px 3px 0 var(--nb-shadow) !important;
+}
+html #scWelcomeOverlay #scwBackApp:active,
+#ilWelcomeOverlay button[onclick*="close"]:active,
+#drWelcomeOverlay button[onclick*="close"]:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0 var(--nb-shadow) !important;
+}
+/* Consistent Neo-Brutalist Header Buttons */
+header button[onclick*="triggerImport"],
+header button[onclick*="openExportModal"],
+header button[onclick*="toggleLanguage"],
+header button[onclick*="toggleTheme"],
+header .wb-hdr-btn {
+  height: 32px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 2px solid var(--nb-border) !important;
+  border-radius: 5px !important;
+  box-shadow: 2px 2px 0 var(--nb-shadow) !important;
+  font-family: var(--nb-font-head) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  transition: transform .16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow .16s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+#projectNameInput {
+  height: 32px !important;
+  border: 2px solid var(--nb-border) !important;
+  border-radius: 5px !important;
+  box-shadow: 2px 2px 0 var(--nb-shadow) !important;
+  background: var(--nb-surface) !important;
+  color: var(--nb-text) !important;
+  font-family: var(--nb-font-mono) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+header button[onclick*="openExportModal"] {
+  background: var(--nb-lime) !important;
+  color: #17191F !important;
+}
+header button[onclick*="openStudio"],
+header button[onclick*="openImageLab"],
+header button[onclick*="openDrugRelease"] {
+  font-family: var(--nb-font-head) !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+  background: var(--nb-surface) !important;
+  color: var(--nb-text) !important;
+  border: 2px solid var(--nb-border) !important;
+  border-radius: 5px !important;
+  box-shadow: 2px 2px 0 var(--nb-shadow) !important;
+  padding: 4px 10px !important;
+  margin-right: 6px !important;
+  transition: transform .16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow .16s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+header button[onclick*="openStudio"]:hover,
+header button[onclick*="openImageLab"]:hover,
+header button[onclick*="openDrugRelease"]:hover {
+  transform: translate(-2px, -2px) !important;
+  box-shadow: 3px 3px 0 var(--nb-shadow) !important;
+}
+header button[onclick*="openStudio"]:active,
+header button[onclick*="openImageLab"]:active,
+header button[onclick*="openDrugRelease"]:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0 var(--nb-shadow) !important;
+}
+header button[onclick*="triggerImport"]:hover,
+header button[onclick*="openExportModal"]:hover,
+header button[onclick*="toggleLanguage"]:hover,
+header button[onclick*="toggleTheme"]:hover,
+header .wb-hdr-btn:hover {
+  transform: translate(-1px, -1px) !important;
+  box-shadow: 3px 3px 0 var(--nb-shadow) !important;
+}
+header button[onclick*="triggerImport"]:active,
+header button[onclick*="openExportModal"]:active,
+header button[onclick*="toggleLanguage"]:active,
+header button[onclick*="toggleTheme"]:active,
+header .wb-hdr-btn:active {
+  transform: translate(1px, 1px) !important;
+  box-shadow: 1px 1px 0 var(--nb-shadow) !important;
+}
 .wlc-3d-wrap {
   position: relative;
   width: 100%;
@@ -2339,6 +2488,29 @@
   .glass-ribbon button {
     border-radius: 4px !important;
     font-family: var(--nb-font-head);
+    transition: transform .13s ease, outline-color .13s ease, background-color .13s ease !important;
+  }
+  .glass-ribbon button:not([id^="rtab-"]):hover {
+    outline: 2px solid var(--nb-border) !important;
+    outline-offset: -1px;
+    background: var(--nb-surface) !important;
+    box-shadow: none !important;
+    transform: translateY(-1px);
+  }
+  .glass-ribbon button:not([id^="rtab-"]):active {
+    transform: translateY(1px);
+  }
+  .glass-ribbon button.ribbon-btn.active,
+  .glass-ribbon button:not([id^="rtab-"])[class*="bg-amber-"],
+  .glass-ribbon button:not([id^="rtab-"])[class*="bg-blue-"],
+  .glass-ribbon button:not([id^="rtab-"])[class*="border-blue-"],
+  .glass-ribbon button:not([id^="rtab-"])[aria-pressed="true"] {
+    outline: 2px solid var(--nb-border) !important;
+    outline-offset: -1px;
+    background: var(--nb-lime) !important;
+    color: #17191F !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
   }
   #rtab-all.bg-blue-600\/10,
   .glass-ribbon button[id^="rtab-"].bg-blue-600\/10 {
@@ -2414,10 +2586,25 @@
   }
   .sheet-cell {
     font-family: var(--nb-font-mono) !important;
-    border-color: #E2E5E0 !important;
+    background-color: var(--nb-surface) !important;
+    border-color: #CBD5E1 !important;
   }
   .dark .sheet-cell {
-    border-color: #3F4A61 !important;
+    background-color: var(--nb-surface) !important;
+    color: var(--nb-text) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+  }
+  .dark #workbookTable thead th,
+  .dark #workbookTable tbody th,
+  .dark #workbookTable .row-hdr,
+  .dark #workbookPanel,
+  .dark #workbookPane,
+  .dark #workbookScroll,
+  .dark div:has(> #workbookTable),
+  div:has(> #workbookTable) {
+    background-color: var(--nb-bg) !important;
+    color: var(--nb-text) !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
   }
   .sheet-cell:focus {
     outline: 2px solid var(--nb-blue) !important;
@@ -2497,7 +2684,7 @@
     color: #FFFFFF !important;
     border: 1.5px solid var(--nb-border) !important;
     border-radius: 5px !important;
-    box-shadow: 3px 3px 0 var(--nb-shadow) !important;
+    box-shadow: 2px 2px 0 var(--nb-shadow) !important;
     font-weight: 700 !important;
   }
   #drugRelLab .dr-best td:first-child, #drugRelLab.dr-light .dr-best td:first-child {
@@ -2519,23 +2706,7 @@
     padding-bottom: 3px !important;
     transition: border-color .15s ease, color .15s ease !important;
   }
-  header nav button:hover,
-  #hdrImgLabBtn:hover,
-  .dark #hdrImgLabBtn:hover,
-  header nav button[onclick="openStudio('schema')"]:hover {
-    background: transparent !important;
-    backdrop-filter: blur(22px) saturate(160%) !important;
-    -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
-    box-shadow: none !important;
-    color: #17191F !important;
-    border-bottom-color: #17191F !important;
-  }
-  .dark header nav button:hover,
-  .dark #hdrImgLabBtn:hover,
-  .dark header nav button[onclick="openStudio('schema')"]:hover {
-    color: #FFFFFF !important;
-    border-bottom-color: #FFFFFF !important;
-  }
+  /* Header nav buttons use unified Neo-Brutalist hover/active rules */
 
   /* Unified Neo-Brutalist Scientific Theme for Image Lab (#imgLab) & Studio (#stu) */
   #imgLab:not(.il-light), #stu:not(.stu-light) { background: #0D1017 !important; color: var(--nb-text) !important; font-family: var(--nb-font-head) !important; }
@@ -2818,8 +2989,8 @@
           <div class="wlc-hero-wrap">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
               <div class="wlc-editorial" style="flex:1;min-width:260px;text-align:center;background:var(--nb-surface);border:2px solid var(--nb-border);border-radius:6px;padding:14px 18px;box-shadow:4px 4px 0 var(--nb-shadow);">
-                <h1 id="wlcHeading" class="wlc-neo-h2">YOUR RESEARCH. YOUR DATA. YOUR WORKSPACE.</h1>
-                <p id="wlcHeroSub" class="wlc-hero-sub" style="margin:6px auto 0;">ABSCISSA is a publication-grade scientific data analysis, kinetics modeling, image densitometry, and vector figure studio.</p>
+                <h1 id="wlcHeading" class="wlc-neo-h2">WELCOME TO ABSCISSA.</h1>
+                <p id="wlcHeroSub" class="wlc-hero-sub" style="margin:6px auto 0;">Select a module to get started or resume your last session.</p>
               </div>
             </div>
 
@@ -3384,7 +3555,7 @@ const I18N = {
     'as.saveNow': 'Şimdi Kaydet',
     'as.clear': 'Temizle',
     'rtab.all': 'Tüm Araçlar',
-    'rtab.file': 'Proje & Veri',
+    'rtab.file': 'Veri',
     'rtab.plot': 'Grafik Çiz',
     'rtab.analysis': 'Analiz',
     'rtab.gadgets': 'Anlamlılık (***)',
@@ -3661,7 +3832,7 @@ const PALETTES = {
 };
 
 const state = {
-  lang: 'tr',
+  lang: ((navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en'),
   datasetName: 'Grouped_ANOVA_Significance',
   sheets: [], // Multi-worksheet support for imported .opju projects
   activeSheetIndex: 0,
@@ -3695,7 +3866,7 @@ const state = {
     fontWeight: 600,
     fontScale: 1,
     legendPos: { rx: null, ry: null },
-    aspectRatio: 'auto',
+    aspectRatio: '1:1',
     aspectW: 16,
     aspectH: 10,
     labelOffsets: { title: { dx: 0, dy: 0 }, x: { dx: 0, dy: 0 }, y: { dx: 0, dy: 0 } }
@@ -3823,7 +3994,9 @@ function openThemeModal() {
 }
 function closeThemeModal() {
   const m = document.getElementById('themeModal');
-  if (m) m.classList.remove('on');
+  if (!m) return;
+  m.classList.add('closing');
+  setTimeout(() => { m.classList.remove('on', 'closing'); }, 320);
 }
 function renderThemeModal() {
   const grid = document.getElementById('thmGrid');
@@ -4583,7 +4756,10 @@ function openNewProjectModal() {
 }
 
 function closeNewProjectModal() {
-  document.getElementById('newProjectModal').classList.add('hidden');
+  const el = document.getElementById('newProjectModal');
+  if (!el) return;
+  el.classList.add('closing');
+  setTimeout(() => { el.classList.add('hidden'); el.classList.remove('closing'); }, 320);
 }
 
 function confirmCreateNewProject() {
@@ -6550,7 +6726,7 @@ function drawGraph(customCtx = null, customW = null, customH = null, forceWhiteB
   c.stroke();
 
   c.fillStyle = axisColor;
-  c.font = xIsText ? gFont(11, 'Inter', -100) : gFont(11, 'JetBrains Mono', -100);
+  c.font = gFont(11, 'Inter', -100);
   c.textAlign = 'center';
   c.textBaseline = 'top';
   const maxTextTicks = Math.max(1, Math.floor(plotW / 68));
@@ -6573,7 +6749,7 @@ function drawGraph(customCtx = null, customW = null, customH = null, forceWhiteB
     }
   });
 
-  c.font = gFont(11, 'JetBrains Mono', -100);
+  c.font = gFont(11, 'Inter', -100);
   c.textAlign = 'right';
   c.textBaseline = 'middle';
   yTickInfo.ticks.forEach(ty => {
@@ -7067,7 +7243,7 @@ function drawBoxPlot(c, W, H, pad, plotW, plotH, isDark) {
 
   const yTicks = niceTicks(yMin, yMax, 6).ticks;
   c.fillStyle = axisColor;
-  c.font = gFont(11, 'JetBrains Mono', -100);
+  c.font = gFont(11, 'Inter', -100);
   c.textAlign = 'right';
   c.textBaseline = 'middle';
   yTicks.forEach(ty => {
@@ -8427,7 +8603,10 @@ function openExportModal() {
 }
 
 function closeExportModal() {
-  document.getElementById('exportModal').classList.add('hidden');
+  const el = document.getElementById('exportModal');
+  if (!el) return;
+  el.classList.add('closing');
+  setTimeout(() => { el.classList.add('hidden'); el.classList.remove('closing'); }, 320);
 }
 
 function exportHighDpiPNG() {
@@ -8814,10 +8993,10 @@ function syncWelcomeLanguage() {
   if (bTR) bTR.classList.toggle('act', tr);
   if (typeof syncWelcomeThemePills === 'function') syncWelcomeThemePills();
   set('wlcKicker', tr ? 'BİLİMSEL ÇALIŞMA İSTASYONU · v2.4.1' : 'SCIENTIFIC WORKSTATION · v2.4.1');
-  set('wlcHeading', tr ? 'ARAŞTIRMANIZ. VERİNİZ. ÇALIŞMA ALANINIZ.' : 'YOUR RESEARCH. YOUR DATA. YOUR WORKSPACE.');
+  set('wlcHeading', tr ? "ABSCISSA'YA HOŞ GELDİNİZ." : 'WELCOME TO ABSCISSA.');
   set('wlcHeroSub', tr
-    ? 'ABSCISSA; yayın kalitesinde bilimsel veri analizi, kinetik modelleme, görsel dansitometri ve vektör figür stüdyosudur.'
-    : 'ABSCISSA is a publication-grade scientific data analysis, kinetics modeling, image densitometry, and vector figure studio.');
+    ? 'Başlamak için bir modül seçin veya son oturumunuza devam edin.'
+    : 'Select a module to get started or resume your last session.');
   set('wlcScratchBtn', tr ? 'YENİ ÇALIŞMA KİTABI OLUŞTUR' : 'CREATE NEW WORKBOOK');
   set('wlcScratchSub', tr ? 'A(X), B(Y) · Boş Bilimsel Tablo' : 'A(X), B(Y) · Blank Scientific Sheet');
   set('wlcImportBtn', tr ? 'HARİCİ VERİ İÇE AKTAR' : 'IMPORT EXTERNAL DATA');
@@ -9902,6 +10081,14 @@ html #stu .bar button.on,html #stu.stu-light .bar button.on,html #stu #pS button
 html #stu #pS .stage2,html #stu.stu-light #pS .stage2{background:var(--nb-bg)!important}
 html #stu #pS .tl,html #stu.stu-light #pS .tl,html #stu #pS .ctx,html #stu.stu-light #pS .ctx,html #stu #pS .rp,html #stu.stu-light #pS .rp{background:var(--nb-surface)!important;border-color:var(--nb-border)!important;color:var(--nb-text)!important}
 html #stu #pS .ab-item.act,html #stu #pS .abitem.act{background:var(--nb-lime)!important;color:#17191F!important;border:1.5px solid var(--nb-border)!important;font-weight:700!important}
+/* Neo-Brutalist Global Theme Override for NIH BioArt (#pB) & SMILES (#pC) */
+html #stu #pB,html #stu.stu-light #pB,html #stu #pC,html #stu.stu-light #pC{background:var(--nb-bg)!important;color:var(--nb-text)!important}
+html #stu #pB div,html #stu.stu-light #pB div,html #stu #pC div,html #stu.stu-light #pC div{background:var(--nb-surface)!important;border-color:var(--nb-border)!important;color:var(--nb-text)!important}
+html #stu #pB *,html #stu #pC *{color:var(--nb-text)!important}
+html #stu #pB button,html #stu #pB input,html #stu #pB select,
+html #stu #pC button,html #stu #pC input,html #stu #pC select{background:var(--nb-surface)!important;border:1.5px solid var(--nb-border)!important;border-radius:5px!important;color:var(--nb-text)!important;box-shadow:2px 2px 0 var(--nb-shadow)!important}
+html #stu #pB button.pri,html #stu #pB button.act,html #stu #pC button.pri,html #stu #pC button.act{background:var(--nb-blue)!important;color:#fff!important;border-color:var(--nb-border)!important}
+html #stu #pB iframe{border:2px solid var(--nb-border)!important;border-radius:6px!important}
 #pS .tabs button{box-shadow:none!important;border-radius:0!important;background:transparent!important;border:none!important;border-bottom:2px solid transparent!important}
 #pS .tabs button.act{background:transparent!important;color:var(--nb-blue)!important;border-bottom:2px solid var(--nb-blue)!important;font-weight:700!important}
 </style>
@@ -10216,7 +10403,7 @@ html #stu #pS .ab-item.act,html #stu #pS .abitem.act{background:var(--nb-lime)!i
         </div>
       </div>
       <div style="display:flex;gap:6px">
-        <button type="button" onclick="closeStudio()" id="scwBackApp" style="padding:5px 10px;font-size:11.5px">← Ana Ekrana Dön</button>
+        <button type="button" onclick="closeStudio()" id="scwBackApp" style="padding:5px 10px;font-size:11.5px">← Geri Dön</button>
       </div>
     </div>
     <div class="scw-grid">
@@ -12197,7 +12384,7 @@ function syncSchemaWelcomeUI(){
  const set=(id,t)=>{const el=$(id);if(el)el.textContent=t;};
  set('scwTitle',tr?'Abscissa Şema Stüdyosu':'Abscissa Schema Studio');
  set('scwSub',tr?'Nasıl başlamak istersiniz?':'How would you like to start?');
- set('scwBackApp',tr?'← Ana Ekrana Dön':'← Back to Workspace');
+ set('scwBackApp',tr?'← Geri Dön':'← Back');
  set('scwBlankH',tr?'Boş Şema Oluştur':'Create Blank Schema');
  set('scwBlankP',tr?'Temiz bir tuvalle sıfırdan bilimsel diyagram, akış şeması veya görsel özet oluştur.':'Start fresh with a clean canvas for scientific diagrams, workflows, or graphical abstracts.');
  set('scwBlankBtn',tr?'+ Boş Şema (1000×620)':'+ Blank Schema (1000×620)');
@@ -12251,8 +12438,10 @@ window.openStudio=(m,skipWelcome)=>{
  if(m=='schema'&&!skipWelcome&&!_scSessionStarted){openSchemaWelcome();}
  else{$('scWelcomeOverlay').hidden=true;}
 };window.closeStudio=()=>{
+ const el=$('stu');if(!el)return;
  if(window._studioFromWelcome){window._studioFromWelcome=false;if(typeof openWelcomeOverlay==='function')openWelcomeOverlay();}
- $('stu').classList.remove('on');
+ el.classList.add('closing');
+ setTimeout(()=>{el.classList.remove('on','closing');},320);
 };
 /* Previous schema is loaded on demand from Schema Welcome screen */
 hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
@@ -13220,8 +13409,10 @@ window.openImageLab=(fromWlc,presetTool)=>{
 };
 window.closeImageLab=()=>{
  ilCloseMenus();
+ const el=$('imgLab');if(!el)return;
  if(ilFromWelcome){ilFromWelcome=false;if(typeof openWelcomeOverlay==='function')openWelcomeOverlay();}
- $('imgLab').classList.remove('on');
+ el.classList.add('closing');
+ setTimeout(()=>{el.classList.remove('on','closing');},320);
 };
 
 // Zoom / Pan Transform
@@ -14989,25 +15180,35 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'){ilSpaceDown=false;if(
 }
 </style>
 <script>
+(function(){
+  var rb=document.querySelector('.glass-ribbon');
+  if(rb)rb.addEventListener('wheel',function(e){
+    if(rb.scrollWidth>rb.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){
+      e.preventDefault();
+      rb.scrollBy({left:e.deltaY*1.6,behavior:'smooth'});
+    }
+  },{passive:false});
+})();
 function toggleLeftSidebar(){
-  var el=document.getElementById('leftSidebar');
+  var el=document.getElementById('leftSidebar'),t=document.getElementById('leftEdgeTab');
   if(!el)return;
   if(window.innerWidth<768){
     el.classList.toggle('hidden');
     el.classList.toggle('flex');
   }else{
-    var isHidden=getComputedStyle(el).display==='none';
-    el.style.display=isHidden?'flex':'none';
+    el.classList.toggle('sb-collapsed');
   }
+  if(t&&t.firstElementChild){var closed=el.classList.contains('sb-collapsed')||getComputedStyle(el).display==='none';t.firstElementChild.style.transform=closed?'rotate(180deg)':'rotate(0deg)';}
 }
 function toggleRightSidebar(){
-  var el=document.getElementById('rightSidebar');
+  var el=document.getElementById('rightSidebar'),t=document.getElementById('rightEdgeTab');
   if(!el)return;
   if(window.innerWidth<=820){
     el.classList.toggle('mob-open');
+    if(t&&t.firstElementChild)t.firstElementChild.style.transform=el.classList.contains('mob-open')?'rotate(0deg)':'rotate(180deg)';
   }else{
-    var isHidden=getComputedStyle(el).display==='none';
-    el.style.display=isHidden?'flex':'none';
+    el.classList.toggle('sb-collapsed');
+    if(t&&t.firstElementChild){var closed=el.classList.contains('sb-collapsed');t.firstElementChild.style.transform=closed?'rotate(180deg)':'rotate(0deg)';}
   }
 }
 document.addEventListener('pointerdown',function(e){
@@ -15029,6 +15230,7 @@ document.addEventListener('pointerdown',function(e){
 #drugRelLab .dr-card,#drugRelLab .dr-kpi{background:var(--nb-surface)!important;border:2px solid var(--nb-border)!important;border-radius:6px!important;box-shadow:3px 3px 0 var(--nb-shadow)!important;color:var(--nb-text)!important}
 #drugRelLab .dr-card h4,#drugRelLab .dr-sec-title{color:var(--nb-blue)!important;border-bottom:1.5px dashed var(--nb-border)!important;padding-bottom:4px!important}
 #drugRelLab .dr-kpi .v{color:var(--nb-blue)!important}
+#drugRelLab .dr-kpi span{font-size:13px!important;font-weight:700!important}
 #drugRelLab .dr-kin-row.best{background:var(--nb-lime)!important;color:#17191F!important}
 #drugRelLab input,#drugRelLab select{background:var(--nb-surface)!important;color:var(--nb-text)!important}
 #drugRelLab .dr-btn,#drugRelLab input,#drugRelLab select{border:1.5px solid var(--nb-border)!important;border-radius:5px!important;color:var(--nb-text)!important}
@@ -15267,8 +15469,8 @@ document.addEventListener('pointerdown',function(e){
       <div class="dr-kpis">
         <div class="dr-kpi"><span id="drKpiMaxL">Maks. Salınım</span><b id="drKpiMax">—</b></div>
         <div class="dr-kpi"><span id="drKpiBurstL">Burst (≤1 saat)</span><b id="drKpiBurst">—</b></div>
-        <div class="dr-kpi"><span>t₅₀%</span><b id="drKpiT50">—</b></div>
-        <div class="dr-kpi"><span>t₈₀%</span><b id="drKpiT80">—</b></div>
+        <div class="dr-kpi"><span>t<sub>50%</sub></span><b id="drKpiT50">—</b></div>
+        <div class="dr-kpi"><span>t<sub>80%</sub></span><b id="drKpiT80">—</b></div>
       </div>
 
       <div class="dr-sec">
@@ -16026,8 +16228,10 @@ window.welcomeOpenDrugRelease=()=>{
  if(typeof closeWelcomeOverlay==='function')closeWelcomeOverlay(true);
 };
 window.closeDrugRelease=()=>{
+ const el=$('drugRelLab');if(!el)return;
  if(drFromWelcome){drFromWelcome=false;if(typeof openWelcomeOverlay==='function')openWelcomeOverlay();}
- $('drugRelLab').classList.remove('on');
+ el.classList.add('closing');
+ setTimeout(()=>{el.classList.remove('on','closing');},320);
 };
 
 document.addEventListener('keydown',e=>{
