@@ -101,7 +101,7 @@
     }
   </style>
   <script>document.documentElement.classList.add('wlc-boot');</script>
-  <style>html.wlc-boot body{background:#0b0f17!important;overflow:hidden!important}html.wlc-boot body>:not(#welcomeOverlay):not(script):not(style){display:none!important}html.wlc-boot #welcomeOverlay{display:flex!important;position:fixed!important;inset:0!important;z-index:9999!important}</style>
+  <style>html.wlc-boot body{background:#0b0f17!important;overflow:hidden!important}html.wlc-boot body>:not(#welcomeOverlay):not(#themeModal):not(script):not(style){display:none!important}html.wlc-boot #welcomeOverlay{display:flex!important;position:fixed!important;inset:0!important;z-index:9999!important}</style>
 </head>
 <body class="bg-white text-slate-900 dark:bg-sci-bg dark:text-slate-100 h-screen w-screen flex flex-col">
 
@@ -111,9 +111,15 @@
   <!-- Top Application Titlebar & Menu -->
   <header style="height:56px;min-height:56px;overflow-y:hidden" class="px-3 flex items-center justify-between border-b border-slate-200 dark:border-sci-border bg-white dark:bg-sci-panel/95 text-xs shrink-0">
     <div class="flex items-center gap-2.5">
-      <div onclick="openWelcomeOverlay()" title="ABSCISSA — Başlangıç Ekranı" style="cursor:pointer" class="flex items-center gap-2 text-slate-900 dark:text-white">
-        <span id="abscissaHeaderLogo" style="font-size:17px;font-weight:900;letter-spacing:0.05em;line-height:1">ABSCISSA</span>
-        <span class="hidden lg:inline font-mono text-[10px] px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">v2.4</span>
+      <div onclick="openWelcomeOverlay()" title="ABSCISSA — Başlangıç Ekranı / Home" style="cursor:pointer" class="flex items-center gap-2 text-slate-900 dark:text-white">
+        <span class="wlc-neo-mark" aria-hidden="true" style="width:24px;height:24px">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
+            <path d="M3 13V2.5M3 13H13.5"/>
+            <path d="M3 10.5L7 6.5L10 8.5L13 3.5" stroke="#245BEB" stroke-width="1.8"/>
+            <circle cx="3" cy="13" r="1.4" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <span id="abscissaHeaderLogo" style="font-family:var(--nb-font-head);font-size:17px;font-weight:700;letter-spacing:0.06em;line-height:1">ABSCISSA</span>
       </div>
 
       <!-- Menu Bar -->
@@ -173,9 +179,15 @@
         </div>
       </div>
 
+      <!-- Compact Undo / Redo -->
+      <div class="hidden sm:flex items-center gap-1">
+        <button type="button" onclick="wbUndo()" title="Undo (Ctrl+Z)" class="wb-hdr-btn" aria-label="Undo">↶</button>
+        <button type="button" onclick="wbRedo()" title="Redo (Ctrl+Y)" class="wb-hdr-btn" aria-label="Redo">↷</button>
+      </div>
+
       <!-- Prominent New Project Button -->
       <button onclick="openNewProjectModal()" title="Yeni Abscissa Projesi Oluştur"
-        class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 font-semibold text-[11px] flex items-center gap-1.5 shadow-sm transition">
+        class="wb-hdr-btn primary px-2.5 py-1.5 font-semibold text-[11px] flex items-center gap-1.5 transition">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
         <span data-i18n="hdr.newProject">New Project</span>
       </button>
@@ -199,6 +211,9 @@
         class="px-2 py-1.5 rounded-lg border border-slate-200 dark:border-sci-border bg-slate-50 dark:bg-sci-surface hover:border-blue-500 text-slate-700 dark:text-slate-200 font-mono font-semibold text-[10.5px] transition">
         <span id="langBadgeEN" class="text-blue-600 dark:text-blue-400 font-bold">EN</span><span class="opacity-40 mx-0.5">|</span><span id="langBadgeTR" class="opacity-60">TR</span>
       </button>
+
+      <!-- Global Theme Selector Trigger -->
+      <button onclick="openThemeModal()" id="hdrThemePaletteBtn" title="Temalar / Global Themes" class="wb-hdr-btn" style="padding:4px 7px">🎨</button>
 
       <!-- Theme Switcher (Crisp White Default / Optional Dark) -->
       <button onclick="toggleTheme()" id="themeToggleBtn" title="Switch Light / Dark Theme" class="p-1.5 rounded-lg border border-slate-200 dark:border-sci-border bg-slate-50 dark:bg-sci-surface hover:border-blue-500 text-slate-700 dark:text-slate-300 transition">
@@ -887,17 +902,6 @@
     </aside>
   </main>
 
-  <!-- Bottom Status Bar -->
-  <footer class="h-6 px-3 border-t border-slate-200 dark:border-sci-border bg-slate-50 dark:bg-sci-panel text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between shrink-0">
-    <div class="flex items-center gap-3 truncate">
-      <span id="statusMessage" class="text-slate-700 dark:text-slate-300 font-medium truncate">Ready — Crisp White Publication Theme active.</span>
-    </div>
-    <div class="flex items-center gap-4 font-mono text-[10.5px] shrink-0">
-      <span id="statusZoom">Zoom: 100%</span>
-      <span>Engine: PureJS Scientific Core</span>
-    </div>
-  </footer>
-
   <!-- ========================================================================
        MODAL 1: NEW PROJECT CREATOR
   ======================================================================== -->
@@ -1421,7 +1425,7 @@
     .dark #welcomeOverlay {
       background: linear-gradient(135deg, #060a14 0%, #0b1222 55%, #0f172a 100%);
     }
-    #welcomeOverlay.on { display: flex; animation: wlcBackdropIn .3s ease-out both; }
+    #welcomeOverlay.on { display: flex; }
     #welcomeOverlay.closing { opacity: 0; pointer-events: none; }
     #welcomeOverlay.closing .wlc-card { transform: translateY(-10px) scale(.98); opacity: 0; transition: all .24s cubic-bezier(.4,0,.2,1); }
 
@@ -1725,161 +1729,752 @@
   </style>
 
 <style id="wlcBentoStyles">
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+  :root {
+    --nb-bg: #F3F5F2;
+    --nb-surface: #FFFFFF;
+    --nb-text: #17191F;
+    --nb-muted: #737A84;
+    --nb-border: #242424;
+    --nb-blue: #245BEB;
+    --nb-blue-hover: #1B4AD1;
+    --nb-secondary: #245BEB;
+    --nb-lime: #D9F36A;
+    --nb-shadow: #242424;
+    --nb-font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    --nb-font-mono: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+  }
+  .dark {
+    --nb-bg: #17191F;
+    --nb-surface: #22252D;
+    --nb-text: #F3F5F2;
+    --nb-muted: #9CA3AF;
+    --nb-border: #747985;
+    --nb-blue: #638AFF;
+    --nb-blue-hover: #4F78F0;
+    --nb-secondary: #638AFF;
+    --nb-lime: #D9F36A;
+    --nb-shadow: #000000;
+  }
+
+  /* THEME 02: KAWAII SAKURA */
+  html[data-theme="sakura"] {
+    --nb-bg: #FFF1F5;
+    --nb-surface: #FFFFFF;
+    --nb-text: #49313D;
+    --nb-muted: #8C6478;
+    --nb-border: #704B5D;
+    --nb-blue: #F28BAA;
+    --nb-blue-hover: #E07294;
+    --nb-secondary: #DDA6E8;
+    --nb-lime: #FFD6E5;
+    --nb-shadow: #704B5D;
+  }
+  html[data-theme="sakura"].dark {
+    --nb-bg: #241923;
+    --nb-surface: #342333;
+    --nb-text: #FFF0F6;
+    --nb-muted: #C99BB2;
+    --nb-border: #A66B89;
+    --nb-blue: #F58EB7;
+    --nb-blue-hover: #E475A1;
+    --nb-secondary: #C9A0E8;
+    --nb-lime: #FFBDD8;
+    --nb-shadow: #120B12;
+  }
+
+  /* THEME 03: LAVENDER DREAM */
+  html[data-theme="lavender"] {
+    --nb-bg: #F5F1FF;
+    --nb-surface: #FFFFFF;
+    --nb-text: #332A46;
+    --nb-muted: #6E618A;
+    --nb-border: #65517E;
+    --nb-blue: #9675D7;
+    --nb-blue-hover: #7F5CC7;
+    --nb-secondary: #C5A8F0;
+    --nb-lime: #E4D7FF;
+    --nb-shadow: #65517E;
+  }
+  html[data-theme="lavender"].dark {
+    --nb-bg: #201A2C;
+    --nb-surface: #30253F;
+    --nb-text: #F5F0FF;
+    --nb-muted: #B8A9D4;
+    --nb-border: #806B9D;
+    --nb-blue: #B49AEF;
+    --nb-blue-hover: #9F81E6;
+    --nb-secondary: #D0B8F4;
+    --nb-lime: #E3CFFF;
+    --nb-shadow: #0F0B17;
+  }
+
+  /* THEME 04: OCEAN DEPTH */
+  html[data-theme="ocean"] {
+    --nb-bg: #EDF7F8;
+    --nb-surface: #FFFFFF;
+    --nb-text: #163A40;
+    --nb-muted: #4C757C;
+    --nb-border: #315B61;
+    --nb-blue: #087E8B;
+    --nb-blue-hover: #066570;
+    --nb-secondary: #35B7C2;
+    --nb-lime: #A6E8E5;
+    --nb-shadow: #315B61;
+  }
+  html[data-theme="ocean"].dark {
+    --nb-bg: #10262C;
+    --nb-surface: #19363E;
+    --nb-text: #E9FAFA;
+    --nb-muted: #8EC0C6;
+    --nb-border: #4D858B;
+    --nb-blue: #42C5D0;
+    --nb-blue-hover: #2FB0BC;
+    --nb-secondary: #62D8D5;
+    --nb-lime: #9BE8D9;
+    --nb-shadow: #071216;
+  }
+
+  /* THEME 05: BOTANICAL */
+  html[data-theme="botanical"] {
+    --nb-bg: #F2F5EC;
+    --nb-surface: #FFFFFF;
+    --nb-text: #29382A;
+    --nb-muted: #5F7560;
+    --nb-border: #52674A;
+    --nb-blue: #658A55;
+    --nb-blue-hover: #537345;
+    --nb-secondary: #9EBB78;
+    --nb-lime: #D7E8A8;
+    --nb-shadow: #52674A;
+  }
+  html[data-theme="botanical"].dark {
+    --nb-bg: #1B251C;
+    --nb-surface: #283629;
+    --nb-text: #EFF6E9;
+    --nb-muted: #A9C2A4;
+    --nb-border: #718C67;
+    --nb-blue: #9BC77C;
+    --nb-blue-hover: #86B566;
+    --nb-secondary: #B8D99A;
+    --nb-lime: #D5E9A9;
+    --nb-shadow: #0D130E;
+  }
+
+  /* THEME 06: CYBERPUNK NIGHT */
+  html[data-theme="cyberpunk"] {
+    --nb-bg: #EEF9FB;
+    --nb-surface: #FFFFFF;
+    --nb-text: #0B1924;
+    --nb-muted: #456578;
+    --nb-border: #0F2938;
+    --nb-blue: #00A3C4;
+    --nb-blue-hover: #0086A3;
+    --nb-secondary: #FF007A;
+    --nb-lime: #E2FF32;
+    --nb-shadow: #0F2938;
+  }
+  html[data-theme="cyberpunk"].dark {
+    --nb-bg: #070B12;
+    --nb-surface: #0F1722;
+    --nb-text: #E6FCFF;
+    --nb-muted: #7FA8B8;
+    --nb-border: #00D8FF;
+    --nb-blue: #00E5FF;
+    --nb-blue-hover: #00B8D4;
+    --nb-secondary: #FF2A85;
+    --nb-lime: #FCEE0A;
+    --nb-shadow: #000000;
+  }
+
+  html[data-theme="original"] #welcomeOverlay .wlc-card { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  html:not([data-theme="original"]) #wlcBgCanvas { filter: blur(16px); transform: scale(1.04); }
+  /* Kawaii Sakura Mascot & Decorative Accents (only visible in sakura theme) */
+  .kawaii-only { display: none !important; }
+  html[data-theme="sakura"] .kawaii-only { display: flex !important; }
+  .kawaii-mascot-badge {
+    align-items: center; gap: 10px; padding: 8px 12px;
+    border: 2px solid var(--nb-border); border-radius: 8px;
+    background: var(--nb-surface); box-shadow: 3px 3px 0 var(--nb-shadow);
+    font-family: var(--nb-font-mono); font-size: 11px; color: var(--nb-text);
+  }
+  html[data-theme="sakura"] #welcomeOverlay .wlc-head {
+    background-image: radial-gradient(rgba(242,139,170,.16) 1.5px, transparent 1.5px) !important;
+    background-size: 18px 18px !important;
+  }
+
+  /* Global Theme Selector Modal */
+  #themeModal {
+    position: fixed; inset: 0; z-index: 10050; display: none; align-items: center; justify-content: center;
+    padding: 18px; background: rgba(15, 23, 42, .68);
+  }
+  #themeModal.on { display: flex; }
+  .thm-card {
+    width: min(860px, 96vw); max-height: 90vh; overflow-y: auto;
+    background: var(--nb-surface); color: var(--nb-text);
+    border: 2px solid var(--nb-border); border-radius: 8px;
+    box-shadow: 6px 6px 0 var(--nb-shadow); padding: 20px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .thm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 760px) { .thm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 480px) { .thm-grid { grid-template-columns: 1fr; } }
+  .thm-opt {
+    text-align: left; padding: 12px; border-radius: 6px;
+    border: 2px solid var(--nb-border); background: var(--nb-bg); color: var(--nb-text);
+    cursor: pointer; display: flex; flex-direction: column; gap: 8px;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .thm-opt:hover { transform: translateY(-2px); box-shadow: 4px 4px 0 var(--nb-shadow); }
+  .thm-opt.act {
+    background: var(--nb-surface); box-shadow: 4px 4px 0 var(--nb-blue);
+    border-color: var(--nb-blue);
+  }
+  .thm-swatches { display: flex; gap: 6px; }
+  .thm-swatches span {
+    width: 22px; height: 22px; border-radius: 4px; border: 1.5px solid #242424; display: inline-block;
+  }
+
   #welcomeOverlay {
     padding: 0 !important;
-    background: #0b0f17 !important;
-    color: #f1f5f9 !important;
+    background: var(--nb-bg) !important;
+    color: var(--nb-text) !important;
     align-items: stretch !important;
     justify-content: flex-start !important;
+    overflow-x: hidden !important;
     overflow-y: auto !important;
+    font-family: var(--nb-font-head) !important;
   }
-  html:not(.dark) #welcomeOverlay {
-    background: #f8fafc !important;
-    color: #0f172a !important;
+  @media (min-width: 1240px) and (min-height: 700px) {
+    #welcomeOverlay { overflow-y: hidden !important; }
   }
-  #welcomeOverlay .wlc-bg { display: none !important; }
+  #welcomeOverlay .wlc-bg,
+  #welcomeOverlay .wlc-accent { display: none !important; }
   #welcomeOverlay .wlc-card {
     width: 100% !important;
-    max-width: none !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
     min-height: 100vh !important;
+    max-height: none !important;
+    box-sizing: border-box !important;
     border-radius: 0 !important;
     border: 0 !important;
     box-shadow: none !important;
     background: transparent !important;
+    backdrop-filter: blur(22px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
     display: flex !important;
     flex-direction: column !important;
+    overflow-x: hidden !important;
   }
-  #welcomeOverlay .wlc-accent { display: none !important; }
+
+  /* 4. Header */
   #welcomeOverlay .wlc-head {
-    padding: 14px 32px !important;
-    border-bottom: 1px solid #1e293b !important;
-    background: rgba(11, 15, 23, .92) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 10px 32px !important;
+    border-bottom: 2px solid var(--nb-border) !important;
+    background: var(--nb-surface) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 16px !important;
+    gap: 12px !important;
     flex-wrap: wrap !important;
-  }
-  html:not(.dark) #welcomeOverlay .wlc-head {
-    border-bottom-color: #e2e8f0 !important;
-    background: #ffffff !important;
+    flex-shrink: 0 !important;
   }
   .wlc-neo-logo {
-    font-size: 20px; font-weight: 900; letter-spacing: .04em; color: #ffffff;
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--nb-font-head); font-size: 20px; font-weight: 700;
+    letter-spacing: .06em; color: var(--nb-text); line-height: 1;
   }
-  html:not(.dark) .wlc-neo-logo { color: #0f172a; }
-  .wlc-neo-status {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #94a3b8; letter-spacing: .03em;
+  .wlc-neo-mark {
+    width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+    border: 2px solid var(--nb-border); border-radius: 4px; background: var(--nb-lime);
+    color: #17191F; box-shadow: 2px 2px 0 var(--nb-shadow);
   }
-  html:not(.dark) .wlc-neo-status { color: #64748b; }
   .wlc-seg {
-    display: inline-flex; align-items: center; padding: 2px; border-radius: 7px;
-    border: 1px solid #263248; background: #111827; gap: 2px;
+    display: inline-flex; align-items: center; padding: 2px; border-radius: 5px;
+    border: 2px solid var(--nb-border); background: var(--nb-bg); gap: 2px;
   }
-  html:not(.dark) .wlc-seg { border-color: #cbd5e1; background: #f1f5f9; }
   .wlc-seg button {
-    border: 1px solid transparent; background: transparent; color: #94a3b8;
-    font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600;
-    padding: 4px 10px; border-radius: 5px; cursor: pointer; transition: all .15s;
+    border: 1.5px solid transparent; background: transparent; color: var(--nb-muted);
+    font-family: var(--nb-font-mono); font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 3px; cursor: pointer; transition: all .12s ease;
   }
+  .wlc-seg button:hover { color: var(--nb-text); }
+  .wlc-seg button:focus-visible { outline: 2px solid var(--nb-blue); outline-offset: 1px; }
   .wlc-seg button.act {
-    background: #334155; border-color: #475569; color: #f8fafc;
+    background: var(--nb-border); color: var(--nb-surface); border-color: var(--nb-border);
   }
-  html:not(.dark) .wlc-seg button { color: #475569; }
-  html:not(.dark) .wlc-seg button.act {
-    background: #ffffff; border-color: #cbd5e1; color: #0f172a; box-shadow: 0 1px 2px rgba(15,23,42,.08);
+  .dark .wlc-seg button.act {
+    background: var(--nb-lime); color: #17191F; border-color: var(--nb-lime);
   }
+
+  /* Main Container — fits 100vh without vertical scroll on desktop */
   #welcomeOverlay .wlc-body {
-    width: 100%; max-width: 1520px; margin: 0 auto; padding: 36px 40px 28px !important;
-    flex: 1; display: flex; flex-direction: column; justify-content: center;
+    width: 100%; max-width: 1480px; margin: 0 auto; box-sizing: border-box !important;
+    padding: 12px 32px 12px !important; flex: 1;
+    display: flex; flex-direction: column; justify-content: center;
   }
+  #wlcStepHome {
+    display: flex; flex-direction: column; gap: 14px;
+  }
+
+  /* 5 & 6. Editorial Welcome Hero */
+  .wlc-hero-wrap { display: flex; flex-direction: column; gap: 12px; }
+  .wlc-editorial { display: flex; flex-direction: column; gap: 4px; }
   .wlc-neo-h2 {
-    font-size: 18px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
-    margin: 0 0 16px; color: #f8fafc;
+    font-family: var(--nb-font-head); font-size: clamp(22px, 2.2vw, 30px);
+    font-weight: 700; letter-spacing: -.02em; line-height: 1.1;
+    margin: 0; color: var(--nb-text); text-transform: uppercase;
   }
-  html:not(.dark) .wlc-neo-h2 { color: #0f172a; }
+  .wlc-hero-sub {
+    font-size: 13.5px; line-height: 1.45; color: var(--nb-muted); max-width: 720px; margin: 0;
+  }
+
+  /* 3 Primary Actions — identical height, aligned icon slot, clear disabled state */
   .wlc-top-actions {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
   }
-  @media (max-width: 900px) { .wlc-top-actions { grid-template-columns: 1fr; } }
+  @media (max-width: 960px) { .wlc-top-actions { grid-template-columns: 1fr; } }
   .wlc-act-btn {
-    display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 10px;
-    border: 1px solid #263248; background: #121926; color: #f1f5f9;
-    text-align: left; cursor: pointer; transition: border-color .16s, background .16s, transform .14s;
-    min-height: 64px;
+    display: flex; align-items: center; gap: 12px; padding: 8px 14px;
+    border-radius: 6px; border: 2px solid var(--nb-border);
+    background: var(--nb-surface); color: var(--nb-text);
+    box-shadow: 4px 4px 0px var(--nb-shadow);
+    text-align: left; cursor: pointer; height: 56px; box-sizing: border-box;
+    transition: transform .13s ease, box-shadow .13s ease, background .13s ease;
   }
-  .wlc-act-btn:hover:not(:disabled) { border-color: #3b82f6; transform: translateY(-1px); }
-  .wlc-act-btn:disabled { opacity: .55; cursor: not-allowed; }
-  html:not(.dark) .wlc-act-btn { background: #ffffff; border-color: #cbd5e1; color: #0f172a; }
-  .wlc-act-btn.primary,
-  html:not(.dark) .wlc-act-btn.primary {
-    background: #2563eb !important; border-color: #2563eb !important; color: #ffffff !important;
-    box-shadow: 0 10px 24px -10px rgba(37, 99, 235, .75);
+  .wlc-act-ico {
+    width: 36px; height: 36px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1.5px solid var(--nb-border); border-radius: 4px;
+    background: var(--nb-bg); color: var(--nb-text);
   }
-  .wlc-act-btn.primary:hover,
-  html:not(.dark) .wlc-act-btn.primary:hover { background: #1d4ed8 !important; border-color: #3b82f6 !important; }
-  .wlc-act-title { font-size: 13px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
+  .wlc-act-btn.primary .wlc-act-ico {
+    background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .45); color: #FFFFFF;
+  }
+  .wlc-act-btn:hover:not(:disabled) {
+    transform: translateY(-2px); box-shadow: 5px 6px 0px var(--nb-shadow);
+  }
+  .wlc-act-btn:active:not(:disabled) {
+    transform: translate(1px, 1px); box-shadow: 2px 2px 0px var(--nb-shadow);
+  }
+  .wlc-act-btn:focus-visible { outline: 2px solid var(--nb-blue); outline-offset: 2px; }
+  .wlc-act-btn:disabled {
+    background: var(--nb-bg) !important; color: var(--nb-muted) !important;
+    border-style: dashed; opacity: .72; cursor: not-allowed; box-shadow: none !important;
+    transform: none !important;
+  }
+  .wlc-act-btn:disabled .wlc-act-ico { opacity: .55; border-style: dashed; }
+  .wlc-act-btn.primary {
+    background: var(--nb-blue) !important; border-color: var(--nb-border) !important;
+    color: #FFFFFF !important; box-shadow: 4px 4px 0px var(--nb-shadow) !important;
+  }
+  .wlc-act-btn.primary:hover {
+    background: var(--nb-blue-hover) !important;
+    transform: translateY(-2px); box-shadow: 6px 6px 0px var(--nb-shadow) !important;
+  }
+  .wlc-act-title {
+    font-family: var(--nb-font-head); font-size: 13px; font-weight: 700;
+    letter-spacing: .03em; text-transform: uppercase; line-height: 1.25;
+  }
   .wlc-act-sub {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #94a3b8;
+    font-family: var(--nb-font-mono); font-size: 11px; color: var(--nb-muted);
     margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
   }
-  html:not(.dark) .wlc-act-sub { color: #64748b; }
+  .wlc-act-btn.primary .wlc-act-sub { color: rgba(255,255,255,.88); }
+
+  /* 6. Section Header & 5-Column Module Cards */
+  .wlc-sec-hdr {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    margin-bottom: 10px; border-bottom: 2px solid var(--nb-border); padding-bottom: 5px;
+  }
+  .wlc-sec-lbl {
+    font-family: var(--nb-font-mono); font-size: 11px; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--nb-text);
+  }
+  .wlc-sec-meta {
+    font-family: var(--nb-font-mono); font-size: 10.5px; font-weight: 600; color: var(--nb-muted);
+  }
   .wlc-bento-5 {
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px;
   }
-  @media (max-width: 1180px) { .wlc-bento-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 760px) { .wlc-bento-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 520px) { .wlc-bento-5 { grid-template-columns: 1fr; } }
+  @media (max-width: 1239px) { .wlc-bento-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 960px) { .wlc-bento-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .wlc-bento-5 { grid-template-columns: 1fr; } }
+
   .wlc-bcard {
-    display: flex; flex-direction: column; justify-content: space-between;
-    padding: 22px 20px; border-radius: 14px; border: 1px solid #263248;
-    background: #121926; color: #e2e8f0; min-height: 330px;
-    cursor: pointer; transition: border-color .16s, transform .16s, box-shadow .16s;
+    display: flex; flex-direction: column;
+    padding: 18px 16px; border-radius: 6px; border: 2px solid var(--nb-border);
+    background: var(--nb-surface); color: var(--nb-text);
+    box-shadow: 4px 4px 0px var(--nb-shadow);
+    min-height: 236px; cursor: pointer;
+    transition: transform .13s ease, box-shadow .13s ease;
   }
   .wlc-bcard:hover {
-    border-color: #3b82f6; transform: translateY(-2px);
-    box-shadow: 0 16px 32px -18px rgba(37, 99, 235, .45);
+    transform: translateY(-3px);
+    box-shadow: 6px 7px 0px var(--nb-shadow);
   }
-  html:not(.dark) .wlc-bcard {
-    background: #ffffff; border-color: #cbd5e1; color: #0f172a;
-    box-shadow: 0 4px 14px -8px rgba(15, 23, 42, .12);
+  .wlc-bcard:active {
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0px var(--nb-shadow);
   }
-  html:not(.dark) .wlc-bcard:hover { border-color: #2563eb; }
+  .wlc-bcard:focus-visible { outline: 2px solid var(--nb-blue); outline-offset: 2px; }
   .wlc-bcard-head {
-    font-size: 13px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase;
-    line-height: 1.3; min-height: 34px; color: #f8fafc;
+    font-family: var(--nb-font-head); font-size: 12.5px; font-weight: 700;
+    letter-spacing: .02em; text-transform: uppercase; line-height: 1.25;
+    min-height: 32px; display: flex; align-items: flex-start; gap: 6px; color: var(--nb-text);
   }
-  .wlc-bcard-head .num { color: #64748b; font-family: 'JetBrains Mono', monospace; margin-right: 4px; }
-  html:not(.dark) .wlc-bcard-head { color: #0f172a; }
+  .wlc-bcard-head .num {
+    font-family: var(--nb-font-mono); font-size: 11px; font-weight: 700;
+    color: var(--nb-blue); flex-shrink: 0; margin-top: 1px;
+  }
   .wlc-bcard-art {
-    height: 126px; display: flex; align-items: center; justify-content: center;
-    margin: 10px 0; color: #cbd5e1;
+    height: 88px; display: flex; align-items: center; justify-content: center;
+    margin: 10px 0; color: var(--nb-text); flex-shrink: 0;
+    border-top: 1px dashed rgba(115, 122, 132, .35);
+    border-bottom: 1px dashed rgba(115, 122, 132, .35);
   }
-  html:not(.dark) .wlc-bcard-art { color: #334155; }
+  .wlc-bcard-art svg { max-height: 76px; width: auto; }
+  .wlc-bcard-body { display: flex; flex-direction: column; flex: 1; justify-content: space-between; gap: 8px; }
   .wlc-bcard-desc {
-    font-size: 12px; line-height: 1.48; color: #94a3b8; margin: 0 0 12px;
+    font-size: 11.5px; line-height: 1.4; color: var(--nb-muted); margin: 0;
   }
-  html:not(.dark) .wlc-bcard-desc { color: #475569; }
   .wlc-bcard-link {
-    font-size: 12.5px; font-weight: 700; color: #60a5fa; display: inline-flex; align-items: center; gap: 4px;
+    font-family: var(--nb-font-mono); font-size: 11.5px; font-weight: 700;
+    color: var(--nb-blue); display: inline-flex; align-items: center; gap: 4px;
+    text-transform: uppercase; letter-spacing: .03em; margin-top: auto;
   }
-  html:not(.dark) .wlc-bcard-link { color: #2563eb; }
-  #welcomeOverlay .wlc-foot {
-    width: 100%; max-width: 1520px; margin: 0 auto; padding: 14px 40px 20px !important;
-    border-top: 1px solid #1e293b !important; color: #94a3b8 !important; font-size: 12px !important;
-  }
-  html:not(.dark) #welcomeOverlay .wlc-foot { border-top-color: #e2e8f0 !important; color: #64748b !important; }
+  .wlc-bcard:hover .wlc-bcard-link { text-decoration: underline; text-underline-offset: 4px; }
 
-  /* Unified Neo-Brutalist Scientific Theme across main app & modules */
-  .dark body, .dark #pane-workbook, .dark #pane-graph { background-color: #0b0f17 !important; }
-  .dark header, .dark #leftSidebar, .dark #rightSidebar { background-color: #111827 !important; border-color: #1e293b !important; }
-  html:not(.dark) body { background-color: #f8fafc !important; }
-  html:not(.dark) header { background-color: #ffffff !important; border-color: #e2e8f0 !important; }
-  html:not(.dark) #leftSidebar, html:not(.dark) #rightSidebar { background-color: #f8fafc !important; border-color: #e2e8f0 !important; }
-  #drugRelLab:not(.dr-light) { background: #0b0f17 !important; }
-  #drugRelLab:not(.dr-light) .dr-bar, #drugRelLab:not(.dr-light) .dr-sec { background: #121926 !important; border-color: #263248 !important; }
-  #drugRelLab.dr-light { background: #f8fafc !important; }
-  #drugRelLab.dr-light .dr-bar, #drugRelLab.dr-light .dr-sec { background: #ffffff !important; border-color: #cbd5e1 !important; }
+  /* 8. Recent Workspaces (Full Width) */
+  .wlc-lower-grid {
+    display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start;
+  }
+  .wlc-recent-list { display: flex; flex-direction: column; gap: 6px; }
+  .wlc-recent-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 7px 12px; border-radius: 5px; border: 2px solid var(--nb-border);
+    background: var(--nb-surface); box-shadow: 3px 3px 0px var(--nb-shadow);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .wlc-recent-row:hover { transform: translateY(-1px); box-shadow: 4px 4px 0px var(--nb-shadow); }
+  .wlc-recent-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .wlc-recent-ico {
+    width: 28px; height: 28px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1.5px solid var(--nb-border); border-radius: 4px;
+    background: var(--nb-bg); color: var(--nb-text);
+  }
+  .wlc-recent-info { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; flex-wrap: wrap; }
+  .wlc-recent-name {
+    font-family: var(--nb-font-head); font-size: 12.5px; font-weight: 700; color: var(--nb-text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px;
+  }
+  .wlc-recent-meta {
+    font-family: var(--nb-font-mono); font-size: 10px; color: var(--nb-muted);
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px;
+  }
+  .wlc-tag {
+    font-family: var(--nb-font-mono); font-size: 9.5px; font-weight: 600;
+    padding: 1px 5px; border-radius: 3px; border: 1px solid var(--nb-border);
+    background: var(--nb-bg); color: var(--nb-text); text-transform: uppercase;
+  }
+  .wlc-recent-acts { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .wlc-open-btn {
+    font-family: var(--nb-font-mono); font-size: 10.5px; font-weight: 700;
+    padding: 4px 9px; border-radius: 4px; border: 1.5px solid var(--nb-border);
+    background: var(--nb-surface); color: var(--nb-blue); cursor: pointer;
+    white-space: nowrap; transition: all .12s ease;
+  }
+  .wlc-open-btn:hover { background: var(--nb-blue); color: #FFFFFF; }
+  .wlc-open-btn:focus-visible { outline: 2px solid var(--nb-blue); outline-offset: 1px; }
+  .wlc-ctx-btn {
+    width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 4px; border: 1.5px solid var(--nb-border);
+    background: var(--nb-bg); color: var(--nb-muted); font-size: 11px; font-weight: 700;
+    cursor: pointer; transition: all .12s ease;
+  }
+  .wlc-ctx-btn:hover { color: var(--nb-text); border-color: var(--nb-text); background: var(--nb-surface); }
+  .wlc-ctx-btn.del:hover { color: #FFFFFF; background: #DC2626; border-color: #242424; }
+  .wlc-ctx-btn:focus-visible { outline: 2px solid var(--nb-blue); outline-offset: 1px; }
+  .wlc-recent-empty {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; border-radius: 5px; border: 2px dashed var(--nb-border);
+    font-family: var(--nb-font-mono); font-size: 11px; color: var(--nb-muted);
+    background: var(--nb-surface); line-height: 1.45;
+  }
+
+  /* Quick Access 2-Column Grid */
+  .wlc-qa-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+  }
+  @media (max-width: 440px) { .wlc-qa-grid { grid-template-columns: 1fr; } }
+  .wlc-qa-btn {
+    display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px;
+    font-family: var(--nb-font-mono); font-size: 11px; font-weight: 700;
+    border-radius: 5px; border: 2px solid var(--nb-border);
+    background: var(--nb-surface); color: var(--nb-text);
+    box-shadow: 3px 3px 0px var(--nb-shadow); cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+  }
+  .wlc-qa-btn svg { flex-shrink: 0; }
+  .wlc-qa-btn.primary {
+    grid-column: 1 / -1; background: var(--nb-blue); color: #FFFFFF;
+  }
+  .wlc-qa-btn:hover {
+    transform: translateY(-2px); box-shadow: 4px 5px 0px var(--nb-shadow);
+    background: var(--nb-lime); color: #17191F;
+  }
+  .wlc-qa-btn.primary:hover {
+    background: var(--nb-blue-hover); color: #FFFFFF;
+  }
+  .wlc-qa-btn:focus-visible { outline: 2px solid var(--nb-blue); outline-offset: 2px; }
+
+  /* 10. Minimal Footer */
+  #welcomeOverlay .wlc-foot {
+    width: 100%; max-width: 100%; margin: 0; box-sizing: border-box !important;
+    padding: 10px 32px !important;
+    background: var(--nb-surface) !important;
+    border-top: 2px solid var(--nb-border) !important;
+    color: var(--nb-muted) !important;
+    font-family: var(--nb-font-mono) !important; font-size: 11px !important;
+    display: flex !important; align-items: center !important; justify-content: space-between !important;
+    flex-wrap: wrap !important; gap: 12px !important; flex-shrink: 0 !important;
+  }
+  .wlc-foot-inner {
+    width: 100%; max-width: 1480px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  .wlc-sys-pills { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
+  .wlc-sys-dot {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--nb-lime); border: 1px solid var(--nb-border); margin-right: 5px;
+  }
+  .wlc-sys-dot.off { background: var(--nb-muted); }
+  #welcomeOverlay .wlc-skip {
+    font-family: var(--nb-font-mono); font-size: 11px; font-weight: 700;
+    color: var(--nb-blue); background: transparent; border: 0; cursor: pointer;
+  }
+  #welcomeOverlay .wlc-skip:hover { text-decoration: underline; }
+  #welcomeOverlay .wlc-skip:focus-visible { outline: 2px solid var(--nb-blue); outline-offset: 2px; }
+
+  /* Unified Neo-Brutalist Scientific Theme across Workbook & Modules */
+  body {
+    background-color: var(--nb-bg) !important;
+    color: var(--nb-text) !important;
+    font-family: var(--nb-font-head) !important;
+  }
+  header {
+    background-color: var(--nb-surface) !important;
+    border-bottom: 2px solid var(--nb-border) !important;
+  }
+  .wb-hdr-btn {
+    border: 1.5px solid var(--nb-border);
+    border-radius: 5px;
+    background: var(--nb-surface);
+    color: var(--nb-text);
+    padding: 4px 8px;
+    font-family: var(--nb-font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--nb-shadow);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .wb-hdr-btn:hover { transform: translateY(-1px); box-shadow: 3px 3px 0 var(--nb-shadow); }
+  .wb-hdr-btn.primary {
+    background: var(--nb-blue) !important;
+    color: #FFFFFF !important;
+    border-color: var(--nb-border) !important;
+    font-family: var(--nb-font-head);
+    box-shadow: 3px 3px 0 var(--nb-shadow);
+  }
+  .wb-hdr-btn.primary:hover { background: var(--nb-blue-hover) !important; }
+
+  /* Ribbon Toolbar */
+  .glass-ribbon {
+    background: var(--nb-bg) !important;
+    border-bottom: 2px solid var(--nb-border) !important;
+  }
+  .glass-ribbon button {
+    border-radius: 4px !important;
+    font-family: var(--nb-font-head);
+  }
+  #rtab-all.bg-blue-600\/10,
+  .glass-ribbon button[id^="rtab-"].bg-blue-600\/10 {
+    background: var(--nb-lime) !important;
+    color: #17191F !important;
+    border: 1.5px solid var(--nb-border) !important;
+    font-weight: 700 !important;
+  }
+
+  /* Left & Right Sidebars */
+  #leftSidebar, #rightSidebar {
+    background-color: var(--nb-bg) !important;
+    border-color: var(--nb-border) !important;
+    border-width: 2px !important;
+  }
+  #leftSidebar > div:first-child, #rightSidebar > div:nth-child(2) {
+    background: var(--nb-surface) !important;
+    border-bottom: 1.5px solid var(--nb-border) !important;
+  }
+
+  /* Center Workspace Tabs */
+  section.flex-1 > div:first-child {
+    background: var(--nb-bg) !important;
+    border-bottom: 2px solid var(--nb-border) !important;
+  }
+  .tab-pill {
+    border-radius: 4px 4px 0 0 !important;
+    font-family: var(--nb-font-head);
+  }
+  .tab-pill.active {
+    background: var(--nb-surface) !important;
+    color: var(--nb-blue) !important;
+    border: 1.5px solid var(--nb-border) !important;
+    border-bottom-color: var(--nb-surface) !important;
+    font-weight: 700 !important;
+  }
+
+  /* Formula Bar & Scientific Spreadsheet */
+  #pane-workbook {
+    background-color: var(--nb-surface) !important;
+    border-color: var(--nb-border) !important;
+  }
+  #pane-workbook > div:first-child {
+    background: var(--nb-bg) !important;
+    border-bottom: 2px solid var(--nb-border) !important;
+  }
+  #selectedCellRef {
+    background: var(--nb-lime) !important;
+    color: #17191F !important;
+    border: 1.5px solid var(--nb-border) !important;
+    border-radius: 4px !important;
+    font-family: var(--nb-font-mono) !important;
+    font-weight: 700 !important;
+  }
+  #formulaBarInput {
+    font-family: var(--nb-font-mono) !important;
+  }
+  #workbookTable thead, #workbookHead {
+    background: #EAECE8 !important;
+    border-bottom: 2px solid var(--nb-border) !important;
+  }
+  .dark #workbookTable thead, .dark #workbookHead {
+    background: #1B212E !important;
+  }
+  #workbookBody td:first-child {
+    background: #EAECE8 !important;
+    color: var(--nb-text) !important;
+    font-family: var(--nb-font-mono) !important;
+    border-right: 1.5px solid var(--nb-border) !important;
+  }
+  .dark #workbookBody td:first-child {
+    background: #1B212E !important;
+  }
+  .sheet-cell {
+    font-family: var(--nb-font-mono) !important;
+    border-color: #E2E5E0 !important;
+  }
+  .dark .sheet-cell {
+    border-color: #3F4A61 !important;
+  }
+  .sheet-cell:focus {
+    outline: 2px solid var(--nb-blue) !important;
+    outline-offset: -2px !important;
+    background: rgba(36, 91, 235, 0.08) !important;
+  }
+
+  /* Graph Pane & Status Footer */
+  #pane-graph {
+    background-color: var(--nb-bg) !important;
+  }
+  footer {
+    background: var(--nb-surface) !important;
+    border-top: 2px solid var(--nb-border) !important;
+    font-family: var(--nb-font-mono) !important;
+  }
+
+  #drugRelLab:not(.dr-light) { background: #0D1017 !important; color: var(--nb-text) !important; font-family: var(--nb-font-head) !important; }
+  #drugRelLab.dr-light { background: #F3F5F2 !important; color: var(--nb-text) !important; font-family: var(--nb-font-head) !important; }
+  #drugRelLab .dr-bar, #drugRelLab.dr-light .dr-bar {
+    background: var(--nb-surface) !important;
+    border-bottom: 2px solid var(--nb-border) !important;
+    color: var(--nb-text) !important;
+    font-family: var(--nb-font-head) !important;
+  }
+  #drugRelLab .dr-brand, #drugRelLab.dr-light .dr-brand { color: var(--nb-text) !important; }
+  #drugRelLab .dr-bar button, #drugRelLab.dr-light .dr-bar button {
+    border-radius: 4px !important;
+    border: 1.5px solid var(--nb-border) !important;
+    background: var(--nb-bg) !important;
+    color: var(--nb-text) !important;
+    font-family: var(--nb-font-head) !important;
+    font-weight: 600 !important;
+    transition: transform .12s ease, box-shadow .12s ease !important;
+  }
+  #drugRelLab .dr-bar button:hover, #drugRelLab.dr-light .dr-bar button:hover {
+    transform: translateY(-1px);
+    box-shadow: 2px 2px 0 var(--nb-shadow) !important;
+  }
+  #drugRelLab .dr-sec, #drugRelLab.dr-light .dr-sec,
+  #drugRelLab .dr-kpi, #drugRelLab.dr-light .dr-kpi {
+    background: var(--nb-surface) !important;
+    border: 1.5px solid var(--nb-border) !important;
+    border-radius: 6px !important;
+  }
+  #drugRelLab .dr-sec h4, #drugRelLab.dr-light .dr-sec h4 {
+    font-family: var(--nb-font-head) !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: .03em !important;
+  }
+  #drugRelLab .dr-kpi b, #drugRelLab.dr-light .dr-kpi b,
+  #drugRelLab td, #drugRelLab th,
+  #drugRelLab input, #drugRelLab select, #drugRelLab textarea,
+  #drugRelLab.dr-light input, #drugRelLab.dr-light select, #drugRelLab.dr-light textarea {
+    font-family: var(--nb-font-mono) !important;
+  }
+  #drugRelLab input, #drugRelLab select, #drugRelLab textarea,
+  #drugRelLab.dr-light input, #drugRelLab.dr-light select, #drugRelLab.dr-light textarea,
+  #drugRelLab .dr-tblwrap, #drugRelLab.dr-light .dr-tblwrap {
+    border: 1.5px solid var(--nb-border) !important;
+    border-radius: 4px !important;
+  }
+  #drugRelLab .dr-tabs, #drugRelLab.dr-light .dr-tabs {
+    background: var(--nb-bg) !important;
+    border: 1.5px solid var(--nb-border) !important;
+    border-radius: 5px !important;
+  }
+  #drugRelLab .dr-tabs button.act, #drugRelLab.dr-light .dr-tabs button.act {
+    background: var(--nb-lime) !important;
+    color: #17191F !important;
+    border: 1.5px solid var(--nb-border) !important;
+    font-weight: 700 !important;
+  }
+  #drugRelLab button.pri, #drugRelLab.dr-light button.pri {
+    background: var(--nb-blue) !important;
+    color: #FFFFFF !important;
+    border: 1.5px solid var(--nb-border) !important;
+    border-radius: 5px !important;
+    box-shadow: 3px 3px 0 var(--nb-shadow) !important;
+    font-weight: 700 !important;
+  }
+  #drugRelLab .dr-best td:first-child, #drugRelLab.dr-light .dr-best td:first-child {
+    border-left: 3px solid var(--nb-blue) !important;
+  }
+  #drugRelLab .dr-badge {
+    background: var(--nb-lime) !important;
+    color: #17191F !important;
+    border: 1px solid var(--nb-border) !important;
+    font-family: var(--nb-font-mono) !important;
+    font-weight: 700 !important;
+  }
   #drugRelLab .dr-brand span:first-of-type { font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; }
 
   /* Header nav buttons: crisp monochrome underline on hover (no glow), Light & Dark compatible */
@@ -1894,170 +2489,283 @@
   .dark #hdrImgLabBtn:hover,
   header nav button[onclick="openStudio('schema')"]:hover {
     background: transparent !important;
+    backdrop-filter: blur(22px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
     box-shadow: none !important;
-    color: #0f172a !important;
-    border-bottom-color: #0f172a !important;
+    color: #17191F !important;
+    border-bottom-color: #17191F !important;
   }
   .dark header nav button:hover,
   .dark #hdrImgLabBtn:hover,
   .dark header nav button[onclick="openStudio('schema')"]:hover {
-    color: #ffffff !important;
-    border-bottom-color: #ffffff !important;
+    color: #FFFFFF !important;
+    border-bottom-color: #FFFFFF !important;
   }
 
   /* Unified Neo-Brutalist Scientific Theme for Image Lab (#imgLab) & Studio (#stu) */
-  #imgLab:not(.il-light), #stu:not(.stu-light) { background: #0b0f17 !important; }
-  #imgLab:not(.il-light) .il-bar, #imgLab:not(.il-light) .il-sec, #imgLab:not(.il-light) .il-rp,
-  #stu:not(.stu-light) .bar, #stu:not(.stu-light) .rp, #stu:not(.stu-light) .tl { background: #121926 !important; border-color: #263248 !important; }
-  #imgLab.il-light, #stu.stu-light { background: #f8fafc !important; }
-  #imgLab.il-light .il-bar, #imgLab.il-light .il-sec, #imgLab.il-light .il-rp,
-  #stu.stu-light .bar, #stu.stu-light .rp, #stu.stu-light .tl { background: #ffffff !important; border-color: #cbd5e1 !important; }
+  #imgLab:not(.il-light), #stu:not(.stu-light) { background: #0D1017 !important; color: var(--nb-text) !important; font-family: var(--nb-font-head) !important; }
+  #imgLab:not(.il-light) .il-bar, #imgLab:not(.il-light) .il-sec, #imgLab:not(.il-light) .il-rp { background: #151A24 !important; border-color: #3A4254 !important; }
+  #imgLab.il-light, #stu.stu-light { background: #F3F5F2 !important; color: var(--nb-text) !important; font-family: var(--nb-font-head) !important; }
+  #imgLab.il-light .il-bar, #imgLab.il-light .il-sec, #imgLab.il-light .il-rp { background: #FFFFFF !important; border-color: #242424 !important; }
+
+  /* ABSCISSA IMAGE ANALYSIS — Neo-Brutalist + Swiss Editorial Adaptation */
+  #imgLab .il-bar, #imgLab.il-light .il-bar {
+    background: var(--nb-surface) !important;
+    border-bottom: 2px solid var(--nb-border) !important;
+    color: var(--nb-text) !important;
+    font-family: var(--nb-font-head) !important;
+  }
+  #imgLab .il-brand, #imgLab.il-light .il-brand { color: var(--nb-text) !important; }
+  #imgLab .il-bar .il-rbtn, #imgLab.il-light .il-bar .il-rbtn {
+    border-radius: 4px !important;
+    border: 1.5px solid var(--nb-border) !important;
+    background: var(--nb-bg) !important;
+    color: var(--nb-text) !important;
+    font-family: var(--nb-font-head) !important;
+    font-weight: 600 !important;
+    transition: transform .12s ease, box-shadow .12s ease !important;
+  }
+  #imgLab .il-bar .il-rbtn:hover, #imgLab.il-light .il-bar .il-rbtn:hover {
+    transform: translateY(-1px);
+    box-shadow: 2px 2px 0 var(--nb-shadow) !important;
+  }
+  #imgLab .il-tl, #imgLab.il-light .il-tl {
+    background: var(--nb-surface) !important;
+    border-right: 2px solid var(--nb-border) !important;
+  }
+  #imgLab .il-tl button, #imgLab.il-light .il-tl button {
+    border-radius: 4px !important;
+    border: 1.5px solid transparent !important;
+  }
+  #imgLab .il-tl button.act, #imgLab.il-light .il-tl button.act {
+    background: var(--nb-blue) !important;
+    color: #FFFFFF !important;
+    border: 1.5px solid var(--nb-border) !important;
+    box-shadow: 2px 2px 0 var(--nb-shadow) !important;
+  }
+  #imgLab .il-stage, #imgLab.il-light .il-stage {
+    background: #E7EAE4 !important;
+  }
+  #imgLab:not(.il-light) .il-stage {
+    background: #0D1017 !important;
+  }
+  #imgLab .il-rp, #imgLab.il-light .il-rp {
+    background: var(--nb-bg) !important;
+    border-left: 2px solid var(--nb-border) !important;
+  }
+  #imgLab .il-tabs, #imgLab.il-light .il-tabs {
+    background: var(--nb-surface) !important;
+    border-bottom: 2px solid var(--nb-border) !important;
+  }
+  #imgLab .il-tabs button.act, #imgLab.il-light .il-tabs button.act {
+    background: var(--nb-lime) !important;
+    color: #17191F !important;
+    border: 1.5px solid var(--nb-border) !important;
+    font-weight: 700 !important;
+  }
+  #imgLab .il-sec, #imgLab.il-light .il-sec {
+    background: var(--nb-surface) !important;
+    border: 1.5px solid var(--nb-border) !important;
+    border-radius: 6px !important;
+  }
+  #imgLab .il-sec h4, #imgLab.il-light .il-sec h4 {
+    font-family: var(--nb-font-head) !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: .03em !important;
+  }
+  #imgLab .il-valbox, #imgLab.il-light .il-valbox,
+  #imgLab .il-tblwrap, #imgLab.il-light .il-tblwrap,
+  #imgLab input, #imgLab select, #imgLab.il-light input, #imgLab.il-light select {
+    border: 1.5px solid var(--nb-border) !important;
+    border-radius: 4px !important;
+    font-family: var(--nb-font-mono) !important;
+  }
+  #imgLab button.pri, #imgLab.il-light button.pri,
+  #imgLab button.teal, #imgLab.il-light button.teal {
+    background: var(--nb-blue) !important;
+    color: #FFFFFF !important;
+    border: 1.5px solid var(--nb-border) !important;
+    border-radius: 5px !important;
+    box-shadow: 2px 2px 0 var(--nb-shadow) !important;
+    font-weight: 700 !important;
+  }
+
+  /* ABSCISSA STUDIO — Neo-Brutalist + Swiss Editorial Adaptation */
+  #stu .bar {
+    background: var(--nb-surface) !important;
+    border-bottom: 2px solid var(--nb-border) !important;
+    color: var(--nb-text) !important;
+    font-family: var(--nb-font-head) !important;
+  }
+  #stu .bar b { color: var(--nb-text) !important; }
+  #stu .bar button {
+    border-radius: 4px !important;
+    border: 1.5px solid var(--nb-border) !important;
+    background: var(--nb-bg) !important;
+    color: var(--nb-text) !important;
+    font-family: var(--nb-font-head) !important;
+    font-weight: 600 !important;
+    transition: transform .12s ease, box-shadow .12s ease !important;
+  }
+  #stu .bar button:hover { transform: translateY(-1px); box-shadow: 2px 2px 0 var(--nb-shadow) !important; }
+  #stu .bar button.act, #stu.stu-light .bar button.act {
+    background: var(--nb-lime) !important;
+    color: #17191F !important;
+    border-color: var(--nb-border) !important;
+    box-shadow: 2px 2px 0 var(--nb-shadow) !important;
+    font-weight: 700 !important;
+  }
+  #stu #pS .tl, #stu #pS .ctx, #stu #pS .rp, #stu #pC .side, #stu #pB {
+    background: var(--nb-surface) !important;
+    border-color: var(--nb-border) !important;
+  }
+  #stu #pS .tl { border-right: 2px solid var(--nb-border) !important; }
+  #stu #pS .ctx { border-bottom: 2px solid var(--nb-border) !important; background: var(--nb-bg) !important; }
+  #stu #pS .rp { border-left: 2px solid var(--nb-border) !important; }
+  #stu #pS .tl button, #stu #pS .ctx button {
+    border-radius: 4px !important;
+    border: 1.5px solid transparent !important;
+    font-family: var(--nb-font-mono) !important;
+  }
+  #stu #pS .tl button.act, #stu #pS button.pri, #stu #pC button.pri {
+    background: var(--nb-blue) !important;
+    color: #FFFFFF !important;
+    border: 1.5px solid var(--nb-border) !important;
+    box-shadow: 2px 2px 0 var(--nb-shadow) !important;
+  }
+  #stu #pS .rp input, #stu #pS .rp select, #stu #pS .rp textarea,
+  #stu #pC input, #stu #pC select {
+    border: 1.5px solid var(--nb-border) !important;
+    border-radius: 4px !important;
+    font-family: var(--nb-font-mono) !important;
+    background: var(--nb-surface) !important;
+    color: var(--nb-text) !important;
+  }
+  #stu #pS .tabs {
+    background: var(--nb-bg) !important;
+    border-bottom: 2px solid var(--nb-border) !important;
+  }
+  #stu #pS .tabs button.act {
+    background: var(--nb-lime) !important;
+    color: #17191F !important;
+    border: 1.5px solid var(--nb-border) !important;
+    font-weight: 700 !important;
+  }
+  #stu #pS .stage2, #stu.stu-light #pS .stage2 {
+    background: #E7EAE4 !important;
+  }
+  #stu:not(.stu-light) #pS .stage2 {
+    background: #0D1017 !important;
+  }
 
   /* Unified Clean Scientific Bento Welcome Overlays matching #welcomeOverlay */
   #drWelcomeOverlay, #ilWelcomeOverlay, #scWelcomeOverlay {
-    background: #0b0f17 !important; backdrop-filter: none !important;
-  }
-  #drugRelLab.dr-light #drWelcomeOverlay,
-  #imgLab.il-light #ilWelcomeOverlay,
-  #stu.stu-light #scWelcomeOverlay {
-    background: #f8fafc !important;
+    background: var(--nb-bg) !important; backdrop-filter: none !important;
   }
   #drWelcomeOverlay .drw-head, #ilWelcomeOverlay .ilw-head, #scWelcomeOverlay .scw-hd {
-    border-bottom: 1px solid #1e293b !important; padding: 0 0 16px !important; margin-bottom: 22px !important;
-  }
-  #drugRelLab.dr-light #drWelcomeOverlay .drw-head,
-  #imgLab.il-light #ilWelcomeOverlay .ilw-head,
-  #stu.stu-light #scWelcomeOverlay .scw-hd {
-    border-bottom-color: #e2e8f0 !important;
+    border-bottom: 2px solid var(--nb-border) !important; padding: 0 0 16px !important; margin-bottom: 22px !important;
   }
   #drWelcomeOverlay .drw-logo, #ilWelcomeOverlay .ilw-logo {
-    border-radius: 10px !important; box-shadow: none !important; border: 1px solid rgba(255,255,255,.12) !important;
+    border-radius: 6px !important; box-shadow: 2px 2px 0 var(--nb-shadow) !important; border: 2px solid var(--nb-border) !important;
   }
   #drWelcomeOverlay .drw-title, #ilWelcomeOverlay .ilw-title, #scWelcomeOverlay #scwTitle {
-    font-weight: 800 !important; letter-spacing: .04em !important; text-transform: uppercase !important; font-size: 18px !important;
+    font-family: var(--nb-font-head) !important; font-weight: 700 !important; letter-spacing: .04em !important; text-transform: uppercase !important; font-size: 18px !important;
   }
   #drWelcomeOverlay .drw-sub, #ilWelcomeOverlay .ilw-sub, #scWelcomeOverlay #scwSub {
-    font-family: 'JetBrains Mono', monospace !important; font-size: 11px !important; letter-spacing: .03em !important;
+    font-family: var(--nb-font-mono) !important; font-size: 11px !important; letter-spacing: .03em !important;
   }
   #drWelcomeOverlay .drw-box, #ilWelcomeOverlay .ilw-box, #scWelcomeOverlay .scw-box {
-    border-radius: 14px !important; background: #121926 !important;
-    border: 1px solid #263248 !important; box-shadow: none !important;
-    transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease !important;
-  }
-  #drugRelLab.dr-light #drWelcomeOverlay .drw-box,
-  #imgLab.il-light #ilWelcomeOverlay .ilw-box,
-  #stu.stu-light #scWelcomeOverlay .scw-box {
-    background: #ffffff !important; border: 1px solid #cbd5e1 !important;
-    box-shadow: 0 4px 14px -8px rgba(15, 23, 42, .12) !important;
+    border-radius: 6px !important; background: var(--nb-surface) !important;
+    border: 2px solid var(--nb-border) !important; box-shadow: 4px 4px 0 var(--nb-shadow) !important;
+    transition: transform .13s ease, box-shadow .13s ease !important;
   }
   #drWelcomeOverlay .drw-box:hover, #ilWelcomeOverlay .ilw-box:hover, #scWelcomeOverlay .scw-box:hover {
-    border-color: #2563eb !important; transform: translateY(-2px) !important;
-    box-shadow: 0 16px 32px -18px rgba(37, 99, 235, .35) !important;
+    transform: translate(-1px, -3px) !important; box-shadow: 6px 6px 0 var(--nb-shadow) !important;
   }
-  #drWelcomeOverlay .drw-ico, #ilWelcomeOverlay .ilw-ico, #scWelcomeOverlay .scw-ico {
-    border-radius: 10px !important; border: 1px solid rgba(148,163,184,.25) !important;
-  }
-  #drWelcomeOverlay .drw-box h3, #ilWelcomeOverlay .ilw-box h3, #scWelcomeOverlay .scw-box h3 {
-    font-weight: 800 !important; letter-spacing: .03em !important; text-transform: uppercase !important; font-size: 13px !important;
-  }
-  #drWelcomeOverlay .dr-sitem {
-    border-radius: 10px !important; border: 1px solid #263248 !important;
-  }
-  #drugRelLab.dr-light #drWelcomeOverlay .dr-sitem { border-color: #cbd5e1 !important; background: #f8fafc !important; }
-  #scWelcomeOverlay .scw-card {
-    background: transparent !important; border: 0 !important; box-shadow: none !important; max-width: 820px !important;
-  }
-  #scWelcomeOverlay .scw-top { display: none !important; }
   #drWelcomeOverlay .drw-cta, #ilWelcomeOverlay .ilw-cta, #scWelcomeOverlay .scw-cta {
-    border-radius: 10px !important; font-weight: 800 !important; letter-spacing: .03em !important;
-    text-transform: uppercase !important; font-size: 12px !important;
-    border: 1px solid transparent !important; box-shadow: 0 10px 24px -12px rgba(37, 99, 235, .65) !important;
+    border-radius: 5px !important; font-family: var(--nb-font-head) !important; font-weight: 700 !important;
+    letter-spacing: .03em !important; text-transform: uppercase !important; font-size: 12px !important;
+    border: 2px solid var(--nb-border) !important; box-shadow: 3px 3px 0 var(--nb-shadow) !important;
   }
-  #drWelcomeOverlay #drWlcBackBtn, #ilWelcomeOverlay #ilwBackBtn, #scWelcomeOverlay #scwBackApp {
-    border-radius: 8px !important; border: 1px solid #263248 !important; font-family: 'JetBrains Mono', monospace !important;
-    font-weight: 600 !important; font-size: 11px !important;
-  }
-  #drugRelLab.dr-light #drWelcomeOverlay #drWlcBackBtn,
-  #imgLab.il-light #ilWelcomeOverlay #ilwBackBtn,
-  #stu.stu-light #scWelcomeOverlay #scwBackApp {
-    border-color: #cbd5e1 !important; color: #0f172a !important; background: #ffffff !important; box-shadow: none !important;
-  }
+  #scWelcomeOverlay .scw-card { background: transparent !important; border: 0 !important; box-shadow: none !important; max-width: 820px !important; }
+  #scWelcomeOverlay .scw-top { display: none !important; }
 
-  /* Mobile Responsive Fixes (<= 900px / <= 767px) */
-  @media (max-width: 1180px) {
+  /* Mobile Responsive Fixes (<= 1239px / <= 767px) */
+  @media (max-width: 1239px) {
     #welcomeOverlay .wlc-body {
       justify-content: flex-start !important;
       padding: 20px 16px 24px !important;
+      gap: 20px;
     }
     #welcomeOverlay .wlc-head { padding: 12px 16px !important; }
     #welcomeOverlay .wlc-foot { padding: 12px 16px 20px !important; }
   }
   @media (max-width: 767px) {
+    .wlc-recent-row { flex-wrap: wrap !important; gap: 8px !important; }
+    .wlc-recent-left { width: 100% !important; min-width: 0 !important; }
+    .wlc-recent-name { max-width: 100% !important; }
+    .wlc-recent-acts { margin-left: auto !important; }
+    html:not(.dark) #rightSidebar .il-mob-sheet-hdr {
+      color: #17191F !important;
+      border-bottom-color: #242424 !important;
+    }
     header {
-      overflow-x: auto !important;
-      overflow-y: hidden !important;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
+      overflow-x: auto !important; overflow-y: hidden !important;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
     }
     header::-webkit-scrollbar { display: none; }
     header > div { flex-shrink: 0 !important; }
-    #wtab-split { margin-left: 0; }
     section > div:first-child {
-      overflow-x: auto !important;
-      overflow-y: hidden !important;
-      -webkit-overflow-scrolling: touch;
-      gap: 8px;
-      scrollbar-width: none;
+      overflow-x: auto !important; overflow-y: hidden !important;
+      -webkit-overflow-scrolling: touch; gap: 8px; scrollbar-width: none;
     }
     section > div:first-child::-webkit-scrollbar { display: none; }
     #leftSidebar:not(.hidden) {
-      position: fixed !important;
-      left: 0 !important;
-      top: 56px !important;
-      bottom: 54px !important;
-      z-index: 55 !important;
-      width: 260px !important;
-      max-width: 82vw !important;
+      position: fixed !important; left: 0 !important; top: 56px !important; bottom: 54px !important;
+      z-index: 55 !important; width: 260px !important; max-width: 82vw !important;
       box-shadow: 12px 0 32px rgba(0, 0, 0, .45) !important;
+    }
+  }
+  @media (max-width: 820px) {
+    #stu .bar, #imgLab .il-bar { flex-wrap: wrap !important; overflow-x: visible !important; height: auto !important; gap: 6px !important; }
+    #stuCloseBtn, #ilCloseBtn { position: static !important; box-shadow: none !important; flex-shrink: 0 !important; }
+    #stu .rp.mob-open, #imgLab .il-rp.mob-open { bottom: 54px !important; max-height: 54vh !important; }
+    #drWelcomeOverlay { padding: 14px !important; align-items: flex-start !important; overflow-y: auto !important; }
+    #drWelcomeOverlay .drw-card, #drWelcomeOverlay .drw-box {
+      box-sizing: border-box !important; max-width: 100% !important; min-width: 0 !important;
     }
   }
   @media (max-width: 900px) {
     #drugRelLab .dr-main {
-      display: flex !important;
-      flex-direction: column !important;
-      overflow-y: auto !important;
-      overflow-x: hidden !important;
-      height: auto !important;
-      flex: 1 !important;
-      gap: 10px !important;
+      display: flex !important; flex-direction: column !important;
+      overflow-y: auto !important; overflow-x: hidden !important;
+      height: auto !important; flex: 1 !important; gap: 10px !important;
     }
-    #drugRelLab .dr-col {
-      overflow: visible !important;
-      height: auto !important;
-      flex: none !important;
-      min-width: 0 !important;
-      width: 100% !important;
+    #drugRelLab .dr-col, #drugRelLab .dr-sec {
+      overflow: visible !important; height: auto !important; flex: none !important;
+      min-width: 0 !important; width: 100% !important; box-sizing: border-box !important;
     }
-    #drugRelLab .dr-sec {
-      overflow: visible !important;
-      flex: none !important;
-      min-width: 0 !important;
-      width: 100% !important;
-      box-sizing: border-box !important;
-    }
-    #drugRelLab .dr-tblwrap {
-      max-width: 100% !important;
-      max-height: 260px !important;
-      overflow: auto !important;
-    }
+    #drugRelLab .dr-tblwrap { max-width: 100% !important; max-height: 260px !important; overflow: auto !important; }
   }
 </style>
 
   <div id="welcomeOverlay" class="on" onclick="if(event.target===this) closeWelcomeOverlay()">
-    <div class="wlc-card">
+    <canvas id="wlcBgCanvas" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;will-change:transform;"></canvas>
+    <div class="wlc-card" style="position:relative;z-index:1;">
       <div class="wlc-head">
-        <div class="wlc-neo-logo">ABSCISSA</div>
-        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <div class="wlc-neo-logo">
+          <span class="wlc-neo-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
+              <path d="M3 13V2.5M3 13H13.5"/>
+              <path d="M3 10.5L7 6.5L10 8.5L13 3.5" stroke="#245BEB" stroke-width="1.8"/>
+              <circle cx="3" cy="13" r="1.4" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span>ABSCISSA</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <button type="button" onclick="openThemeModal()" class="wb-hdr-btn" title="Temalar / Themes">🎨 <span id="wlcThemeBtnLbl">Theme</span></button>
           <div class="wlc-seg" role="group" aria-label="Language">
             <button type="button" id="wlcLangEN" onclick="setWelcomeLang('en')">EN</button>
             <button type="button" id="wlcLangTR" onclick="setWelcomeLang('tr')">TR</button>
@@ -2070,161 +2778,181 @@
       </div>
 
       <div class="wlc-body">
-        <!-- STEP 1: NEO-BRUTALIST SCIENTIFIC BENTO GRID -->
+        <!-- STEP 1: SWISS NEO-BRUTALIST SCIENTIFIC WORKSTATION -->
         <div id="wlcStepHome">
-          <h2 id="wlcHeading" class="wlc-neo-h2">GET STARTED</h2>
-
-          <!-- Top 3 Quick Action Strip -->
-          <div class="wlc-top-actions">
-            <button type="button" onclick="welcomeStartBlank()" class="wlc-act-btn primary">
-              <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="shrink:0"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/><line x1="15" y1="9" x2="15" y2="21"/></svg>
-              <div style="min-width:0">
-                <div id="wlcScratchBtn" class="wlc-act-title">INITIALIZE NEW WORKBOOK</div>
+          <div class="wlc-hero-wrap">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+              <div class="wlc-editorial" style="flex:1;min-width:260px;text-align:center;background:var(--nb-surface);border:2px solid var(--nb-border);border-radius:6px;padding:14px 18px;box-shadow:4px 4px 0 var(--nb-shadow);">
+                <h1 id="wlcHeading" class="wlc-neo-h2">YOUR RESEARCH. YOUR DATA. YOUR WORKSPACE.</h1>
+                <p id="wlcHeroSub" class="wlc-hero-sub" style="margin:6px auto 0;">ABSCISSA is a publication-grade scientific data analysis, kinetics modeling, image densitometry, and vector figure studio.</p>
               </div>
-            </button>
+            </div>
 
-            <button type="button" id="wlcResumeCard" onclick="welcomeResumeLastSession()" class="wlc-act-btn">
-              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="shrink:0;opacity:.85"><path d="M3 3v18h18"/><path d="M6 16c2-5 5-7 9-8l5-1"/><circle cx="10" cy="11" r="1.4" fill="currentColor"/><circle cx="15" cy="8" r="1.4" fill="currentColor"/><circle cx="20" cy="7" r="1.4" fill="currentColor"/></svg>
-              <div style="min-width:0;flex:1">
-                <div id="wlcResumeTitle" class="wlc-act-title">RESTORE PREVIOUS:</div>
-                <div id="wlcResumeMeta" class="wlc-act-sub">No saved session</div>
-              </div>
-            </button>
+            <!-- Top 3 Primary Actions -->
+            <div class="wlc-top-actions">
+              <button type="button" onclick="welcomeStartBlank()" class="wlc-act-btn primary">
+                <span class="wlc-act-ico" aria-hidden="true">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/><line x1="15" y1="9" x2="15" y2="21"/></svg>
+                </span>
+                <div style="min-width:0;flex:1">
+                  <div id="wlcScratchBtn" class="wlc-act-title">CREATE NEW WORKBOOK</div>
+                  <div id="wlcScratchSub" class="wlc-act-sub">A(X), B(Y) · Blank Scientific Sheet</div>
+                </div>
+              </button>
 
-            <button type="button" onclick="welcomeOpenFile()" class="wlc-act-btn">
-              <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="shrink:0;opacity:.85"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9 15l3-3 3 3"/></svg>
-              <div style="min-width:0;flex:1">
-                <div id="wlcImportBtn" class="wlc-act-title">IMPORT EXTERNAL DATA</div>
-                <div class="wlc-act-sub">(CSV, TSV, ORIGIN, JSON)</div>
-              </div>
-            </button>
+              <button type="button" onclick="welcomeOpenFile()" class="wlc-act-btn">
+                <span class="wlc-act-ico" aria-hidden="true">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9 15l3-3 3 3"/></svg>
+                </span>
+                <div style="min-width:0;flex:1">
+                  <div id="wlcImportBtn" class="wlc-act-title">IMPORT EXTERNAL DATA</div>
+                  <div class="wlc-act-sub">CSV, TSV, ORIGIN, JSON</div>
+                </div>
+              </button>
+
+              <button type="button" id="wlcResumeCard" onclick="welcomeResumeLastSession()" class="wlc-act-btn">
+                <span class="wlc-act-ico" aria-hidden="true">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                </span>
+                <div style="min-width:0;flex:1">
+                  <div id="wlcResumeTitle" class="wlc-act-title">RESTORE LAST SESSION</div>
+                  <div id="wlcResumeMeta" class="wlc-act-sub">No saved session</div>
+                </div>
+              </button>
+            </div>
           </div>
 
-          <!-- 5-Column Bento Module Cards -->
-          <div class="wlc-bento-5">
-            <!-- 01 / WORKBOOK & STATS -->
-            <div class="wlc-bcard" onclick="welcomeStartBlank()">
-              <div class="wlc-bcard-head"><span class="num">01 /</span><span id="wlcScratchTitle">WORKBOOK &amp; STATS</span></div>
-              <div class="wlc-bcard-art">
-                <svg width="176" height="96" viewBox="0 0 176 96" fill="none" stroke="currentColor">
-                  <rect x="6" y="14" width="66" height="68" stroke-width="1.2" opacity=".85"/>
-                  <line x1="6" y1="28" x2="72" y2="28" stroke-width="1" opacity=".6"/>
-                  <line x1="6" y1="42" x2="72" y2="42" stroke-width="1" opacity=".45"/>
-                  <line x1="6" y1="56" x2="72" y2="56" stroke-width="1" opacity=".45"/>
-                  <line x1="6" y1="70" x2="72" y2="70" stroke-width="1" opacity=".45"/>
-                  <line x1="28" y1="14" x2="28" y2="82" stroke-width="1" opacity=".45"/>
-                  <line x1="50" y1="14" x2="50" y2="82" stroke-width="1" opacity=".45"/>
-                  <path d="M77 48h16m-4-4 4 4-4 4" stroke-width="1.5"/>
-                  <path d="M100 16v66h70" stroke-width="1.4"/>
-                  <rect x="108" y="54" width="12" height="28" fill="currentColor" fill-opacity=".28" stroke-width="1.1"/>
-                  <rect x="128" y="40" width="12" height="42" fill="currentColor" fill-opacity=".48" stroke-width="1.1"/>
-                  <rect x="148" y="28" width="12" height="54" fill="currentColor" fill-opacity=".68" stroke-width="1.1"/>
-                  <path d="M114 48v6m-3-6h6M134 34v6m-3-6h6M154 22v6m-3-6h6" stroke-width="1"/>
-                  <path d="M114 29v-4h20v4" stroke-width="1" opacity=".85"/>
-                  <text x="124" y="22" fill="currentColor" stroke="none" font-size="9" text-anchor="middle" font-family="monospace">***</text>
-                </svg>
+          <!-- 5-Column Module Cards -->
+          <div>
+            <div class="wlc-sec-hdr">
+              <span id="wlcModSecLbl" class="wlc-sec-lbl">MODULES</span>
+              <span class="wlc-sec-meta">01 — 05</span>
+            </div>
+            <div class="wlc-bento-5">
+              <!-- 01 – WORKBOOK & STATISTICS -->
+              <div class="wlc-bcard" tabindex="0" role="button" onclick="welcomeStartBlank()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();welcomeStartBlank();}">
+                <div class="wlc-bcard-head"><span class="num">01</span><span id="wlcScratchTitle">WORKBOOK &amp; STATISTICS</span></div>
+                <div class="wlc-bcard-art">
+                  <svg width="168" height="88" viewBox="0 0 168 88" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="6" y="12" width="58" height="62"/>
+                    <line x1="6" y1="26" x2="64" y2="26"/>
+                    <line x1="6" y1="42" x2="64" y2="42" opacity=".45"/>
+                    <line x1="6" y1="58" x2="64" y2="58" opacity=".45"/>
+                    <line x1="26" y1="12" x2="26" y2="74" opacity=".45"/>
+                    <line x1="46" y1="12" x2="46" y2="74" opacity=".45"/>
+                    <path d="M70 43h14m-4-4 4 4-4 4"/>
+                    <path d="M92 14v60h68"/>
+                    <rect x="100" y="50" width="12" height="24" fill="currentColor" fill-opacity=".18"/>
+                    <rect x="120" y="36" width="12" height="38" fill="#245BEB" fill-opacity=".85" stroke="currentColor"/>
+                    <rect x="140" y="24" width="12" height="50" fill="#D9F36A" stroke="currentColor"/>
+                    <path d="M106 44v6m-3-6h6M126 30v6m-3-6h6M146 18v6m-3-6h6" stroke-width="1.2"/>
+                  </svg>
+                </div>
+                <div class="wlc-bcard-body">
+                  <p id="wlcScratchDesc" class="wlc-bcard-desc">Scientific tables, TSV paste, ANOVA &amp; nonlinear curve fitting.</p>
+                  <span id="wlcCard1Link" class="wlc-bcard-link">Open Workbook →</span>
+                </div>
               </div>
-              <div>
-                <p id="wlcScratchDesc" class="wlc-bcard-desc">Scientific spreadsheets, multi-column TSV pasting, ANOVA, curve fitting.</p>
-                <span id="wlcCard1Link" class="wlc-bcard-link">Open Workbook →</span>
+
+              <!-- 02 – ABSCISSA STUDIO -->
+              <div class="wlc-bcard" tabindex="0" role="button" onclick="welcomeOpenStudio('schema')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();welcomeOpenStudio('schema');}">
+                <div class="wlc-bcard-head"><span class="num">02</span><span id="wlcStuTitle">ABSCISSA STUDIO</span></div>
+                <div class="wlc-bcard-art">
+                  <svg width="168" height="88" viewBox="0 0 168 88" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <polygon points="20,32 36,22 52,32 52,52 36,62 20,52"/>
+                    <polygon points="52,32 68,22 84,32 84,52 68,62 52,52"/>
+                    <line x1="68" y1="22" x2="68" y2="10"/>
+                    <line x1="84" y1="32" x2="96" y2="26"/>
+                    <circle cx="68" cy="10" r="3" fill="#245BEB" stroke="currentColor"/>
+                    <path d="M102 52 C112 38, 122 66, 132 52 C142 38, 152 66, 162 52"/>
+                    <path d="M102 60 C112 74, 122 46, 132 60 C142 74, 152 46, 162 60" stroke="#245BEB"/>
+                    <line x1="112" y1="48" x2="112" y2="64" stroke-width="1.2" opacity=".6"/>
+                    <line x1="132" y1="52" x2="132" y2="60" stroke-width="1.2" opacity=".6"/>
+                    <line x1="152" y1="48" x2="152" y2="64" stroke-width="1.2" opacity=".6"/>
+                  </svg>
+                </div>
+                <div class="wlc-bcard-body">
+                  <p id="wlcStuDesc" class="wlc-bcard-desc">Vector scientific illustrations, SMILES chemistry &amp; 2000+ BioArt assets.</p>
+                  <span id="wlcStuBtn" class="wlc-bcard-link">Launch Studio →</span>
+                </div>
+              </div>
+
+              <!-- 03 – IMAGE ANALYSIS -->
+              <div class="wlc-bcard" tabindex="0" role="button" onclick="welcomeOpenImageLab()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();welcomeOpenImageLab();}">
+                <div class="wlc-bcard-head"><span class="num">03</span><span id="wlcIlabTitle">IMAGE ANALYSIS</span></div>
+                <div class="wlc-bcard-art">
+                  <svg width="168" height="88" viewBox="0 0 168 88" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <line x1="6" y1="68" x2="78" y2="68"/>
+                    <path d="M18 68 Q40 20 62 68 Z" fill="#D9F36A" fill-opacity=".45"/>
+                    <line x1="18" y1="68" x2="36" y2="24" stroke="#245BEB" stroke-width="1.8"/>
+                    <path d="M28 68 A10 10 0 0 0 22 59" stroke="#245BEB" stroke-width="1.3"/>
+                    <text x="31" y="62" fill="currentColor" stroke="none" font-size="11" font-family="IBM Plex Mono,monospace" font-weight="700">θ</text>
+                    <path d="M90 14v54h70"/>
+                    <path d="M92 68 L104 67 L113 22 L122 54 L136 54 L145 20 L154 67 L160 68" fill="#245BEB" fill-opacity=".2"/>
+                  </svg>
+                </div>
+                <div class="wlc-bcard-body">
+                  <p id="wlcIlabDesc" class="wlc-bcard-desc">Contact angle, calibrated density profiles, Western blot &amp; LUT filters.</p>
+                  <span id="wlcIlabBtn" class="wlc-bcard-link">Open Image Lab →</span>
+                </div>
+              </div>
+
+              <!-- 04 – DRUG RELEASE KINETICS -->
+              <div class="wlc-bcard" tabindex="0" role="button" onclick="welcomeOpenDrugRelease()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();welcomeOpenDrugRelease();}">
+                <div class="wlc-bcard-head"><span class="num">04</span><span id="wlcDrugTitle">DRUG RELEASE KINETICS</span></div>
+                <div class="wlc-bcard-art">
+                  <svg width="168" height="88" viewBox="0 0 168 88" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M20 12v62h138"/>
+                    <path d="M20 74 C38 42, 68 26, 152 18" stroke="#245BEB" stroke-width="1.8"/>
+                    <path d="M20 74 C44 54, 80 38, 152 30" stroke-dasharray="4 3" opacity=".7"/>
+                    <circle cx="48" cy="46" r="3" fill="#D9F36A" stroke="currentColor"/>
+                    <circle cx="84" cy="30" r="3" fill="#D9F36A" stroke="currentColor"/>
+                    <circle cx="122" cy="22" r="3" fill="#D9F36A" stroke="currentColor"/>
+                    <circle cx="150" cy="18" r="3" fill="#245BEB" stroke="currentColor"/>
+                  </svg>
+                </div>
+                <div class="wlc-bcard-body">
+                  <p id="wlcDrugDesc" class="wlc-bcard-desc">UV-Vis calibration, blank correction, kinetic modeling &amp; fit comparison.</p>
+                  <span id="wlcDrugBtn" class="wlc-bcard-link">Open Drug Release →</span>
+                </div>
+              </div>
+
+              <!-- 05 – TEMPLATES -->
+              <div class="wlc-bcard" tabindex="0" role="button" onclick="showWelcomeGallery()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showWelcomeGallery();}">
+                <div class="wlc-bcard-head"><span class="num">05</span><span id="wlcTplTitle">TEMPLATES</span></div>
+                <div class="wlc-bcard-art">
+                  <svg width="168" height="88" viewBox="0 0 168 88" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="12" y="16" width="44" height="58"/>
+                    <rect x="18" y="28" width="32" height="34" fill="currentColor" fill-opacity=".08"/>
+                    <line x1="18" y1="40" x2="50" y2="40" stroke-width="1"/>
+                    <line x1="34" y1="28" x2="34" y2="62" stroke-width="1"/>
+                    <rect x="64" y="12" width="44" height="58" fill="var(--nb-surface)"/>
+                    <rect x="70" y="20" width="14" height="12" fill="#D9F36A"/>
+                    <line x1="88" y1="24" x2="102" y2="24"/>
+                    <line x1="70" y1="40" x2="102" y2="40" opacity=".6"/>
+                    <line x1="70" y1="50" x2="96" y2="50" opacity=".6"/>
+                    <rect x="116" y="20" width="40" height="54"/>
+                    <line x1="122" y1="32" x2="150" y2="32" stroke="#245BEB"/>
+                    <line x1="122" y1="44" x2="146" y2="44" opacity=".6"/>
+                    <line x1="122" y1="56" x2="148" y2="56" opacity=".6"/>
+                  </svg>
+                </div>
+                <div class="wlc-bcard-body">
+                  <p id="wlcTplDesc" class="wlc-bcard-desc">Standard publication templates, presets &amp; scientific report layouts.</p>
+                  <span id="wlcTplBtn" class="wlc-bcard-link">Browse Templates →</span>
+                </div>
               </div>
             </div>
+          </div>
 
-            <!-- 02 / ABSCISSA STUDIO -->
-            <div class="wlc-bcard" onclick="welcomeOpenStudio('schema')">
-              <div class="wlc-bcard-head"><span class="num">02 /</span><span id="wlcStuTitle">ABSCISSA STUDIO</span></div>
-              <div class="wlc-bcard-art">
-                <svg width="176" height="96" viewBox="0 0 176 96" fill="none" stroke="currentColor">
-                  <polygon points="24,34 40,24 56,34 56,54 40,64 24,54" stroke-width="1.3"/>
-                  <polygon points="56,34 72,24 88,34 88,54 72,64 56,54" stroke-width="1.3"/>
-                  <line x1="72" y1="24" x2="72" y2="12" stroke-width="1.2"/>
-                  <line x1="88" y1="34" x2="100" y2="28" stroke-width="1.2"/>
-                  <text x="103" y="30" fill="currentColor" stroke="none" font-size="8" font-family="monospace">OH</text>
-                  <path d="M106 60 C116 46, 126 74, 136 60 C146 46, 156 74, 166 60" stroke-width="1.4"/>
-                  <path d="M106 68 C116 82, 126 54, 136 68 C146 82, 156 54, 166 68" stroke-width="1.4" opacity=".7"/>
-                  <line x1="116" y1="56" x2="116" y2="72" stroke-width="1" opacity=".55"/>
-                  <line x1="136" y1="60" x2="136" y2="68" stroke-width="1" opacity=".55"/>
-                  <line x1="156" y1="56" x2="156" y2="72" stroke-width="1" opacity=".55"/>
-                </svg>
+          <!-- 8. Recent Workspaces -->
+          <div class="wlc-lower-grid">
+            <div>
+              <div class="wlc-sec-hdr">
+                <span id="wlcRecentLbl" class="wlc-sec-lbl">RECENT WORKSPACES</span>
+                <span id="wlcRecentCount" class="wlc-sec-meta">0</span>
               </div>
-              <div>
-                <p id="wlcStuDesc" class="wlc-bcard-desc">Vector scientific illustration, chemical structures, 2000+ BioArt library.</p>
-                <span id="wlcStuBtn" class="wlc-bcard-link">Launch Studio →</span>
-              </div>
-            </div>
-
-            <!-- 03 / IMAGE LAB -->
-            <div class="wlc-bcard" onclick="welcomeOpenImageLab()">
-              <div class="wlc-bcard-head"><span class="num">03 /</span><span id="wlcIlabTitle">IMAGE LAB</span></div>
-              <div class="wlc-bcard-art">
-                <svg width="176" height="96" viewBox="0 0 176 96" fill="none" stroke="currentColor">
-                  <line x1="6" y1="74" x2="86" y2="74" stroke-width="1.4"/>
-                  <path d="M12 80l6-6m6 6l6-6m6 6l6-6m6 6l6-6m6 6l6-6m6 6l6-6m6 6l6-6" stroke-width=".9" opacity=".45"/>
-                  <path d="M16 74 A31.54 31.54 0 0 1 76 74 Z" fill="currentColor" fill-opacity=".14" stroke-width="1.5"/>
-                  <line x1="16" y1="74" x2="29.6" y2="32.2" stroke-width="1.35" stroke-dasharray="3 2"/>
-                  <path d="M32 74 A16 16 0 0 0 20.9 58.8" fill="none" stroke-width="1.15"/>
-                  <circle cx="16" cy="74" r="2.2" fill="currentColor" stroke="none"/>
-                  <text x="34" y="68" fill="currentColor" stroke="none" font-size="10.5" font-family="serif" font-style="italic">θ</text>
-                  <path d="M98 18v62h72" stroke-width="1.2"/>
-                  <path d="M100 76 L112 75 L120 26 L128 60 L142 60 L150 24 L158 75 L168 76" fill="currentColor" fill-opacity=".18" stroke-width="1.5"/>
-                </svg>
-              </div>
-              <div>
-                <p id="wlcIlabDesc" class="wlc-bcard-desc">Contact angle, calibrated intensity profile, Western blot, LUT filters.</p>
-                <span id="wlcIlabBtn" class="wlc-bcard-link">Open Image Lab →</span>
-              </div>
-            </div>
-
-            <!-- 04 / DRUG RELEASE KINETICS -->
-            <div class="wlc-bcard" onclick="welcomeOpenDrugRelease()">
-              <div class="wlc-bcard-head"><span class="num">04 /</span><span id="wlcDrugTitle">DRUG RELEASE KINETICS</span></div>
-              <div class="wlc-bcard-art">
-                <svg width="176" height="100" viewBox="0 0 176 100" fill="none" stroke="currentColor">
-                  <path d="M26 12v70h140" stroke-width="1.3"/>
-                  <path d="M26 82 C44 48, 72 32, 162 20" stroke-width="1.5"/>
-                  <path d="M26 82 C48 56, 82 40, 162 30" stroke-width="1.2" opacity=".75"/>
-                  <path d="M26 82 C52 64, 88 48, 162 38" stroke-width="1" stroke-dasharray="3 2" opacity=".6"/>
-                  <circle cx="52" cy="52" r="2.2" fill="currentColor"/>
-                  <circle cx="88" cy="34" r="2.2" fill="currentColor"/>
-                  <circle cx="126" cy="25" r="2.2" fill="currentColor"/>
-                  <circle cx="160" cy="20" r="2.2" fill="currentColor"/>
-                  <text x="20" y="16" fill="currentColor" stroke="none" font-size="7" text-anchor="end" font-family="monospace">100</text>
-                  <text x="20" y="50" fill="currentColor" stroke="none" font-size="7" text-anchor="end" font-family="monospace">50</text>
-                  <text x="20" y="84" fill="currentColor" stroke="none" font-size="7" text-anchor="end" font-family="monospace">0</text>
-                  <text x="96" y="95" fill="currentColor" stroke="none" font-size="7.5" text-anchor="middle" font-family="sans-serif" opacity=".75">Time (h)</text>
-                </svg>
-              </div>
-              <div>
-                <p id="wlcDrugDesc" class="wlc-bcard-desc">UV-Vis calibration, blank correction, kinetic modeling &amp; fit comparison.</p>
-                <span id="wlcDrugBtn" class="wlc-bcard-link">Open Drug Release →</span>
-              </div>
-            </div>
-
-            <!-- 05 / TEMPLATES -->
-            <div class="wlc-bcard" onclick="showWelcomeGallery()">
-              <div class="wlc-bcard-head"><span class="num">05 /</span><span id="wlcTplTitle">TEMPLATES</span></div>
-              <div class="wlc-bcard-art">
-                <svg width="176" height="96" viewBox="0 0 176 96" fill="none" stroke="currentColor">
-                  <rect x="14" y="18" width="46" height="62" rx="3" stroke-width="1.3"/>
-                  <rect x="20" y="34" width="34" height="36" stroke-width="1" opacity=".6"/>
-                  <line x1="20" y1="46" x2="54" y2="46" stroke-width=".9" opacity=".45"/>
-                  <line x1="20" y1="58" x2="54" y2="58" stroke-width=".9" opacity=".45"/>
-                  <line x1="37" y1="34" x2="37" y2="70" stroke-width=".9" opacity=".45"/>
-                  <rect x="68" y="14" width="46" height="62" rx="3" stroke-width="1.3"/>
-                  <rect x="75" y="24" width="14" height="12" stroke-width="1" opacity=".6"/>
-                  <line x1="94" y1="27" x2="108" y2="27" stroke-width="1" opacity=".6"/>
-                  <line x1="75" y1="44" x2="108" y2="44" stroke-width="1" opacity=".45"/>
-                  <line x1="75" y1="52" x2="102" y2="52" stroke-width="1" opacity=".45"/>
-                  <rect x="122" y="22" width="42" height="58" rx="3" stroke-width="1.3"/>
-                  <line x1="129" y1="34" x2="157" y2="34" stroke-width="1" opacity=".6"/>
-                  <line x1="129" y1="44" x2="152" y2="44" stroke-width="1" opacity=".45"/>
-                  <line x1="129" y1="54" x2="155" y2="54" stroke-width="1" opacity=".45"/>
-                </svg>
-              </div>
-              <div>
-                <p id="wlcTplDesc" class="wlc-bcard-desc">Standard document templates, empty presets, and common report layouts.</p>
-                <span id="wlcTplBtn" class="wlc-bcard-link">Browse Templates →</span>
-              </div>
+              <div id="wlcRecentList" class="wlc-recent-list"></div>
             </div>
           </div>
         </div>
@@ -2240,12 +2968,15 @@
         </div>
       </div>
 
+      <!-- 10. Minimal Footer -->
       <div class="wlc-foot">
-        <label style="display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none">
-          <input type="checkbox" id="wlcDontShow" onchange="toggleWelcomeSkipPref(this.checked)" />
-          <span id="wlcDontShowLbl">Açılışta tekrar gösterme</span>
-        </label>
-        <button type="button" onclick="closeWelcomeOverlay()" id="wlcSkipBtn" class="wlc-skip">Boş çalışma alanına geç →</button>
+        <div class="wlc-foot-inner">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none">
+            <input type="checkbox" id="wlcDontShow" onchange="toggleWelcomeSkipPref(this.checked)" />
+            <span id="wlcDontShowLbl">Don’t show again on startup</span>
+          </label>
+          <button type="button" onclick="closeWelcomeOverlay()" id="wlcSkipBtn" class="wlc-skip">Go to blank workspace →</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2951,7 +3682,103 @@ function toggleTheme() {
   }
   drawGraph();
   if (typeof syncWelcomeThemePills === 'function') syncWelcomeThemePills();
+  try { localStorage.setItem('abscissa_theme_mode', isDark ? 'dark' : 'light'); } catch (e) {}
+  if (typeof renderThemeModal === 'function' && document.getElementById('themeModal')?.classList.contains('on')) renderThemeModal();
 }
+
+const ABSCISSA_THEMES = [
+  { id: 'original', name: 'ABSCISSA Original', tr: 'Neo-Brutalist bilimsel çalışma istasyonu', en: 'Neo-Brutalist scientific workstation', light: ['#F3F5F2','#FFFFFF','#245BEB','#D9F36A'], dark: ['#17191F','#22252D','#638AFF','#D9F36A'] },
+  { id: 'sakura', name: 'Sakura', tr: 'Pastel pembe & sakura çiçeği paleti', en: 'Pastel pink & sakura blossom palette', light: ['#FFF1F5','#FFFFFF','#F28BAA','#FFD6E5'], dark: ['#241923','#342333','#F58EB7','#FFBDD8'] },
+  { id: 'lavender', name: 'Lavender Dream', tr: 'Zarif, sakin ve pastel lavanta paleti', en: 'Elegant, calm, dreamy pastel lavender', light: ['#F5F1FF','#FFFFFF','#9675D7','#E4D7FF'], dark: ['#201A2C','#30253F','#B49AEF','#E3CFFF'] },
+  { id: 'ocean', name: 'Ocean Depth', tr: 'Deniz bilimleri ve temiz teknik derinlik', en: 'Marine, technical, clean & modern', light: ['#EDF7F8','#FFFFFF','#087E8B','#A6E8E5'], dark: ['#10262C','#19363E','#42C5D0','#9BE8D9'] },
+  { id: 'botanical', name: 'Botanical', tr: 'Doğal, organik ve araştırma odaklı yeşil', en: 'Natural, organic & research-oriented', light: ['#F2F5EC','#FFFFFF','#658A55','#D7E8A8'], dark: ['#1B251C','#283629','#9BC77C','#D5E9A9'] },
+  { id: 'cyberpunk', name: 'Cyberpunk Night', tr: 'Elektrik camgöbeği, neon sarı & obsidyen', en: 'Electric cyan, neon yellow & obsidian', light: ['#EEF9FB','#FFFFFF','#00A3C4','#E2FF32'], dark: ['#070B12','#0F1722','#00E5FF','#FCEE0A'] }
+];
+
+function getGlobalTheme() {
+  try {
+    const id = localStorage.getItem('abscissa_theme_id') || 'original';
+    return ABSCISSA_THEMES.some(t => t.id === id) ? id : 'original';
+  } catch (e) { return 'original'; }
+}
+
+function setGlobalTheme(id) {
+  const valid = ABSCISSA_THEMES.some(t => t.id === id) ? id : 'original';
+  document.documentElement.setAttribute('data-theme', valid);
+  try { localStorage.setItem('abscissa_theme_id', valid); } catch (e) {}
+  if (typeof drawGraph === 'function') drawGraph();
+  if (typeof syncDrugReleaseTheme === 'function') syncDrugReleaseTheme();
+  if (typeof syncStudioTheme === 'function') syncStudioTheme();
+  if (typeof syncImageLabTheme === 'function') syncImageLabTheme();
+  renderThemeModal();
+}
+
+function openThemeModal() {
+  const m = document.getElementById('themeModal');
+  if (!m) return;
+  renderThemeModal();
+  m.classList.add('on');
+}
+function closeThemeModal() {
+  const m = document.getElementById('themeModal');
+  if (m) m.classList.remove('on');
+}
+function renderThemeModal() {
+  const grid = document.getElementById('thmGrid');
+  if (!grid) return;
+  const cur = getGlobalTheme();
+  const isDark = document.documentElement.classList.contains('dark');
+  const tr = (typeof state !== 'undefined' && state.lang === 'tr');
+  const tEl = document.getElementById('thmModalTitle');
+  const mBtn = document.getElementById('thmModeToggleBtn');
+  if (tEl) tEl.textContent = tr ? 'KÜRESEL TEMA SEÇİCİ' : 'GLOBAL THEME SELECTOR';
+  if (mBtn) mBtn.textContent = isDark ? (tr ? '☾ Koyu Mod' : '☾ Dark Mode') : (tr ? '☼ Açık Mod' : '☼ Light Mode');
+  grid.innerHTML = ABSCISSA_THEMES.map(t => {
+    const sw = isDark ? t.dark : t.light;
+    const act = t.id === cur ? ' act' : '';
+    const desc = tr ? t.tr : t.en;
+    return `<button type="button" class="thm-opt${act}" onclick="setGlobalTheme('${t.id}')">
+      <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+        <strong style="font-size:13px;text-transform:uppercase;letter-spacing:.03em">${t.name}</strong>
+        ${t.id === cur ? `<span style="font-family:var(--nb-font-mono);font-size:10px;padding:1px 6px;border:1px solid var(--nb-border);background:var(--nb-lime);color:#17191F;border-radius:3px">${tr ? 'AKTİF' : 'ACTIVE'}</span>` : ''}
+      </div>
+      <div style="font-size:11.5px;color:var(--nb-muted);line-height:1.35">${desc}</div>
+      <div class="thm-swatches">
+        ${sw.map(c => `<span style="background:${c}"></span>`).join('')}
+      </div>
+    </button>`;
+  }).join('');
+  let animBar = document.getElementById('thmAnimBar');
+  if (!animBar && grid.parentElement) {
+    animBar = document.createElement('div');
+    animBar.id = 'thmAnimBar';
+    animBar.style.cssText = 'margin-top:14px;padding-top:12px;border-top:1.5px dashed var(--nb-border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px';
+    grid.parentElement.appendChild(animBar);
+  }
+  if (animBar && window.AbscissaBgAnim) {
+    const en = AbscissaBgAnim.enabled;
+    const inten = AbscissaBgAnim.intensity;
+    const btnCls = (act) => `padding:4px 9px;border:1.5px solid var(--nb-border);border-radius:4px;font-weight:700;font-size:11px;cursor:pointer;background:${act ? 'var(--nb-blue)' : 'var(--nb-surface)'};color:${act ? '#fff' : 'var(--nb-text)'}`;
+    animBar.innerHTML = `
+      <span style="font-weight:700">${tr ? 'Arka Plan Animasyonu' : 'Background Animation'}</span>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <button type="button" style="${btnCls(en)}" onclick="AbscissaBgAnim.setEnabled(${!en});renderThemeModal();">${en ? (tr ? 'Açık' : 'Enabled') : (tr ? 'Kapalı' : 'Disabled')}</button>
+        <button type="button" style="${btnCls(inten==='subtle')}" onclick="AbscissaBgAnim.setIntensity('subtle');renderThemeModal();">${tr ? 'Hafif' : 'Subtle'}</button>
+        <button type="button" style="${btnCls(inten==='balanced')}" onclick="AbscissaBgAnim.setIntensity('balanced');renderThemeModal();">${tr ? 'Dengeli' : 'Balanced'}</button>
+        <button type="button" style="${btnCls(inten==='expressive')}" onclick="AbscissaBgAnim.setIntensity('expressive');renderThemeModal();">${tr ? 'Yoğun' : 'Expressive'}</button>
+      </div>`;
+  }
+}
+
+(function initSavedGlobalTheme() {
+  try {
+    const savedMode = localStorage.getItem('abscissa_theme_mode');
+    if (savedMode === 'dark') document.documentElement.classList.add('dark');
+    else if (savedMode === 'light') document.documentElement.classList.remove('dark');
+    const savedId = getGlobalTheme();
+    document.documentElement.setAttribute('data-theme', savedId);
+  } catch (e) {}
+})();
 
 function setWelcomeLang(lang) {
   if (state.lang !== lang) toggleLanguage();
@@ -2969,6 +3796,197 @@ function syncWelcomeThemePills() {
   if (bL) bL.classList.toggle('act', !isDark);
   if (bD) bD.classList.toggle('act', isDark);
 }
+
+// ============================================================================
+// DYNAMIC ANIMATED BACKGROUND SYSTEM (Homepage Only)
+// ============================================================================
+window.AbscissaBgAnim = (function() {
+  let raf = 0, w = 0, h = 0, dpr = 1, t = 0, lastTs = 0, particles = [];
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let enabled = true;
+  let intensity = 'balanced';
+  try {
+    const sEn = localStorage.getItem('abscissa_bg_anim');
+    if (sEn === 'off') enabled = false;
+    const sIn = localStorage.getItem('abscissa_bg_intensity');
+    if (sIn === 'subtle' || sIn === 'balanced' || sIn === 'expressive') intensity = sIn;
+  } catch (e) {}
+
+  function getTheme() { return document.documentElement.getAttribute('data-theme') || 'original'; }
+  function isDark() { return document.documentElement.classList.contains('dark'); }
+  function isVisible() {
+    const ov = document.getElementById('welcomeOverlay');
+    return ov && ov.classList.contains('on') && !document.hidden;
+  }
+  function countFor(base) {
+    const mob = window.innerWidth < 768 ? 0.5 : 1;
+    const mult = intensity === 'subtle' ? 0.55 : intensity === 'expressive' ? 1.45 : 1;
+    return Math.max(8, Math.round(base * mob * mult));
+  }
+
+  function initParticles() {
+    const th = getTheme();
+    const syms = ['∑', '∫', 'Δ', 'π', 'λ', 'μ', 'θ', 'σ', 'α', 'β', 'γ', 'Ω', 'Φ', 'y=mx+b', 'R²', 'ΔG', 'e^x', 'p<0.05'];
+    const base = th === 'sakura' ? 34 : th === 'cyberpunk' ? 32 : th === 'original' ? 22 : 26;
+    const n = countFor(base);
+    particles = [];
+    for (let i = 0; i < n; i++) {
+      particles.push({
+        x: Math.random() * (w || 1200),
+        y: Math.random() * (h || 800),
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: th === 'sakura' || th === 'botanical' ? (0.35 + Math.random() * 0.65) : th === 'ocean' ? -(0.3 + Math.random() * 0.55) : (Math.random() - 0.5) * 0.4,
+        r: 4 + Math.random() * 8,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.02,
+        phase: Math.random() * Math.PI * 2,
+        kind: i % 4,
+        sym: syms[i % syms.length]
+      });
+    }
+  }
+
+  function resize() {
+    const c = document.getElementById('wlcBgCanvas');
+    if (!c) return;
+    dpr = 2;
+    w = c.clientWidth || window.innerWidth;
+    h = c.clientHeight || window.innerHeight;
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+    initParticles();
+  }
+
+  function draw(ts) {
+    raf = 0;
+    const c = document.getElementById('wlcBgCanvas');
+    if (!c || !enabled || !isVisible()) {
+      lastTs = 0;
+      if (c) { const ctx0 = c.getContext('2d'); if (ctx0) ctx0.clearRect(0, 0, c.width, c.height); }
+      return;
+    }
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    const dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.05) : 0.016;
+    lastTs = ts;
+    const sp = dt * 60;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    t += dt;
+    const th = getTheme();
+    const dark = isDark();
+    const alphaScale = intensity === 'subtle' ? 0.65 : intensity === 'expressive' ? 1.25 : 1;
+
+    if (th === 'original') {
+      const step = 56;
+      const off = (t * 1.5) % step;
+      ctx.strokeStyle = dark ? `rgba(99,138,255,${0.12 * alphaScale})` : `rgba(36,91,235,${0.22 * alphaScale})`;
+      ctx.lineWidth = dark ? 1 : 1.5;
+      for (let x = off; x < w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = off; y < h; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+      ctx.font = 'bold 17px "IBM Plex Mono", monospace';
+      particles.forEach((p) => {
+        p.x = (p.x + p.vx * 0.35 * sp + w) % w; p.y = (p.y + p.vy * 0.35 * sp + h) % h;
+        ctx.fillStyle = dark ? `rgba(217,243,106,${0.55 * alphaScale})` : `rgba(20,65,205,${0.92 * alphaScale})`;
+        ctx.fillText(p.sym, p.x, p.y);
+      });
+    } else if (th === 'sakura') {
+      particles.forEach((p) => {
+        p.y += p.vy; p.x += Math.sin(t + p.phase) * 0.45 + 0.15; p.rot += p.vrot;
+        if (p.y > h + 20) { p.y = -20; p.x = Math.random() * w; }
+        if (p.x > w + 20) p.x = -20;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        if (p.kind === 0 || p.kind === 1) {
+          ctx.fillStyle = dark ? `rgba(255,142,190,${0.9 * alphaScale})` : `rgba(215,45,110,1)`;
+          ctx.beginPath(); ctx.ellipse(0, 0, p.r * (dark ? 1.6 : 2.5), p.r * (dark ? 0.9 : 1.5), 0, 0, Math.PI * 2); ctx.fill();
+        } else if (p.kind === 2) {
+          ctx.fillStyle = dark ? `rgba(255,210,230,${0.95 * alphaScale})` : `rgba(150,55,180,1)`;
+          ctx.beginPath(); ctx.arc(0, 0, p.r * (dark ? 0.7 : 1.3), 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.strokeStyle = dark ? `rgba(220,175,245,${0.85 * alphaScale})` : `rgba(215,45,110,1)`;
+          ctx.lineWidth = dark ? 2.5 : 4; ctx.beginPath(); ctx.arc(0, 0, p.r * (dark ? 1.35 : 2.0), 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
+      });
+    } else if (th === 'lavender') {
+      ctx.strokeStyle = dark ? `rgba(195,168,255,${0.48 * alphaScale})` : `rgba(95,50,175,${0.72 * alphaScale})`;
+      ctx.lineWidth = 3;
+      for (let k = 0; k < 2; k++) {
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 24) {
+          const y = h * (0.35 + k * 0.3) + Math.sin(x * 0.005 + t * 0.8 + k) * 28;
+          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      particles.forEach((p) => {
+        p.x = (p.x + p.vx + w) % w; p.y = (p.y + p.vy + h) % h;
+        ctx.fillStyle = dark ? `rgba(232,214,255,${0.85 * alphaScale})` : `rgba(95,50,175,1)`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (dark ? 1.15 : 2.0), 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (th === 'ocean') {
+      particles.forEach((p) => {
+        p.y += p.vy; p.x += Math.sin(t * 0.9 + p.phase) * 0.25;
+        if (p.y < -20) { p.y = h + 20; p.x = Math.random() * w; }
+        ctx.strokeStyle = dark ? `rgba(80,225,235,${0.85 * alphaScale})` : `rgba(0,95,110,1)`;
+        ctx.lineWidth = dark ? 2.5 : 4.5;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (dark ? 1.3 : 2.1), 0, Math.PI * 2); ctx.stroke();
+      });
+    } else if (th === 'botanical') {
+      particles.forEach((p) => {
+        p.y += p.vy * 0.6; p.x += Math.sin(t * 0.7 + p.phase) * 0.35; p.rot += p.vrot;
+        if (p.y > h + 20) { p.y = -20; p.x = Math.random() * w; }
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = dark ? `rgba(165,220,130,${0.82 * alphaScale})` : `rgba(50,95,35,1)`;
+        ctx.beginPath(); ctx.ellipse(0, 0, p.r * (dark ? 1.8 : 2.6), p.r * (dark ? 0.85 : 1.4), 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+    } else if (th === 'cyberpunk') {
+      const step = 64;
+      ctx.strokeStyle = dark ? `rgba(0,229,255,${0.14 * alphaScale})` : `rgba(0,120,155,${0.22 * alphaScale})`;
+      ctx.lineWidth = 1.5;
+      for (let x = 0; x < w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+      particles.forEach((p, idx) => {
+        p.x = (p.x + p.vx * 0.65 * sp + w) % w; p.y = (p.y + p.vy * 0.65 * sp + h) % h;
+        ctx.fillStyle = idx % 2 === 0
+          ? (dark ? `rgba(0,229,255,${0.85 * alphaScale})` : `rgba(0,120,155,1)`)
+          : (dark ? `rgba(255,42,133,${0.85 * alphaScale})` : `rgba(225,0,100,1)`);
+        ctx.beginPath(); ctx.arc(p.x, p.y, dark ? 5 : 8, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    raf = requestAnimationFrame(draw);
+  }
+
+  function start() { if (!raf && enabled && isVisible()) raf = requestAnimationFrame(draw); }
+  function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+  function sync() { stop(); initParticles(); start(); }
+
+  window.addEventListener('resize', resize, { passive: true });
+  document.addEventListener('visibilitychange', () => { isVisible() ? start() : stop(); });
+  const mo = new MutationObserver(() => sync());
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+  const ov = document.getElementById('welcomeOverlay');
+  if (ov) mo.observe(ov, { attributes: true, attributeFilter: ['class'] });
+  setTimeout(() => { resize(); start(); }, 50);
+
+  return {
+    get enabled() { return enabled; },
+    get intensity() { return intensity; },
+    setEnabled(v) {
+      enabled = !!v;
+      try { localStorage.setItem('abscissa_bg_anim', enabled ? 'on' : 'off'); } catch (e) {}
+      enabled ? sync() : stop();
+      if (!enabled) { const c = document.getElementById('wlcBgCanvas'); if (c) { const x = c.getContext('2d'); if (x) x.clearRect(0, 0, c.width, c.height); } }
+    },
+    setIntensity(v) {
+      intensity = v;
+      try { localStorage.setItem('abscissa_bg_intensity', v); } catch (e) {}
+      sync();
+    },
+    sync
+  };
+})();
 
 // ============================================================================
 // SAMPLE DATASETS & NEW PROJECT TEMPLATES
@@ -5062,7 +6080,7 @@ function resetGraphZoom() {
   state.style.yMinManual = null; state.style.yMaxManual = null;
   state.style.xIncManual = null; state.style.yIncManual = null;
   ['propXMin','propXMax','propYMin','propYMax','propXInc','propYInc'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-  document.getElementById('statusZoom').textContent = 'Zoom: 100%';
+  const sz1 = document.getElementById('statusZoom'); if (sz1) sz1.textContent = 'Zoom: 100%';
   drawGraph();
 }
 
@@ -6343,7 +7361,7 @@ canvas.addEventListener('wheel', e => {
   state.view.yMin = yMid - yHalf;
   state.view.yMax = yMid + yHalf;
   state.view.zoomLevel = Math.round((state.view.zoomLevel || 100) / factor);
-  document.getElementById('statusZoom').textContent = `Zoom: ${state.view.zoomLevel}%`;
+  const sz2 = document.getElementById('statusZoom'); if (sz2) sz2.textContent = `Zoom: ${state.view.zoomLevel}%`;
   drawGraph();
 }, { passive: false });
 
@@ -7640,7 +8658,7 @@ function toggleWelcomeSkipPref(checked) {
 }
 
 function showWelcomeHome() {
-  document.getElementById('wlcStepHome').style.display = 'block';
+  document.getElementById('wlcStepHome').style.display = 'flex';
   document.getElementById('wlcStepGallery').style.display = 'none';
 }
 
@@ -7678,22 +8696,38 @@ function welcomeOpenFile() {
 window._studioFromWelcome = false;
 function welcomeOpenStudio(mode) {
   window._studioFromWelcome = true;
-  closeWelcomeOverlay(true);
   openStudio(mode);
+  closeWelcomeOverlay(true);
 }
 
 function syncWelcomeLanguage() {
   const tr = state.lang === 'tr';
+  document.title = tr
+    ? 'Abscissa — Bilimsel Veri Analizi & Grafik Stüdyosu'
+    : 'Abscissa — Scientific Data Analysis & Graphing Studio';
   const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
   const bEN = document.getElementById('wlcLangEN');
   const bTR = document.getElementById('wlcLangTR');
   if (bEN) bEN.classList.toggle('act', !tr);
   if (bTR) bTR.classList.toggle('act', tr);
   if (typeof syncWelcomeThemePills === 'function') syncWelcomeThemePills();
-  set('wlcHeading', tr ? 'BAŞLANGIÇ' : 'GET STARTED');
-  set('wlcScratchBtn', tr ? 'YENİ ÇALIŞMA KİTABI OLUŞTUR' : 'INITIALIZE NEW WORKBOOK');
+  set('wlcKicker', tr ? 'BİLİMSEL ÇALIŞMA İSTASYONU · v2.4.1' : 'SCIENTIFIC WORKSTATION · v2.4.1');
+  set('wlcHeading', tr ? 'ARAŞTIRMANIZ. VERİNİZ. ÇALIŞMA ALANINIZ.' : 'YOUR RESEARCH. YOUR DATA. YOUR WORKSPACE.');
+  set('wlcHeroSub', tr
+    ? 'ABSCISSA; yayın kalitesinde bilimsel veri analizi, kinetik modelleme, görsel dansitometri ve vektör figür stüdyosudur.'
+    : 'ABSCISSA is a publication-grade scientific data analysis, kinetics modeling, image densitometry, and vector figure studio.');
+  set('wlcScratchBtn', tr ? 'YENİ ÇALIŞMA KİTABI OLUŞTUR' : 'CREATE NEW WORKBOOK');
+  set('wlcScratchSub', tr ? 'A(X), B(Y) · Boş Bilimsel Tablo' : 'A(X), B(Y) · Blank Scientific Sheet');
   set('wlcImportBtn', tr ? 'HARİCİ VERİ İÇE AKTAR' : 'IMPORT EXTERNAL DATA');
-  set('wlcScratchTitle', tr ? 'ÇALIŞMA KİTABI & İSTATİSTİK' : 'WORKBOOK & STATS');
+  set('wlcModSecLbl', tr ? 'MODÜLLER' : 'MODULES');
+  set('wlcRecentLbl', tr ? 'SON ÇALIŞMA ALANLARI' : 'RECENT WORKSPACES');
+  set('wlcQuickAccLbl', tr ? 'HIZLI ERİŞİM' : 'QUICK ACCESS');
+  set('wlcQaNewGraphLbl', tr ? 'Yeni Grafik' : 'New Graph');
+  set('wlcQaTemplatesLbl', tr ? 'Şablonlar' : 'Templates');
+  set('wlcQaImportLbl', tr ? 'Veri İçe Aktar' : 'Import Data');
+  set('wlcQaDrugLbl', tr ? 'İlaç Salınımı Analizi' : 'Drug Release Analysis');
+  set('wlcQaImageLbl', tr ? 'Görsel Analiz' : 'Image Analysis');
+  set('wlcScratchTitle', tr ? 'ÇALIŞMA KİTABI & İSTATİSTİK' : 'WORKBOOK & STATISTICS');
   set('wlcScratchDesc', tr
     ? 'Bilimsel tablolar, çok sütunlu TSV yapıştırma, ANOVA ve eğri uydurma.'
     : 'Scientific spreadsheets, multi-column TSV pasting, ANOVA, curve fitting.');
@@ -7723,7 +8757,6 @@ function syncWelcomeLanguage() {
   if (typeof syncDrugReleaseLang === 'function') syncDrugReleaseLang();
   set('wlcBackBtn', tr ? '← Geri' : '← Back');
   set('wlcDontShowLbl', tr ? 'Açılışta tekrar gösterme' : 'Don’t show again on startup');
-  set('wlcSkipBtn', tr ? 'Boş çalışma alanına geç →' : 'Go to blank workspace →');
   set('wlcSkipBtn', tr ? 'Boş çalışma alanına geç →' : 'Continue to blank workspace →');
   const s = document.getElementById('wlcSearchInput');
   if (s) s.placeholder = tr ? 'Şablon ara... (örn. FTIR, MTT, XRD, ANOVA)' : 'Search templates... (e.g. FTIR, MTT, XRD, ANOVA)';
@@ -7910,26 +8943,241 @@ function welcomeResumeLastSession() {
 
 function refreshWelcomeResumeCard() {
   const card = document.getElementById('wlcResumeCard');
-  if (!card) return;
   const saved = readAutoSavedSession();
   const tr = state.lang === 'tr';
   const titleEl = document.getElementById('wlcResumeTitle');
   const metaEl = document.getElementById('wlcResumeMeta');
 
-  if (titleEl) titleEl.textContent = tr ? 'SON OTURUMU YÜKLE:' : 'RESTORE PREVIOUS:';
+  if (titleEl) titleEl.textContent = tr ? 'SON OTURUMU YÜKLE' : 'RESTORE LAST SESSION';
 
-  if (!saved) {
-    card.disabled = true;
-    if (metaEl) metaEl.textContent = tr ? 'Kayıtlı oturum yok' : 'No saved session';
+  if (card) {
+    if (!saved) {
+      card.disabled = true;
+      if (metaEl) metaEl.textContent = tr ? 'Kayıtlı oturum yok' : 'No saved session';
+    } else {
+      card.disabled = false;
+      const tStr = formatAutoSaveTime(saved.savedAt);
+      if (metaEl) {
+        metaEl.textContent = `${saved.datasetName || 'Experiment_01'}.abs [${tStr}]`;
+        metaEl.title = metaEl.textContent;
+      }
+    }
+  }
+  renderWelcomeRecentWorkspaces();
+  updateWelcomeSystemStatus();
+}
+
+function renderWelcomeRecentWorkspaces() {
+  const box = document.getElementById('wlcRecentList');
+  const cnt = document.getElementById('wlcRecentCount');
+  if (!box) return;
+  const tr = state.lang === 'tr';
+  const rawItems = [];
+
+  const icons = {
+    wb: `<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/></svg>`,
+    dr: `<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 20h18M4 16C7 10 12 7 20 5"/></svg>`,
+    il: `<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>`,
+    sc: `<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polygon points="12 3 20 8 20 16 12 21 4 16 4 8"/></svg>`
+  };
+
+  try {
+    const saved = readAutoSavedSession();
+    if (saved) {
+      rawItems.push({
+        uid: 'wb:autosave',
+        kind: 'wb',
+        dedupeKey: 'wb::' + (saved.datasetName || 'Untitled'),
+        name: saved.datasetName || (tr ? 'Adsız Çalışma Kitabı' : 'Untitled Workbook'),
+        ts: saved.savedAt ? new Date(saved.savedAt).getTime() : 0,
+        mod: tr ? 'Çalışma Kitabı' : 'Workbook',
+        ext: '.ABS',
+        openFn: "welcomeResumeLastSession()",
+        renameFn: "wlcRenameRecent('wb','autosave')",
+        deleteFn: "wlcDeleteRecent('wb','autosave')"
+      });
+    }
+  } catch (e) {}
+
+  try {
+    const drList = JSON.parse(localStorage.getItem('abscissa_drug_release_sessions_v1') || '[]');
+    if (Array.isArray(drList)) {
+      drList.forEach(s => {
+        if (!s || !s.id) return;
+        const sid = String(s.id).replace(/'/g, '');
+        const sname = s.name || (tr ? 'İlaç Salınımı' : 'Drug Release');
+        rawItems.push({
+          uid: 'dr:' + sid,
+          kind: 'dr',
+          dedupeKey: `dr::${sname.trim().toLowerCase()}::${s.groups || 1}::${s.points || 0}`,
+          name: sname,
+          ts: Number(s.savedAt) || 0,
+          mod: tr ? 'İlaç Salınımı' : 'Drug Release',
+          ext: 'KINETICS',
+          openFn: `welcomeOpenDrugRelease();setTimeout(()=>window.drResumeSession&&drResumeSession('${sid}'),40)`,
+          renameFn: `wlcRenameRecent('dr','${sid}')`,
+          deleteFn: `wlcDeleteRecent('dr','${sid}')`
+        });
+      });
+    }
+  } catch (e) {}
+
+  try {
+    const rawIl = localStorage.getItem('abscissa_imagelab_session');
+    if (rawIl) {
+      const il = JSON.parse(rawIl);
+      if (il && (il.results?.length || il.customName)) {
+        rawItems.push({
+          uid: 'il:session',
+          kind: 'il',
+          dedupeKey: 'il::session',
+          name: il.customName || (il.activeGroup ? `${tr ? 'Görsel Analiz' : 'Image Lab'} (${il.activeGroup})` : (tr ? 'Görsel Analiz Oturumu' : 'Image Lab Session')),
+          ts: il.savedAt ? new Date(il.savedAt).getTime() : 0,
+          mod: tr ? 'Görsel Analiz' : 'Image Lab',
+          ext: 'IMG',
+          openFn: "welcomeOpenImageLab();setTimeout(()=>window.ilWelcomeResume&&ilWelcomeResume(),40)",
+          renameFn: "wlcRenameRecent('il','session')",
+          deleteFn: "wlcDeleteRecent('il','session')"
+        });
+      }
+    }
+  } catch (e) {}
+
+  try {
+    const rawSc = localStorage.getItem('ols_scheme');
+    if (rawSc) {
+      const sc = JSON.parse(rawSc);
+      if (sc && Array.isArray(sc.items) && sc.items.length) {
+        rawItems.push({
+          uid: 'sc:scheme',
+          kind: 'sc',
+          dedupeKey: 'sc::scheme',
+          name: (sc.doc && sc.doc.name) || (tr ? `Şema (${sc.items.length} nesne)` : `Schema (${sc.items.length} objects)`),
+          ts: sc.savedAt ? new Date(sc.savedAt).getTime() : 0,
+          mod: 'Abscissa Studio',
+          ext: '.JSON',
+          openFn: "welcomeOpenStudio('schema');setTimeout(()=>window.scWelcomeResume&&scWelcomeResume(),40)",
+          renameFn: "wlcRenameRecent('sc','scheme')",
+          deleteFn: "wlcDeleteRecent('sc','scheme')"
+        });
+      }
+    }
+  } catch (e) {}
+
+  rawItems.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const seen = new Set();
+  const deduped = [];
+  for (const it of rawItems) {
+    if (seen.has(it.dedupeKey)) continue;
+    seen.add(it.dedupeKey);
+    deduped.push(it);
+  }
+  const top = deduped.slice(0, 3);
+  if (cnt) cnt.textContent = String(top.length);
+
+  if (!top.length) {
+    box.innerHTML = `<div class="wlc-recent-empty">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="flex-shrink:0"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10h8M8 14h5"/></svg>
+      <div>${tr ? 'Henüz kayıtlı çalışma alanı yok. Çalışma kitabı, İlaç Salınımı, Görsel Analiz veya Studio oturumlarınız otomatik olarak burada listelenir.' : 'No recent workspaces yet. Your Workbook, Drug Release, Image Lab, or Studio sessions will appear here automatically.'}</div>
+    </div>`;
     return;
   }
 
-  card.disabled = false;
-  const tStr = formatAutoSaveTime(saved.savedAt);
-  if (metaEl) {
-    metaEl.textContent = `${saved.datasetName || 'Experiment_01'}.abs [${tStr}]`;
-    metaEl.title = metaEl.textContent;
-  }
+  box.innerHTML = top.map(it => {
+    const dt = it.ts ? new Date(it.ts).toLocaleString(tr ? 'tr-TR' : 'en-US', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+    return `<div class="wlc-recent-row">
+      <div class="wlc-recent-left">
+        <span class="wlc-recent-ico" aria-hidden="true">${icons[it.kind] || icons.wb}</span>
+        <div class="wlc-recent-info">
+          <div class="wlc-recent-name" title="${escapeHtml(it.name)}">${escapeHtml(it.name)}</div>
+          <div class="wlc-recent-meta">
+            <span class="wlc-tag">${escapeHtml(it.mod)}</span>
+            <span class="wlc-tag">${escapeHtml(it.ext)}</span>
+            <span>${escapeHtml(dt)}</span>
+          </div>
+        </div>
+      </div>
+      <div class="wlc-recent-acts">
+        <button type="button" class="wlc-ctx-btn" onclick="${it.renameFn}" title="${tr ? 'Yeniden Adlandır' : 'Rename'}" aria-label="${tr ? 'Yeniden Adlandır' : 'Rename'}">✎</button>
+        <button type="button" class="wlc-ctx-btn del" onclick="${it.deleteFn}" title="${tr ? 'Sil' : 'Delete'}" aria-label="${tr ? 'Sil' : 'Delete'}">×</button>
+        <button type="button" class="wlc-open-btn" onclick="${it.openFn}">${tr ? 'Aç →' : 'Open →'}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function wlcRenameRecent(kind, id) {
+  const tr = state.lang === 'tr';
+  const next = prompt(tr ? 'Yeni çalışma alanı adını girin:' : 'Enter new workspace name:');
+  if (!next || !next.trim()) return;
+  const clean = next.trim();
+  try {
+    if (kind === 'wb') {
+      const saved = readAutoSavedSession();
+      if (saved) {
+        saved.datasetName = clean;
+        localStorage.setItem(AS_STORAGE_KEY, JSON.stringify(saved));
+      }
+    } else if (kind === 'dr') {
+      const list = JSON.parse(localStorage.getItem('abscissa_drug_release_sessions_v1') || '[]');
+      const idx = list.findIndex(x => String(x.id) === String(id));
+      if (idx >= 0) {
+        list[idx].name = clean;
+        if (list[idx].state) list[idx].state.customName = clean;
+        localStorage.setItem('abscissa_drug_release_sessions_v1', JSON.stringify(list));
+      }
+    } else if (kind === 'il') {
+      const raw = localStorage.getItem('abscissa_imagelab_session');
+      if (raw) {
+        const il = JSON.parse(raw);
+        il.customName = clean;
+        localStorage.setItem('abscissa_imagelab_session', JSON.stringify(il));
+      }
+    } else if (kind === 'sc') {
+      const raw = localStorage.getItem('ols_scheme');
+      if (raw) {
+        const sc = JSON.parse(raw);
+        sc.doc = sc.doc || { w: 1000, h: 620, bg: '#ffffff' };
+        sc.doc.name = clean;
+        localStorage.setItem('ols_scheme', JSON.stringify(sc));
+      }
+    }
+  } catch (e) {}
+  refreshWelcomeResumeCard();
+}
+
+function wlcDeleteRecent(kind, id) {
+  try {
+    if (kind === 'wb') {
+      clearAutoSavedSession();
+      return;
+    } else if (kind === 'dr') {
+      const list = JSON.parse(localStorage.getItem('abscissa_drug_release_sessions_v1') || '[]');
+      localStorage.setItem('abscissa_drug_release_sessions_v1', JSON.stringify(list.filter(x => String(x.id) !== String(id))));
+    } else if (kind === 'il') {
+      localStorage.removeItem('abscissa_imagelab_session');
+    } else if (kind === 'sc') {
+      localStorage.removeItem('ols_scheme');
+    }
+  } catch (e) {}
+  refreshWelcomeResumeCard();
+}
+
+function updateWelcomeSystemStatus() {
+  const tr = state.lang === 'tr';
+  const asEl = document.getElementById('wlcSysAutosave');
+  const stEl = document.getElementById('wlcSysStorage');
+  const baEl = document.getElementById('wlcSysBioart');
+
+  const asOn = typeof isAutoSaveEnabled === 'function' ? isAutoSaveEnabled() : false;
+  if (asEl) asEl.innerHTML = `<span class="wlc-sys-dot${asOn ? '' : ' off'}"></span>${tr ? 'OTO-KAYIT' : 'AUTOSAVE'}: ${asOn ? (tr ? 'AÇIK' : 'ON') : (tr ? 'KAPALI' : 'OFF')}`;
+
+  let lsOk = false;
+  try { localStorage.setItem('_abscissa_chk', '1'); localStorage.removeItem('_abscissa_chk'); lsOk = true; } catch (e) {}
+  if (stEl) stEl.innerHTML = `<span class="wlc-sys-dot${lsOk ? '' : ' off'}"></span>${tr ? 'YEREL DEPOLAMA' : 'STORAGE'}: ${lsOk ? 'OK' : 'N/A'}`;
+
+  const bioOk = typeof openStudio === 'function';
+  if (baEl) baEl.innerHTML = `<span class="wlc-sys-dot${bioOk ? '' : ' off'}"></span>BIOART: ${bioOk ? (tr ? 'HAZIR' : 'READY') : 'N/A'}`;
 }
 
 function syncAutoSaveUI(mode) {
@@ -8511,7 +9759,7 @@ window.addEventListener('DOMContentLoaded', () => {
 @keyframes stuFadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @keyframes stuModalIn{from{opacity:0;transform:scale(.99)}to{opacity:1;transform:scale(1)}}
 #stu{background:#11151e;color:#e2e8f0}
-#stu.on{animation:stuModalIn .18s cubic-bezier(.16,1,.3,1) both}
+#stu.on{display:flex}
 #stu .bar{background:#141821!important;border-bottom:1px solid #262e3f!important;color:#e2e8f0!important;padding:8px 14px!important;gap:8px!important}
 #stu .bar b{font-size:13px;letter-spacing:-.01em;color:#f8fafc;margin-right:4px}
 #stu .bar button{background:rgba(255,255,255,.04)!important;border:1px solid rgba(148,163,184,.2)!important;color:#cbd5e1!important;border-radius:9px!important;padding:5px 12px!important;font-size:12px!important;font-weight:600!important}
@@ -8543,12 +9791,24 @@ window.addEventListener('DOMContentLoaded', () => {
 #pS .ctx .csize{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#cbd5e1}
 #pS .ctx .csize input{width:54px;padding:3px 5px;text-align:center;font-size:11px}
 #pS .ctx .csize select{padding:3px 5px;font-size:11px}
+/* Neo-Brutalist Global Theme Override for Studio */
+html #stu,html #stu.stu-light{background:var(--nb-bg)!important;color:var(--nb-text)!important}
+html #stu .bar,html #stu.stu-light .bar{background:var(--nb-surface)!important;border-bottom:2px solid var(--nb-border)!important;color:var(--nb-text)!important}
+html #stu .bar button,html #stu.stu-light .bar button,html #stu #pS button,html #stu.stu-light #pS button,html #stu #pS input,html #stu.stu-light #pS input,html #stu #pS select,html #stu.stu-light #pS select,html #stu #pS .tp textarea{background:var(--nb-surface)!important;border:1.5px solid var(--nb-border)!important;color:var(--nb-text)!important;border-radius:5px!important;box-shadow:2px 2px 0 var(--nb-shadow)!important}
+html #stu .bar button:hover,html #stu #pS button:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--nb-shadow)!important}
+html #stu .bar button.on,html #stu.stu-light .bar button.on,html #stu #pS button.on,html #stu #pS button.pri,html #stu #pS button.act{background:var(--nb-blue)!important;color:#fff!important;border-color:var(--nb-border)!important;box-shadow:2px 2px 0 var(--nb-shadow)!important}
+html #stu #pS .stage2,html #stu.stu-light #pS .stage2{background:var(--nb-bg)!important}
+html #stu #pS .tl,html #stu.stu-light #pS .tl,html #stu #pS .ctx,html #stu.stu-light #pS .ctx,html #stu #pS .rp,html #stu.stu-light #pS .rp{background:var(--nb-surface)!important;border-color:var(--nb-border)!important;color:var(--nb-text)!important}
+html #stu #pS .ab-item.act,html #stu #pS .abitem.act{background:var(--nb-lime)!important;color:#17191F!important;border:1.5px solid var(--nb-border)!important;font-weight:700!important}
+#pS .tabs button{box-shadow:none!important;border-radius:0!important;background:transparent!important;border:none!important;border-bottom:2px solid transparent!important}
+#pS .tabs button.act{background:transparent!important;color:var(--nb-blue)!important;border-bottom:2px solid var(--nb-blue)!important;font-weight:700!important}
 </style>
 <div id="stu">
- <div class="bar"><b style="font-weight:900;letter-spacing:.05em">ABSCISSA</b><span style="opacity:.35;margin:0 2px">/</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;opacity:.85;margin-right:6px">STUDIO</span>
+ <div class="bar"><span class="wlc-neo-mark" aria-hidden="true" style="width:22px;height:22px;flex-shrink:0"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M3 13V2.5M3 13H13.5"/><path d="M3 10.5L7 6.5L10 8.5L13 3.5" stroke="#245BEB" stroke-width="1.8"/><circle cx="3" cy="13" r="1.4" fill="currentColor" stroke="none"/></svg></span><b style="font-weight:900;letter-spacing:.05em">ABSCISSA</b><span style="opacity:.35;margin:0 2px">/</span><span style="font-family:'IBM Plex Mono','JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;opacity:.85;margin-right:6px">STUDIO</span>
   <button id="tbS" onclick="studioMode('schema')">🧬 Şema Stüdyosu</button><button id="tbB" onclick="studioMode('bioart')">🎨 NIH BioArt</button><button id="tbC" onclick="studioMode('chem')">⚗️ Kimyasal Yapı (SMILES)</button>
   <span style="flex:1"></span>
   <button id="stuLangBtn" onclick="toggleLanguage()" title="Dil / Language">EN</button>
+  <button id="stuPaletteBtn" onclick="openThemeModal()" title="Temalar / Themes">🎨</button>
   <button id="stuThemeBtn" onclick="toggleTheme();syncStudioTheme();" title="Açık / Koyu Tema">◐</button>
   <button id="stuHelpBtn" onclick="scToggleHelpModal()" title="Klavye Kısayolları (?)">? Kısayollar</button>
   <button id="stuMobPanelBtn" class="il-mob-only" onclick="document.querySelector('#pS .rp')?.classList.toggle('mob-open')" title="Paneli Göster/Gizle">⚙ Panel</button>
@@ -10889,8 +12149,8 @@ window.openStudio=(m,skipWelcome)=>{
  if(m=='schema'&&!skipWelcome&&!_scSessionStarted){openSchemaWelcome();}
  else{$('scWelcomeOverlay').hidden=true;}
 };window.closeStudio=()=>{
- $('stu').classList.remove('on');
  if(window._studioFromWelcome){window._studioFromWelcome=false;if(typeof openWelcomeOverlay==='function')openWelcomeOverlay();}
+ $('stu').classList.remove('on');
 };
 /* Previous schema is loaded on demand from Schema Welcome screen */
 hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
@@ -10902,7 +12162,7 @@ hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
 <style>
 @keyframes ilFadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 #imgLab{position:fixed;inset:0;z-index:72;display:none;flex-direction:column;background:#11151e;color:#e2e8f0;font:12px Inter,system-ui,sans-serif;color-scheme:dark;user-select:none}
-#imgLab.on{display:flex;animation:stuModalIn .18s cubic-bezier(.16,1,.3,1) both}
+#imgLab.on{display:flex}
 #imgLab [hidden]{display:none!important}
 #imgLab select,#imgLab option{background-color:#161b26!important;color:#e2e8f0!important}
 #imgLab .il-bar{display:flex;align-items:center;gap:6px;padding:7px 14px;background:#141821;border-bottom:1px solid #262e3f;position:relative;z-index:20}
@@ -10964,7 +12224,14 @@ hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
 #imgLab .il-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
 #imgLab .il-grid2 button,#imgLab .il-grid3 button{font-size:11px;padding:5px 6px;text-align:center}
 #imgLab .il-valbox{font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.55;color:#cbd5e1;background:#161b26;border:1px solid #252e40;border-radius:8px;padding:7px 9px}
-#imgLab #ilMiniChart{width:100%;height:110px;background:#0f141e;border:1px solid #252e40;border-radius:8px;display:block}
+#imgLab #ilMiniChart{width:100%;height:130px;background:#0f141e;border:1.5px solid #3A4254;border-radius:6px;display:block;cursor:zoom-in}
+#imgLab.il-light #ilMiniChart{background:#fff;border-color:#242424}
+#ilChartModal{position:fixed;inset:0;z-index:215;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,.76);padding:18px}
+#ilChartModal.on{display:flex}
+#ilChartModal .il-mcard{width:min(960px,95vw);max-height:90vh;overflow:auto;background:#151A24;color:#F2F4F8;border:2px solid #3A4254;border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:6px 6px 0 #000}
+#imgLab.il-light #ilChartModal .il-mcard{background:#ffffff;color:#17191F;border-color:#242424;box-shadow:6px 6px 0 #242424}
+#ilChartModal #ilChartBig{width:100%;height:auto;max-height:60vh;display:block;border-radius:5px;border:1.5px solid #3A4254;background:#0D1017}
+#imgLab.il-light #ilChartModal #ilChartBig{background:#fff;border-color:#242424}
 #imgLab .il-tblwrap{max-height:210px;overflow:auto;border:1px solid #252e40;border-radius:8px;background:#0f141e}
 #imgLab table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:10px}
 #imgLab th,#imgLab td{padding:4px 5px;border-bottom:1px solid #1e2636;text-align:left;white-space:nowrap}
@@ -11013,8 +12280,8 @@ hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
   <!-- Row 1: Modern ImageJ Menu Bar matching Abscissa Studio -->
   <div class="il-bar">
     <div class="il-brand">
-      <svg width="16" height="16" fill="none" stroke="#2dd4bf" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
-      <span style="font-weight:900;letter-spacing:.05em">ABSCISSA</span><span class="il-sep">/</span><span id="ilTitleTxt" class="il-sub" style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase">Görsel Analiz</span>
+      <span class="wlc-neo-mark" aria-hidden="true" style="width:22px;height:22px;flex-shrink:0"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M3 13V2.5M3 13H13.5"/><path d="M3 10.5L7 6.5L10 8.5L13 3.5" stroke="#245BEB" stroke-width="1.8"/><circle cx="3" cy="13" r="1.4" fill="currentColor" stroke="none"/></svg></span>
+      <span style="font-weight:900;letter-spacing:.05em">ABSCISSA</span><span class="il-sep">/</span><span id="ilTitleTxt" class="il-sub" style="font-family:'IBM Plex Mono','JetBrains Mono',monospace;font-size:11px;text-transform:uppercase">Görsel Analiz</span>
     </div>
 
     <div class="il-menus" id="ilMenus">
@@ -11108,6 +12375,7 @@ hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
 
     <span style="flex:1"></span>
     <button type="button" class="il-rbtn" onclick="toggleLanguage()" id="ilLangBtn" title="Dil / Language">EN</button>
+    <button type="button" class="il-rbtn" onclick="openThemeModal()" title="Temalar / Themes">🎨</button>
     <button type="button" class="il-rbtn" onclick="toggleTheme();syncImageLabTheme()" title="Tema">◐</button>
     <button type="button" class="il-rbtn" onclick="ilToggleHelpModal()" id="ilHelpBtn" title="Klavye Kısayolları (?)">? Kısayollar</button>
     <button type="button" class="il-rbtn il-mob-only" id="ilMobPanelBtn" onclick="document.querySelector('#imgLab .il-rp')?.classList.toggle('mob-open')" title="Paneli Göster/Gizle">⚙ Panel</button>
@@ -11288,7 +12556,7 @@ hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
               <button type="button" class="il-pill-sm" id="ilMcProfBtn" onclick="ilShowMiniChart('profile')">Profil</button>
             </span>
           </h4>
-          <canvas id="ilMiniChart" width="284" height="110"></canvas>
+          <canvas id="ilMiniChart" width="560" height="250" onclick="ilOpenChartModal()" title="Büyütmek için tıklayın / Click to enlarge"></canvas>
           <div id="ilMiniStats" style="font-family:'JetBrains Mono',monospace;font-size:10px;opacity:.82">Min: — · Max: — · Mean: — · SD: —</div>
           <button type="button" onclick="ilSendProfileToAbscissa()" style="width:100%;font-size:11px">📈 Çizgi Profilini Abscissa'ya Aktar</button>
         </div>
@@ -11468,6 +12736,22 @@ hist=[JSON.stringify({items,uid,doc})];hi=0;setTool('v');
           <button type="button" class="teal" onclick="ilSendResultsToAbscissa()" style="width:100%">📊 Tabloyu Abscissa'ya Aktar</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Enlarged Histogram / Line Profile Modal -->
+  <div id="ilChartModal" onclick="if(event.target===this)ilCloseChartModal()">
+    <div class="il-mcard">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <span id="ilModalChartTitle" style="font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.03em">📊 Histogram</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button type="button" class="il-pill-sm" id="ilModalHistBtn" onclick="ilShowMiniChart('hist')">Hist</button>
+          <button type="button" class="il-pill-sm" id="ilModalProfBtn" onclick="ilShowMiniChart('profile')">Profil</button>
+          <button type="button" id="ilModalChartClose" onclick="ilCloseChartModal()" style="padding:4px 10px;font-weight:700">✕ Kapat</button>
+        </div>
+      </div>
+      <canvas id="ilChartBig" width="1040" height="460"></canvas>
+      <div id="ilModalMiniStats" style="font-family:'IBM Plex Mono','JetBrains Mono',monospace;font-size:11.5px;opacity:.88"></div>
     </div>
   </div>
 
@@ -11817,7 +13101,7 @@ window.ilWelcomeClearSaved=()=>{
 };
 
 // Open / Close
-window.welcomeOpenImageLab=presetTool=>{closeWelcomeOverlay(true);openImageLab(true,presetTool);};
+window.welcomeOpenImageLab=presetTool=>{openImageLab(true,presetTool);closeWelcomeOverlay(true);};
 window.openImageLab=(fromWlc,presetTool)=>{
  ilFromWelcome=!!fromWlc;
  $('imgLab').classList.add('on');
@@ -11834,8 +13118,8 @@ window.openImageLab=(fromWlc,presetTool)=>{
 };
 window.closeImageLab=()=>{
  ilCloseMenus();
- $('imgLab').classList.remove('on');
  if(ilFromWelcome){ilFromWelcome=false;if(typeof openWelcomeOverlay==='function')openWelcomeOverlay();}
+ $('imgLab').classList.remove('on');
 };
 
 // Zoom / Pan Transform
@@ -12723,9 +14007,14 @@ window.ilRender=()=>{
 // Live Mini Chart (Histogram / Plot Profile)
 window.ilShowMiniChart=mode=>{
  ilMiniMode=mode;
+ const trLang=(typeof state!=='undefined'?state.lang:'tr')==='tr';
  $('ilMcHistBtn').classList.toggle('act',mode==='hist');
  $('ilMcProfBtn').classList.toggle('act',mode==='profile');
- $('ilMiniTitle').textContent=mode==='hist'?'📊 Histogram':'📈 Profil (Plot Profile)';
+ if($('ilModalHistBtn'))$('ilModalHistBtn').classList.toggle('act',mode==='hist');
+ if($('ilModalProfBtn'))$('ilModalProfBtn').classList.toggle('act',mode==='profile');
+ const ttl=mode==='hist'?'📊 Histogram':(trLang?'📈 Profil (Plot Profile)':'📈 Line Profile');
+ $('ilMiniTitle').textContent=ttl;
+ if($('ilModalChartTitle'))$('ilModalChartTitle').textContent=ttl;
  if($('ilTabAnalyze').hidden)ilSwitchTab('ilTabAnalyze');
  ilDrawMiniChart();
 };
@@ -12751,29 +14040,79 @@ function sampleLineProfile(){
  });
  return{xs,ys};
 }
-function ilDrawMiniChart(){
- const mc=$('ilMiniChart');if(!mc||!ilHasImg)return;
+function ilDrawMiniChart(targetCv){
+ const mc=targetCv||$('ilMiniChart');if(!mc)return;
  const g=mc.getContext('2d'),w=mc.width,h=mc.height;
  const light=$('imgLab').classList.contains('il-light');
+ const trLang=(typeof state!=='undefined'?state.lang:'tr')==='tr';
+ const isBig=mc.id==='ilChartBig';
  g.clearRect(0,0,w,h);
- g.fillStyle=light?'#ffffff':'#0f141e';g.fillRect(0,0,w,h);
+ g.fillStyle=light?'#ffffff':'#0D1017';g.fillRect(0,0,w,h);
+ const axCol=light?'#17191F':'#E2E8F0';
+ const mutCol=light?'#737A84':'#8E96A4';
+ const grCol=light?'rgba(36,36,36,0.10)':'rgba(148,163,184,0.15)';
+ const priCol=light?'#245BEB':'#3B72FF';
+ if(!ilHasImg){
+  g.fillStyle=mutCol;g.font=`${isBig?15:13}px "IBM Plex Mono",monospace`;g.textAlign='center';g.textBaseline='middle';
+  g.fillText(trLang?'Görsel yükleyin':'Load an image',w/2,h/2);
+  if($('ilMiniStats'))$('ilMiniStats').textContent='Min: — · Max: — · Mean: — · SD: —';
+  if(isBig&&$('ilModalMiniStats'))$('ilModalMiniStats').textContent=$('ilMiniStats').textContent;
+  if(!targetCv&&$('ilChartModal')?.classList.contains('on'))ilDrawMiniChart($('ilChartBig'));
+  return;
+ }
+ const pad=isBig?{l:56,r:24,t:24,b:44}:{l:40,r:14,t:12,b:26};
+ const pw=w-pad.l-pad.r, ph=h-pad.t-pad.b;
+ const fSz=isBig?12:10;
+
  if(ilMiniMode==='profile'){
   const pr=sampleLineProfile();
   if(!pr||pr.ys.length<2){
-   g.fillStyle=light?'#64748b':'#94a3b8';g.font='11px Inter,sans-serif';g.textAlign='center';
-   g.fillText('Profil için Çizgi veya Kırık Çizgi çizin',w/2,h/2+4);
-   $('ilMiniStats').textContent='Min: — · Max: — · Uzunluk: —';return;
+   g.fillStyle=mutCol;g.font=`${isBig?14:12}px "IBM Plex Mono",monospace`;g.textAlign='center';g.textBaseline='middle';
+   g.fillText(trLang?'Profil için Çizgi veya Kırık Çizgi çizin':'Draw a Line or Polyline for Profile',w/2,h/2);
+   $('ilMiniStats').textContent=trLang?'Min: — · Max: — · Uzunluk: —':'Min: — · Max: — · Length: —';
+   if(isBig&&$('ilModalMiniStats'))$('ilModalMiniStats').textContent=$('ilMiniStats').textContent;
+   if(!targetCv&&$('ilChartModal')?.classList.contains('on'))ilDrawMiniChart($('ilChartBig'));
+   return;
   }
   let mn=255,mx=0,sum=0;pr.ys.forEach(v=>{if(v<mn)mn=v;if(v>mx)mx=v;sum+=v;});
-  g.strokeStyle='#2dd4bf';g.lineWidth=1.8;g.beginPath();
-  pr.ys.forEach((v,i)=>{
-   const x=(i/(pr.ys.length-1))*(w-12)+6,y=h-10-((v/255)*(h-18));
-   if(i===0)g.moveTo(x,y);else g.lineTo(x,y);
+  const maxDist=Math.max(0.001,pr.xs[pr.xs.length-1]||1);
+  const yTicks=isBig?[0,64,128,192,255]:[0,128,255];
+  g.strokeStyle=grCol;g.lineWidth=1;
+  yTicks.forEach(yv=>{
+   const sy=pad.t+ph-(yv/255)*ph;
+   g.beginPath();g.moveTo(pad.l,sy);g.lineTo(pad.l+pw,sy);g.stroke();
+   g.fillStyle=mutCol;g.font=`${fSz}px "IBM Plex Mono",monospace`;g.textAlign='right';g.textBaseline='middle';
+   g.fillText(String(yv),pad.l-6,sy);
   });
-  g.stroke();
-  $('ilMiniStats').textContent=`Min: ${mn.toFixed(0)} · Max: ${mx.toFixed(0)} · Ort: ${(sum/pr.ys.length).toFixed(1)} · N: ${pr.ys.length}`;
+  const xN=4;
+  for(let i=0;i<=xN;i++){
+   const xv=(maxDist/xN)*i, sx=pad.l+(xv/maxDist)*pw;
+   g.fillStyle=mutCol;g.font=`${fSz}px "IBM Plex Mono",monospace`;g.textAlign='center';g.textBaseline='top';
+   g.fillText(xv>=10?xv.toFixed(0):xv.toFixed(1),sx,pad.t+ph+6);
+  }
+  g.strokeStyle=axCol;g.lineWidth=1.5;
+  g.beginPath();g.moveTo(pad.l,pad.t);g.lineTo(pad.l,pad.t+ph);g.lineTo(pad.l+pw,pad.t+ph);g.stroke();
+  if(isBig){
+   g.fillStyle=axCol;g.font='600 12px "Space Grotesk",sans-serif';g.textAlign='center';
+   g.fillText(`${trLang?'Mesafe':'Distance'} (${ilScale.unit})`,pad.l+pw/2,h-12);
+   g.save();g.translate(14,pad.t+ph/2);g.rotate(-Math.PI/2);
+   g.fillText(trLang?'Gri Yoğunluk (a.u.)':'Gray Intensity (a.u.)',0,0);g.restore();
+  }
+  g.beginPath();
+  pr.xs.forEach((xv,i)=>{
+   const sx=pad.l+(xv/maxDist)*pw, sy=pad.t+ph-(pr.ys[i]/255)*ph;
+   if(i===0)g.moveTo(sx,sy);else g.lineTo(sx,sy);
+  });
+  g.strokeStyle=priCol;g.lineWidth=isBig?2.4:2;g.stroke();
+  g.lineTo(pad.l+pw,pad.t+ph);g.lineTo(pad.l,pad.t+ph);g.closePath();
+  g.fillStyle=light?'rgba(36,91,235,0.12)':'rgba(59,114,255,0.18)';g.fill();
+  const statTxt=`Min: ${mn.toFixed(0)} · Max: ${mx.toFixed(0)} · ${trLang?'Ort':'Mean'}: ${(sum/pr.ys.length).toFixed(1)} · N: ${pr.ys.length} (${maxDist.toFixed(1)} ${ilScale.unit})`;
+  $('ilMiniStats').textContent=statTxt;
+  if($('ilModalMiniStats'))$('ilModalMiniStats').textContent=statTxt;
+  if(!targetCv&&$('ilChartModal')?.classList.contains('on'))ilDrawMiniChart($('ilChartBig'));
   return;
  }
+
  const id=getProcessedImageData();if(!id)return;
  const hist=new Int32Array(256),d=id.data,tot=id.width*id.height;
  let mn=255,mx=0,sum=0,sum2=0,maxC=1;
@@ -12781,13 +14120,52 @@ function ilDrawMiniChart(){
   const v=Math.round(lumAt(d,i));hist[v]++;if(v<mn)mn=v;if(v>mx)mx=v;sum+=v;sum2+=v*v;
  }
  for(let i=0;i<256;i++)if(hist[i]>maxC)maxC=hist[i];
- g.fillStyle=light?'#2563eb':'#38bdf8';
- for(let i=0;i<256;i++){
-  const bh=(hist[i]/maxC)*(h-12);g.fillRect(6+i*((w-12)/256),h-6-bh,Math.max(1,(w-12)/256),bh);
- }
  const mean=sum/tot,sd=Math.sqrt(Math.max(0,sum2/tot-mean*mean));
- $('ilMiniStats').textContent=`Min: ${mn} · Max: ${mx} · Mean: ${mean.toFixed(1)} · SD: ${sd.toFixed(1)}`;
+
+ g.strokeStyle=grCol;g.lineWidth=1;
+ [0,0.5,1].forEach(frac=>{
+  const sy=pad.t+ph-frac*ph;
+  g.beginPath();g.moveTo(pad.l,sy);g.lineTo(pad.l+pw,sy);g.stroke();
+  g.fillStyle=mutCol;g.font=`${fSz}px "IBM Plex Mono",monospace`;g.textAlign='right';g.textBaseline='middle';
+  g.fillText(Math.round(frac*100)+'%',pad.l-6,sy);
+ });
+ [0,64,128,192,255].forEach(xv=>{
+  const sx=pad.l+(xv/255)*pw;
+  g.fillStyle=mutCol;g.font=`${fSz}px "IBM Plex Mono",monospace`;g.textAlign='center';g.textBaseline='top';
+  g.fillText(String(xv),sx,pad.t+ph+6);
+ });
+ g.fillStyle=priCol;
+ const bw=Math.max(1.2,pw/256);
+ for(let i=0;i<256;i++){
+  const bh=(hist[i]/maxC)*ph;
+  if(bh>0)g.fillRect(pad.l+(i/255)*pw,pad.t+ph-bh,bw,bh);
+ }
+ const meanX=pad.l+(mean/255)*pw;
+ g.save();g.setLineDash([4,3]);g.strokeStyle=light?'#17191F':'#D9F36A';g.lineWidth=1.5;
+ g.beginPath();g.moveTo(meanX,pad.t);g.lineTo(meanX,pad.t+ph);g.stroke();
+ g.restore();
+ g.strokeStyle=axCol;g.lineWidth=1.5;
+ g.beginPath();g.moveTo(pad.l,pad.t);g.lineTo(pad.l,pad.t+ph);g.lineTo(pad.l+pw,pad.t+ph);g.stroke();
+ if(isBig){
+  g.fillStyle=axCol;g.font='600 12px "Space Grotesk",sans-serif';g.textAlign='center';
+  g.fillText(trLang?'Piksel Yoğunluğu (0–255)':'Pixel Intensity (0–255)',pad.l+pw/2,h-12);
+ }
+ const statTxt=`Min: ${mn} · Max: ${mx} · Mean: ${mean.toFixed(1)} · SD: ${sd.toFixed(1)}`;
+ $('ilMiniStats').textContent=statTxt;
+ if($('ilModalMiniStats'))$('ilModalMiniStats').textContent=statTxt;
+ if(!targetCv&&$('ilChartModal')?.classList.contains('on'))ilDrawMiniChart($('ilChartBig'));
 }
+window.ilOpenChartModal=()=>{
+ const m=$('ilChartModal');if(!m)return;
+ const trLang=(typeof state!=='undefined'?state.lang:'tr')==='tr';
+ if($('ilModalChartTitle'))$('ilModalChartTitle').textContent=$('ilMiniTitle')?.textContent||'Histogram';
+ if($('ilModalHistBtn'))$('ilModalHistBtn').classList.toggle('act',ilMiniMode==='hist');
+ if($('ilModalProfBtn'))$('ilModalProfBtn').classList.toggle('act',ilMiniMode==='profile');
+ if($('ilModalChartClose'))$('ilModalChartClose').textContent=trLang?'✕ Kapat':'✕ Close';
+ m.classList.add('on');
+ ilDrawMiniChart($('ilChartBig'));
+};
+window.ilCloseChartModal=()=>{const m=$('ilChartModal');if(m)m.classList.remove('on');};
 
 // Canvas Pointer Interaction
 function canvasPt(e){
@@ -13336,6 +14714,7 @@ document.addEventListener('keydown',e=>{
  if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;
  const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
  if(e.key==='Escape'){
+  if($('ilChartModal')?.classList.contains('on')){ilCloseChartModal();return;}
   if(!$('ilHelpModal').hidden){$('ilHelpModal').hidden=true;return;}
   if(!$('ilWelcomeOverlay').hidden){closeImageLab();return;}
   if(document.querySelector('#ilMenus .il-menu.open')){ilCloseMenus();return;}
@@ -13466,10 +14845,6 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'){ilSpaceDown=false;if(
   #imgLab.il-light .il-mob-sheet-hdr button,#stu.stu-light .il-mob-sheet-hdr button{background:#fee2e2!important;border-color:#fca5a5!important;color:#b91c1c!important}
 
   /* 4. Welcome Overlays on Mobile */
-  #welcomeOverlay{padding:10px!important}
-  #welcomeOverlay .wlc-card{max-height:96vh!important;border-radius:16px!important}
-  #welcomeOverlay .wlc-head{padding:10px 14px!important}
-  #welcomeOverlay .wlc-body{padding:12px 14px!important}
   #ilWelcomeOverlay{padding:12px!important;overflow-y:auto!important;align-items:flex-start!important}
   #scWelcomeOverlay{padding:12px!important;overflow-y:auto!important;align-items:flex-start!important}
   /* Sticky always-visible Close buttons in Studio & Görsel Analiz */
@@ -13514,7 +14889,14 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'){ilSpaceDown=false;if(
 <script>
 function toggleLeftSidebar(){
   var el=document.getElementById('leftSidebar');
-  if(el)el.classList.toggle('hidden');
+  if(!el)return;
+  if(window.innerWidth<768){
+    el.classList.toggle('hidden');
+    el.classList.toggle('flex');
+  }else{
+    var isHidden=getComputedStyle(el).display==='none';
+    el.style.display=isHidden?'flex':'none';
+  }
 }
 function toggleRightSidebar(){
   var el=document.getElementById('rightSidebar');
@@ -13522,7 +14904,8 @@ function toggleRightSidebar(){
   if(window.innerWidth<=820){
     el.classList.toggle('mob-open');
   }else{
-    el.classList.toggle('hidden');
+    var isHidden=getComputedStyle(el).display==='none';
+    el.style.display=isHidden?'flex':'none';
   }
 }
 document.addEventListener('pointerdown',function(e){
@@ -13539,8 +14922,15 @@ document.addEventListener('pointerdown',function(e){
 
 
 <style id="drugRelCSS">
+#drugRelLab{background:var(--nb-bg)!important;color:var(--nb-text)!important}
+#drugRelLab .dr-hdr{background:var(--nb-surface)!important;border-bottom:2px solid var(--nb-border)!important;color:var(--nb-text)!important}
+#drugRelLab .dr-card,#drugRelLab .dr-kpi{background:var(--nb-surface)!important;border:2px solid var(--nb-border)!important;border-radius:6px!important;box-shadow:3px 3px 0 var(--nb-shadow)!important;color:var(--nb-text)!important}
+#drugRelLab .dr-btn,#drugRelLab input,#drugRelLab select{border:1.5px solid var(--nb-border)!important;border-radius:5px!important;color:var(--nb-text)!important}
+#drugRelLab .dr-btn:not(.pri){background:var(--nb-surface)!important;box-shadow:2px 2px 0 var(--nb-shadow)!important}
+#drugRelLab .dr-btn.pri,#drugRelLab .dr-grp-tab.act{background:var(--nb-blue)!important;color:#fff!important;border-color:var(--nb-border)!important;box-shadow:2px 2px 0 var(--nb-shadow)!important}
+#drugRelLab .dr-btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--nb-shadow)!important}
 #drugRelLab{position:fixed;inset:0;z-index:73;display:none;flex-direction:column;background:#11151e;color:#e2e8f0;font:12px Inter,system-ui,sans-serif;color-scheme:dark}
-#drugRelLab.on{display:flex;animation:stuModalIn .18s cubic-bezier(.16,1,.3,1) both}
+#drugRelLab.on{display:flex}
 #drugRelLab [hidden]{display:none!important}
 #drugRelLab select,#drugRelLab option{background-color:#161b26!important;color:#e2e8f0!important}
 #drugRelLab .dr-bar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#141821;border-bottom:1px solid #262e3f;flex-shrink:0}
@@ -13645,11 +15035,12 @@ document.addEventListener('pointerdown',function(e){
 <div id="drugRelLab">
   <div class="dr-bar">
     <div class="dr-brand">
-      <svg width="16" height="16" fill="none" stroke="#38bdf8" stroke-width="2" viewBox="0 0 24 24"><path d="M10.5 20.5L3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 0 1-7 7z"/><path d="M8.5 8.5l7 7"/></svg>
-      <span style="font-weight:900;letter-spacing:.05em">ABSCISSA</span><span style="opacity:.35">/</span><span id="drTitleTxt" class="dr-sub" style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase">İlaç Salınımı</span>
+      <span class="wlc-neo-mark" aria-hidden="true" style="width:22px;height:22px;flex-shrink:0"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M3 13V2.5M3 13H13.5"/><path d="M3 10.5L7 6.5L10 8.5L13 3.5" stroke="#245BEB" stroke-width="1.8"/><circle cx="3" cy="13" r="1.4" fill="currentColor" stroke="none"/></svg></span>
+      <span style="font-weight:900;letter-spacing:.05em">ABSCISSA</span><span style="opacity:.35">/</span><span id="drTitleTxt" class="dr-sub" style="font-family:'IBM Plex Mono','JetBrains Mono',monospace;font-size:11px;text-transform:uppercase">İlaç Salınımı</span>
     </div>
     <span style="flex:1"></span>
     <button type="button" id="drLangBtn" onclick="toggleLanguage()">EN</button>
+    <button type="button" onclick="openThemeModal()" title="Temalar / Themes">🎨</button>
     <button type="button" onclick="toggleTheme();syncDrugReleaseTheme()" title="Tema">◐</button>
     <button type="button" id="drCloseBtn" onclick="closeDrugRelease()">✕ Kapat</button>
   </div>
@@ -13897,7 +15288,7 @@ function drSave(){
   localStorage.setItem(DR_KEY,JSON.stringify(drState));
   const list=drReadSessions().filter(s=>s.id!==drState.sessionId);
   const ptCount=drState.groups.reduce((s,g)=>s+(g.rows||[]).filter(r=>r.abs!==''&&r.abs!=null).length,0);
-  const label=drState.groups.map(g=>g.name).filter(Boolean).slice(0,2).join(' / ')||'Drug Release';
+  const label=drState.customName||(drState.groups.map(g=>g.name).filter(Boolean).slice(0,2).join(' / ')||'Drug Release');
   list.unshift({id:drState.sessionId,name:label,savedAt:Date.now(),groups:drState.groups.length,points:ptCount,state:JSON.parse(JSON.stringify(drState))});
   drWriteSessions(list);
  }catch(e){}
@@ -14410,6 +15801,7 @@ window.drLoadSample=()=>{
  toast(tr()?'Örnek ilaç salınım verisi (pH 7.4 / 5.5) yüklendi':'Loaded sample drug release data (pH 7.4 / 5.5)');
 };
 
+let drFromWelcome=false;
 window.drSendToWorkbook=()=>{
  const allCalc=drState.groups.map(calcGroupSeries);
  const tSet=new Set();
@@ -14431,6 +15823,7 @@ window.drSendToWorkbook=()=>{
   <div>Kalibrasyon: <b>A = ${drState.m}·C + ${drState.b}</b> (R²=${drState.r2}) · M₀ = <b>${drState.m0} ${drState.m0Unit==='mg'?'mg':drState.m0Unit==='ng'?'ng':'µg'}</b> · Vₜ = <b>${drState.vt} mL</b> · Vₛ = <b>${drState.vs} mL</b></div>
   <table class="w-full text-left border-collapse"><thead><tr class="border-b text-[10px] uppercase opacity-75"><th class="pr-3 py-1">Model</th><th class="pr-3">Parametre</th><th class="pr-3">R²</th><th>Mekanizma</th></tr></thead><tbody>${kinRows}</tbody></table>
  </div>`;
+ drFromWelcome=false;
  closeDrugRelease();
  createImageLabBook({
   name:tr()?'İlaç Salınımı':'DrugRelease_Results',
@@ -14522,10 +15915,14 @@ window.openDrugRelease=()=>{
  if($('drWelcomeOverlay'))$('drWelcomeOverlay').classList.add('on');
 };
 window.welcomeOpenDrugRelease=()=>{
- if(typeof closeWelcomeOverlay==='function')closeWelcomeOverlay(true);
+ drFromWelcome=true;
  openDrugRelease();
+ if(typeof closeWelcomeOverlay==='function')closeWelcomeOverlay(true);
 };
-window.closeDrugRelease=()=>{$('drugRelLab').classList.remove('on');};
+window.closeDrugRelease=()=>{
+ if(drFromWelcome){drFromWelcome=false;if(typeof openWelcomeOverlay==='function')openWelcomeOverlay();}
+ $('drugRelLab').classList.remove('on');
+};
 
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&$('drChartModal')&&$('drChartModal').classList.contains('on')){drCloseChartModal();return;}
@@ -14534,6 +15931,19 @@ document.addEventListener('keydown',e=>{
 });
 })();
 </script>
+
+<!-- Global Theme Selector Modal -->
+<div id="themeModal" onclick="if(event.target===this)closeThemeModal()">
+  <div class="thm-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid var(--nb-border);padding-bottom:12px">
+      <span id="thmModalTitle" style="font-weight:700;font-size:15px;letter-spacing:.04em">GLOBAL THEME SELECTOR</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button type="button" onclick="closeThemeModal()" class="wb-hdr-btn">✕</button>
+      </div>
+    </div>
+    <div id="thmGrid" class="thm-grid"></div>
+  </div>
+</div>
 
 </body>
 </html>
