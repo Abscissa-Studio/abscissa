@@ -2138,7 +2138,42 @@
     border-top: 1px dashed rgba(115, 122, 132, .35);
     border-bottom: 1px dashed rgba(115, 122, 132, .35);
   }
-  .wlc-bcard-art svg { max-height: 76px; width: auto; }
+  .wlc-bcard-art svg { width: 100%; height: 100%; max-height: 112px; display: block; }
+:root { --svg-stroke: #1e1b18; --svg-shadow: #1e1b18; --svg-surface: #FFFFFF; }
+.dark { --svg-stroke: #F3F5F2; --svg-shadow: #050507; --svg-surface: #22252D; }
+.wlc-3d-wrap {
+  position: relative;
+  width: 100%;
+  height: 92px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid var(--nb-border);
+  background: radial-gradient(circle at 75% 25%, color-mix(in srgb, var(--nb-blue) 18%, transparent), transparent 65%),
+              radial-gradient(circle at 20% 80%, color-mix(in srgb, var(--nb-lime) 16%, transparent), transparent 60%),
+              var(--nb-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .22s ease, box-shadow .22s ease;
+}
+.wlc-3d-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  animation: wlcFloat 6s ease-in-out infinite;
+  transition: transform .25s ease;
+}
+.wlc-bcard:hover .wlc-3d-img { transform: translateY(-3px) scale(1.04); }
+@keyframes wlcFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wlc-3d-img { animation: none !important; transition: none !important; }
+  .wlc-bcard:hover .wlc-3d-img { transform: none !important; }
+}
   .wlc-bcard-body { display: flex; flex-direction: column; flex: 1; justify-content: space-between; gap: 8px; }
   .wlc-bcard-desc {
     font-size: 11.5px; line-height: 1.4; color: var(--nb-muted); margin: 0;
@@ -2833,19 +2868,31 @@
               <div class="wlc-bcard" tabindex="0" role="button" onclick="welcomeStartBlank()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();welcomeStartBlank();}">
                 <div class="wlc-bcard-head"><span class="num">01</span><span id="wlcScratchTitle">WORKBOOK &amp; STATISTICS</span></div>
                 <div class="wlc-bcard-art">
-                  <svg width="168" height="88" viewBox="0 0 168 88" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <rect x="6" y="12" width="58" height="62"/>
-                    <line x1="6" y1="26" x2="64" y2="26"/>
-                    <line x1="6" y1="42" x2="64" y2="42" opacity=".45"/>
-                    <line x1="6" y1="58" x2="64" y2="58" opacity=".45"/>
-                    <line x1="26" y1="12" x2="26" y2="74" opacity=".45"/>
-                    <line x1="46" y1="12" x2="46" y2="74" opacity=".45"/>
-                    <path d="M70 43h14m-4-4 4 4-4 4"/>
-                    <path d="M92 14v60h68"/>
-                    <rect x="100" y="50" width="12" height="24" fill="currentColor" fill-opacity=".18"/>
-                    <rect x="120" y="36" width="12" height="38" fill="#245BEB" fill-opacity=".85" stroke="currentColor"/>
-                    <rect x="140" y="24" width="12" height="50" fill="#D9F36A" stroke="currentColor"/>
-                    <path d="M106 44v6m-3-6h6M126 30v6m-3-6h6M146 18v6m-3-6h6" stroke-width="1.2"/>
+                  <svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" width="100%" height="100%" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <!-- Spreadsheet Window -->
+                    <rect x="20" y="20" width="112" height="86" rx="4" fill="var(--svg-shadow)" transform="translate(4,4)"/>
+                    <rect x="20" y="20" width="112" height="86" rx="4" fill="var(--svg-surface)" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+                    <rect x="20" y="20" width="112" height="20" rx="3" fill="#FCD34D" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+                    <line x1="20" y1="62" x2="132" y2="62" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+                    <line x1="20" y1="84" x2="132" y2="84" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+                    <line x1="57" y1="40" x2="57" y2="106" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+                    <line x1="95" y1="40" x2="95" y2="106" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+                    <!-- Mini Bar Chart -->
+                    <rect x="114" y="46" width="96" height="68" rx="4" fill="var(--svg-shadow)" transform="translate(4,4)"/>
+                    <rect x="114" y="46" width="96" height="68" rx="4" fill="var(--svg-surface)" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+                    <rect x="124" y="84" width="14" height="22" fill="#7CC4FA" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <rect x="144" y="72" width="14" height="34" fill="#7FD1AE" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <rect x="164" y="64" width="14" height="42" fill="#E879A6" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <rect x="184" y="56" width="14" height="50" fill="#FCD34D" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <polyline points="131,80 151,68 171,60 191,52" stroke="var(--svg-stroke)" stroke-width="2.5" fill="none"/>
+                    <circle cx="131" cy="80" r="3.5" fill="#FFFFFF" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <circle cx="151" cy="68" r="3.5" fill="#FFFFFF" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <circle cx="171" cy="60" r="3.5" fill="#FFFFFF" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <circle cx="191" cy="52" r="3.5" fill="#FFFFFF" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <!-- R² Badge -->
+                    <rect x="188" y="14" width="32" height="26" rx="4" fill="var(--svg-shadow)" transform="translate(4,4)"/>
+                    <rect x="188" y="14" width="32" height="26" rx="4" fill="#C4B5FD" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+                    <text x="204" y="32" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="800" font-size="13" fill="#1e1b18">R²</text>
                   </svg>
                 </div>
                 <div class="wlc-bcard-body">
@@ -2858,17 +2905,31 @@
               <div class="wlc-bcard" tabindex="0" role="button" onclick="welcomeOpenStudio('schema')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();welcomeOpenStudio('schema');}">
                 <div class="wlc-bcard-head"><span class="num">02</span><span id="wlcStuTitle">ABSCISSA STUDIO</span></div>
                 <div class="wlc-bcard-art">
-                  <svg width="168" height="88" viewBox="0 0 168 88" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <polygon points="20,32 36,22 52,32 52,52 36,62 20,52"/>
-                    <polygon points="52,32 68,22 84,32 84,52 68,62 52,52"/>
-                    <line x1="68" y1="22" x2="68" y2="10"/>
-                    <line x1="84" y1="32" x2="96" y2="26"/>
-                    <circle cx="68" cy="10" r="3" fill="#245BEB" stroke="currentColor"/>
-                    <path d="M102 52 C112 38, 122 66, 132 52 C142 38, 152 66, 162 52"/>
-                    <path d="M102 60 C112 74, 122 46, 132 60 C142 74, 152 46, 162 60" stroke="#245BEB"/>
-                    <line x1="112" y1="48" x2="112" y2="64" stroke-width="1.2" opacity=".6"/>
-                    <line x1="132" y1="52" x2="132" y2="60" stroke-width="1.2" opacity=".6"/>
-                    <line x1="152" y1="48" x2="152" y2="64" stroke-width="1.2" opacity=".6"/>
+                  <svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" width="100%" height="100%" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <!-- Vector Artboard -->
+                    <rect x="24" y="16" width="192" height="96" rx="4" fill="var(--svg-shadow)" transform="translate(4,4)"/>
+                    <rect x="24" y="16" width="192" height="96" rx="4" fill="var(--svg-surface)" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+                    <!-- Corner Anchor Squares -->
+                    <rect x="20" y="12" width="8" height="8" fill="#FCD34D" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <rect x="212" y="12" width="8" height="8" fill="#FCD34D" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <rect x="20" y="108" width="8" height="8" fill="#FCD34D" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <rect x="212" y="108" width="8" height="8" fill="#FCD34D" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <!-- DNA Double Helix (Left) -->
+                    <path d="M48 34 C66 44, 66 56, 48 66 C30 76, 30 88, 48 98" stroke="#7CC4FA" stroke-width="4"/>
+                    <path d="M74 34 C56 44, 56 56, 74 66 C92 76, 92 88, 74 98" stroke="#C4B5FD" stroke-width="4"/>
+                    <line x1="50" y1="44" x2="72" y2="44" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+                    <line x1="50" y1="66" x2="72" y2="66" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+                    <line x1="50" y1="88" x2="72" y2="88" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+                    <!-- Benzene Ring (Right) -->
+                    <polygon points="154,32 180,47 180,77 154,92 128,77 128,47" fill="#7FD1AE" fill-opacity=".35" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+                    <circle cx="154" cy="62" r="12" stroke="var(--svg-stroke)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                    <circle cx="154" cy="32" r="4" fill="#E879A6" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <circle cx="180" cy="47" r="4" fill="#7CC4FA" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <circle cx="180" cy="77" r="4" fill="#FCD34D" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <circle cx="154" cy="92" r="4" fill="#C4B5FD" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <!-- Vector Pen Nib -->
+                    <path d="M188 94 L206 76 L216 86 L198 104 L184 108 Z" fill="#E879A6" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+                    <circle cx="198" cy="92" r="2.5" fill="#FFFFFF" stroke="var(--svg-stroke)" stroke-width="1.5"/>
                   </svg>
                 </div>
                 <div class="wlc-bcard-body">
@@ -2881,14 +2942,28 @@
               <div class="wlc-bcard" tabindex="0" role="button" onclick="welcomeOpenImageLab()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();welcomeOpenImageLab();}">
                 <div class="wlc-bcard-head"><span class="num">03</span><span id="wlcIlabTitle">IMAGE ANALYSIS</span></div>
                 <div class="wlc-bcard-art">
-                  <svg width="168" height="88" viewBox="0 0 168 88" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <line x1="6" y1="68" x2="78" y2="68"/>
-                    <path d="M18 68 Q40 20 62 68 Z" fill="#D9F36A" fill-opacity=".45"/>
-                    <line x1="18" y1="68" x2="36" y2="24" stroke="#245BEB" stroke-width="1.8"/>
-                    <path d="M28 68 A10 10 0 0 0 22 59" stroke="#245BEB" stroke-width="1.3"/>
-                    <text x="31" y="62" fill="currentColor" stroke="none" font-size="11" font-family="IBM Plex Mono,monospace" font-weight="700">θ</text>
-                    <path d="M90 14v54h70"/>
-                    <path d="M92 68 L104 67 L113 22 L122 54 L136 54 L145 20 L154 67 L160 68" fill="#245BEB" fill-opacity=".2"/>
+                  <svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" width="100%" height="100%" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <!-- Microscope Silhouette (Left) -->
+                    <rect x="28" y="98" width="64" height="12" rx="3" fill="var(--svg-shadow)" transform="translate(4,4)"/>
+                    <rect x="28" y="98" width="64" height="12" rx="3" fill="#7CC4FA" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+                    <path d="M44 98 L44 54 C44 40, 56 32, 70 32" stroke="var(--svg-stroke)" stroke-width="6"/>
+                    <rect x="64" y="24" width="16" height="36" rx="2" transform="rotate(20 72 42)" fill="#C4B5FD" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+                    <rect x="46" y="76" width="38" height="6" rx="2" fill="#FCD34D" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <!-- Western Blot Gel Card (Right) -->
+                    <rect x="116" y="20" width="96" height="90" rx="4" fill="var(--svg-shadow)" transform="translate(4,4)"/>
+                    <rect x="116" y="20" width="96" height="90" rx="4" fill="var(--svg-surface)" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+                    <rect x="128" y="34" width="22" height="10" rx="2" fill="var(--svg-stroke)"/>
+                    <rect x="158" y="34" width="16" height="10" rx="2" fill="var(--svg-stroke)" opacity=".65"/>
+                    <rect x="182" y="34" width="18" height="10" rx="2" fill="var(--svg-stroke)" opacity=".4"/>
+                    <rect x="128" y="56" width="18" height="10" rx="2" fill="var(--svg-stroke)" opacity=".5"/>
+                    <rect x="158" y="56" width="24" height="10" rx="2" fill="var(--svg-stroke)"/>
+                    <rect x="186" y="56" width="14" height="10" rx="2" fill="var(--svg-stroke)" opacity=".75"/>
+                    <rect x="128" y="78" width="26" height="10" rx="2" fill="var(--svg-stroke)" opacity=".8"/>
+                    <rect x="162" y="78" width="16" height="10" rx="2" fill="var(--svg-stroke)" opacity=".45"/>
+                    <!-- Dashed Measurement Line + Magnifier -->
+                    <line x1="122" y1="61" x2="206" y2="61" stroke="#FCD34D" stroke-width="2.5" stroke-dasharray="5 4"/>
+                    <circle cx="196" cy="92" r="14" fill="#7FD1AE" fill-opacity=".45" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+                    <line x1="206" y1="102" x2="218" y2="114" stroke="var(--svg-stroke)" stroke-width="3.5"/>
                   </svg>
                 </div>
                 <div class="wlc-bcard-body">
@@ -2901,14 +2976,29 @@
               <div class="wlc-bcard" tabindex="0" role="button" onclick="welcomeOpenDrugRelease()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();welcomeOpenDrugRelease();}">
                 <div class="wlc-bcard-head"><span class="num">04</span><span id="wlcDrugTitle">DRUG RELEASE KINETICS</span></div>
                 <div class="wlc-bcard-art">
-                  <svg width="168" height="88" viewBox="0 0 168 88" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <path d="M20 12v62h138"/>
-                    <path d="M20 74 C38 42, 68 26, 152 18" stroke="#245BEB" stroke-width="1.8"/>
-                    <path d="M20 74 C44 54, 80 38, 152 30" stroke-dasharray="4 3" opacity=".7"/>
-                    <circle cx="48" cy="46" r="3" fill="#D9F36A" stroke="currentColor"/>
-                    <circle cx="84" cy="30" r="3" fill="#D9F36A" stroke="currentColor"/>
-                    <circle cx="122" cy="22" r="3" fill="#D9F36A" stroke="currentColor"/>
-                    <circle cx="150" cy="18" r="3" fill="#245BEB" stroke="currentColor"/>
+                  <svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" width="100%" height="100%" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <!-- Capsule Pill (Left, Tilted) -->
+                    <g transform="translate(52,64) rotate(-30)">
+                      <rect x="-26" y="-14" width="52" height="28" rx="14" fill="var(--svg-shadow)" transform="translate(3,3)"/>
+                      <rect x="-26" y="-14" width="52" height="28" rx="14" fill="#FFFFFF" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+                      <path d="M0 -14 H12 A14 14 0 0 1 12 14 H0 Z" fill="#E879A6" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+                    </g>
+                    <!-- Releasing Nanoparticles -->
+                    <circle cx="86" cy="48" r="4" fill="#E879A6" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+                    <circle cx="98" cy="64" r="3.5" fill="#FCD34D" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+                    <circle cx="88" cy="80" r="3" fill="#7CC4FA" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+                    <circle cx="108" cy="52" r="3" fill="#7FD1AE" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+                    <circle cx="110" cy="76" r="4" fill="#C4B5FD" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+                    <!-- Kinetic Axis Box (Right) -->
+                    <rect x="122" y="20" width="96" height="88" rx="4" fill="var(--svg-shadow)" transform="translate(4,4)"/>
+                    <rect x="122" y="20" width="96" height="88" rx="4" fill="var(--svg-surface)" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+                    <polyline points="134,32 134,96 206,96" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <path d="M134 96 C144 58, 164 42, 204 38" stroke="#7FD1AE" stroke-width="3.5" fill="none"/>
+                    <circle cx="142" cy="72" r="3.5" fill="#FFFFFF" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <circle cx="155" cy="54" r="3.5" fill="#FFFFFF" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <circle cx="170" cy="45" r="3.5" fill="#FFFFFF" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <circle cx="187" cy="40" r="3.5" fill="#FFFFFF" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <circle cx="204" cy="38" r="3.5" fill="#FFFFFF" stroke="var(--svg-stroke)" stroke-width="2"/>
                   </svg>
                 </div>
                 <div class="wlc-bcard-body">
@@ -2921,20 +3011,32 @@
               <div class="wlc-bcard" tabindex="0" role="button" onclick="showWelcomeGallery()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showWelcomeGallery();}">
                 <div class="wlc-bcard-head"><span class="num">05</span><span id="wlcTplTitle">TEMPLATES</span></div>
                 <div class="wlc-bcard-art">
-                  <svg width="168" height="88" viewBox="0 0 168 88" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <rect x="12" y="16" width="44" height="58"/>
-                    <rect x="18" y="28" width="32" height="34" fill="currentColor" fill-opacity=".08"/>
-                    <line x1="18" y1="40" x2="50" y2="40" stroke-width="1"/>
-                    <line x1="34" y1="28" x2="34" y2="62" stroke-width="1"/>
-                    <rect x="64" y="12" width="44" height="58" fill="var(--nb-surface)"/>
-                    <rect x="70" y="20" width="14" height="12" fill="#D9F36A"/>
-                    <line x1="88" y1="24" x2="102" y2="24"/>
-                    <line x1="70" y1="40" x2="102" y2="40" opacity=".6"/>
-                    <line x1="70" y1="50" x2="96" y2="50" opacity=".6"/>
-                    <rect x="116" y="20" width="40" height="54"/>
-                    <line x1="122" y1="32" x2="150" y2="32" stroke="#245BEB"/>
-                    <line x1="122" y1="44" x2="146" y2="44" opacity=".6"/>
-                    <line x1="122" y1="56" x2="148" y2="56" opacity=".6"/>
+                  <svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet" width="100%" height="100%" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <!-- Left/Back Yellow Card -->
+                    <g transform="rotate(-7 64 70)">
+                      <rect x="26" y="24" width="76" height="86" rx="4" fill="var(--svg-shadow)" transform="translate(3,3)"/>
+                      <rect x="26" y="24" width="76" height="86" rx="4" fill="#FCD34D" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+                      <line x1="36" y1="44" x2="92" y2="44" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+                      <line x1="36" y1="58" x2="92" y2="58" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+                      <line x1="64" y1="36" x2="64" y2="96" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+                    </g>
+                    <!-- Right/Back Mint Card -->
+                    <g transform="rotate(7 176 70)">
+                      <rect x="138" y="24" width="76" height="86" rx="4" fill="var(--svg-shadow)" transform="translate(3,3)"/>
+                      <rect x="138" y="24" width="76" height="86" rx="4" fill="#7FD1AE" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+                      <polyline points="150,84 164,66 178,72 198,46" stroke="var(--svg-stroke)" stroke-width="2.5" fill="none"/>
+                    </g>
+                    <!-- Front Publication Report Card -->
+                    <rect x="76" y="16" width="88" height="96" rx="4" fill="var(--svg-shadow)" transform="translate(4,4)"/>
+                    <rect x="76" y="16" width="88" height="96" rx="4" fill="var(--svg-surface)" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+                    <rect x="76" y="16" width="88" height="20" rx="3" fill="#7CC4FA" stroke="var(--svg-stroke)" stroke-width="2.5"/>
+                    <rect x="86" y="46" width="24" height="22" fill="#E879A6" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+                    <line x1="98" y1="46" x2="98" y2="68" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+                    <line x1="86" y1="57" x2="110" y2="57" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+                    <line x1="118" y1="50" x2="152" y2="50" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <line x1="118" y1="62" x2="148" y2="62" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <line x1="86" y1="82" x2="152" y2="82" stroke="var(--svg-stroke)" stroke-width="2"/>
+                    <line x1="86" y1="94" x2="138" y2="94" stroke="var(--svg-stroke)" stroke-width="2"/>
                   </svg>
                 </div>
                 <div class="wlc-bcard-body">
@@ -9804,7 +9906,7 @@ html #stu #pS .ab-item.act,html #stu #pS .abitem.act{background:var(--nb-lime)!i
 #pS .tabs button.act{background:transparent!important;color:var(--nb-blue)!important;border-bottom:2px solid var(--nb-blue)!important;font-weight:700!important}
 </style>
 <div id="stu">
- <div class="bar"><span class="wlc-neo-mark" aria-hidden="true" style="width:22px;height:22px;flex-shrink:0"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M3 13V2.5M3 13H13.5"/><path d="M3 10.5L7 6.5L10 8.5L13 3.5" stroke="#245BEB" stroke-width="1.8"/><circle cx="3" cy="13" r="1.4" fill="currentColor" stroke="none"/></svg></span><b style="font-weight:900;letter-spacing:.05em">ABSCISSA</b><span style="opacity:.35;margin:0 2px">/</span><span style="font-family:'IBM Plex Mono','JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;opacity:.85;margin-right:6px">STUDIO</span>
+ <div class="bar"><span class="wlc-neo-mark" aria-hidden="true" style="width:22px;height:22px;flex-shrink:0"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M3 13V2.5M3 13H13.5"/><path d="M3 10.5L7 6.5L10 8.5L13 3.5" stroke="#245BEB" stroke-width="1.8"/><circle cx="3" cy="13" r="1.4" fill="currentColor" stroke="none"/></svg></span><span style="font-weight:900;letter-spacing:.05em">ABSCISSA</span><span style="opacity:.35;margin:0 2px">/</span><span style="font-family:'IBM Plex Mono','JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;opacity:.85;margin-right:6px">STUDIO</span>
   <button id="tbS" onclick="studioMode('schema')">🧬 Şema Stüdyosu</button><button id="tbB" onclick="studioMode('bioart')">🎨 NIH BioArt</button><button id="tbC" onclick="studioMode('chem')">⚗️ Kimyasal Yapı (SMILES)</button>
   <span style="flex:1"></span>
   <button id="stuLangBtn" onclick="toggleLanguage()" title="Dil / Language">EN</button>
@@ -14922,9 +15024,13 @@ document.addEventListener('pointerdown',function(e){
 
 
 <style id="drugRelCSS">
-#drugRelLab{background:var(--nb-bg)!important;color:var(--nb-text)!important}
+#drugRelLab,#drugRelLab .dr-main,#drugRelLab .dr-col{background:var(--nb-bg)!important;color:var(--nb-text)!important}
 #drugRelLab .dr-hdr{background:var(--nb-surface)!important;border-bottom:2px solid var(--nb-border)!important;color:var(--nb-text)!important}
 #drugRelLab .dr-card,#drugRelLab .dr-kpi{background:var(--nb-surface)!important;border:2px solid var(--nb-border)!important;border-radius:6px!important;box-shadow:3px 3px 0 var(--nb-shadow)!important;color:var(--nb-text)!important}
+#drugRelLab .dr-card h4,#drugRelLab .dr-sec-title{color:var(--nb-blue)!important;border-bottom:1.5px dashed var(--nb-border)!important;padding-bottom:4px!important}
+#drugRelLab .dr-kpi .v{color:var(--nb-blue)!important}
+#drugRelLab .dr-kin-row.best{background:var(--nb-lime)!important;color:#17191F!important}
+#drugRelLab input,#drugRelLab select{background:var(--nb-surface)!important;color:var(--nb-text)!important}
 #drugRelLab .dr-btn,#drugRelLab input,#drugRelLab select{border:1.5px solid var(--nb-border)!important;border-radius:5px!important;color:var(--nb-text)!important}
 #drugRelLab .dr-btn:not(.pri){background:var(--nb-surface)!important;box-shadow:2px 2px 0 var(--nb-shadow)!important}
 #drugRelLab .dr-btn.pri,#drugRelLab .dr-grp-tab.act{background:var(--nb-blue)!important;color:#fff!important;border-color:var(--nb-border)!important;box-shadow:2px 2px 0 var(--nb-shadow)!important}
