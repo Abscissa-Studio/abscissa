@@ -125,7 +125,12 @@
         <button id="hdrImgLabBtn" onclick="openImageLab(false)" title="Görsel Analiz &amp; Contact Angle"
           class="px-2.5 py-1 rounded-md hover:bg-emerald-50 dark:hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1.5 transition">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
-          <span id="hdrImgLabLbl">Görsel Analiz</span>
+          <span id="hdrImgLabLbl" data-i18n="hdr.imgLab">Image Analysis</span>
+        </button>
+        <button id="hdrDrugRelBtn" onclick="openDrugRelease()" title="İlaç Salınımı / Drug Release Kinetics"
+          class="px-2.5 py-1 rounded-md text-blue-600 dark:text-sky-400 font-semibold flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.5 20.5L3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 0 1-7 7z"/><path d="M8.5 8.5l7 7"/></svg>
+          <span id="hdrDrugRelLbl" data-i18n="hdr.drugRel">Drug Release</span>
         </button>
       </nav>
     </div>
@@ -145,23 +150,23 @@
         <button id="autoSaveBtn" type="button" onclick="toggleAutoSavePopover(event)" title="Otomatik Kayıt Ayarları"
           style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:600;border:1px solid rgba(148,163,184,.35);cursor:pointer;transition:all .15s"
           class="bg-slate-50 dark:bg-sci-surface text-slate-600 dark:text-slate-300 hover:border-blue-500">
-          <span id="autoSavePillText">Oto-Kayıt</span>
+          <span id="autoSavePillText" data-i18n="hdr.autoSave">Auto-Save</span>
         </button>
         <div id="autoSavePopover" class="hidden bg-white dark:bg-sci-panel text-slate-800 dark:text-slate-100"
           style="position:absolute;right:0;top:calc(100% + 6px);width:265px;z-index:60;border-radius:14px;padding:12px;box-shadow:0 16px 40px -10px rgba(15,23,42,.32);border:1px solid rgba(148,163,184,.3)">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-            <span id="asPopTitle" style="font-weight:700;font-size:12px">Otomatik Kayıt</span>
+            <span id="asPopTitle" data-i18n="as.title" style="font-weight:700;font-size:12px">Auto-Save</span>
             <span id="asPopTime" style="font-size:10.5px;opacity:.65;font-family:monospace">—</span>
           </div>
           <label style="display:flex;align-items:center;gap:8px;font-size:11.5px;padding:5px 0;cursor:pointer;user-select:none">
             <input type="checkbox" id="asOptAutoSave" checked onchange="setAutoSaveEnabled(this.checked)" />
-            <span id="asOptAutoSaveLbl">Her değişiklikte otomatik kaydet</span>
+            <span id="asOptAutoSaveLbl" data-i18n="as.optAutoSave">Auto-save on every change</span>
           </label>
           <div style="display:flex;gap:6px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(148,163,184,.25)">
-            <button type="button" onclick="saveAutoSessionNow(true); closeAutoSavePopover();" id="asBtnSaveNow"
-              style="flex:1;padding:6px 8px;border-radius:8px;font-size:11px;font-weight:600;border:0;background:#2563eb;color:#fff;cursor:pointer">Şimdi Kaydet</button>
-            <button type="button" onclick="clearAutoSavedSession(); closeAutoSavePopover();" id="asBtnClear"
-              style="padding:6px 9px;border-radius:8px;font-size:11px;font-weight:600;border:1px solid rgba(148,163,184,.4);background:transparent;color:inherit;cursor:pointer">Temizle</button>
+            <button type="button" onclick="saveAutoSessionNow(true); closeAutoSavePopover();" id="asBtnSaveNow" data-i18n="as.saveNow"
+              style="flex:1;padding:6px 8px;border-radius:8px;font-size:11px;font-weight:600;border:0;background:#2563eb;color:#fff;cursor:pointer">Save Now</button>
+            <button type="button" onclick="clearAutoSavedSession(); closeAutoSavePopover();" id="asBtnClear" data-i18n="as.clear"
+              style="padding:6px 9px;border-radius:8px;font-size:11px;font-weight:600;border:1px solid rgba(148,163,184,.4);background:transparent;color:inherit;cursor:pointer">Clear</button>
           </div>
         </div>
       </div>
@@ -541,6 +546,8 @@
           <button data-i18n="ws.addBracket" onclick="openSignificanceModal()" class="px-2 py-1 rounded bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-amber-700 dark:text-amber-300 font-semibold hover:bg-amber-100 transition">+ *** Bracket</button>
           <button data-i18n="ws.addRow" onclick="addNewRow()" class="px-2 py-1 rounded border border-slate-200 dark:border-sci-border bg-white dark:bg-transparent hover:border-blue-500 text-slate-600 dark:text-slate-300 transition">+ Row</button>
           <button data-i18n="ws.addCol" onclick="addNewColumn()" class="px-2 py-1 rounded border border-slate-200 dark:border-sci-border bg-white dark:bg-transparent hover:border-blue-500 text-slate-600 dark:text-slate-300 transition">+ Col</button>
+          <button id="wsToggleLeftBtn" type="button" data-i18n="ws.explorer" onclick="toggleLeftSidebar()" class="md:hidden px-2 py-1 rounded border border-slate-200 dark:border-sci-border bg-white dark:bg-transparent hover:border-blue-500 text-slate-600 dark:text-slate-300 transition">Explorer</button>
+          <button id="wsToggleRightBtn" type="button" data-i18n="ws.inspector" onclick="toggleRightSidebar()" class="xl:hidden px-2 py-1 rounded border border-slate-200 dark:border-sci-border bg-white dark:bg-transparent hover:border-blue-500 text-slate-600 dark:text-slate-300 transition">Inspector</button>
         </div>
       </div>
 
@@ -1905,6 +1912,13 @@ const I18N = {
     'hdr.newProject': 'New Project',
     'hdr.openOpju': 'Open File',
     'hdr.export': 'Export',
+    'hdr.imgLab': 'Image Analysis',
+    'hdr.drugRel': 'Drug Release',
+    'hdr.autoSave': 'Auto-Save',
+    'as.title': 'Auto-Save',
+    'as.optAutoSave': 'Auto-save on every change',
+    'as.saveNow': 'Save Now',
+    'as.clear': 'Clear',
     'rtab.all': 'All Tools',
     'rtab.file': 'Project & Data',
     'rtab.plot': 'Plot',
@@ -2052,6 +2066,12 @@ const I18N = {
     'exp.title': 'Project Explorer',
     'exp.new': 'New',
     'exp.addBook': '+ Book',
+    'exp.renameBook': 'Rename Book',
+    'exp.deleteBook': 'Delete Book',
+    'exp.renamePrompt': 'Enter Book name:',
+    'exp.deleteConfirm': 'Delete "{name}"?',
+    'exp.deleteLastWarn': 'Project must have at least 1 Book',
+    'exp.deletedToast': 'Deleted {name}',
     'exp.newBookBtn': 'Add New Book',
     'exp.addCol': '+ Col',
     'exp.book1': 'Book1 (Data Sheet)',
@@ -2070,6 +2090,8 @@ const I18N = {
     'ws.addBracket': '+ *** Bracket',
     'ws.addRow': '+ Row',
     'ws.addCol': '+ Col',
+    'ws.explorer': 'Explorer',
+    'ws.inspector': 'Inspector',
     'graph.hint': 'Scroll to Zoom • Drag to Pan • Dbl-Click Auto-Scale',
     'rep.emptyTitle': 'No Analytical Report Generated Yet',
     'rep.emptyDesc': 'Run Linear Fit, Polynomial Fit, Gaussian/Lorentzian Peak Fit, FFT Spectrum, or ANOVA from the Analysis ribbon above to generate a publication report.',
@@ -2161,6 +2183,13 @@ const I18N = {
     'hdr.newProject': 'Yeni Proje',
     'hdr.openOpju': 'Dosya Aç',
     'hdr.export': 'Dışa Aktar',
+    'hdr.imgLab': 'Görsel Analiz',
+    'hdr.drugRel': 'İlaç Salınımı',
+    'hdr.autoSave': 'Oto-Kayıt',
+    'as.title': 'Otomatik Kayıt',
+    'as.optAutoSave': 'Her değişiklikte otomatik kaydet',
+    'as.saveNow': 'Şimdi Kaydet',
+    'as.clear': 'Temizle',
     'rtab.all': 'Tüm Araçlar',
     'rtab.file': 'Proje & Veri',
     'rtab.plot': 'Grafik Çiz',
@@ -2308,6 +2337,12 @@ const I18N = {
     'exp.title': 'Proje Gezgini',
     'exp.new': 'Yeni',
     'exp.addBook': '+ Book',
+    'exp.renameBook': 'Book Yeniden Adlandır',
+    'exp.deleteBook': 'Book Sil',
+    'exp.renamePrompt': 'Book adını girin:',
+    'exp.deleteConfirm': '"{name}" silinsin mi?',
+    'exp.deleteLastWarn': 'Projede en az 1 Book bulunmalıdır',
+    'exp.deletedToast': '{name} silindi',
     'exp.newBookBtn': 'Yeni Book Ekle',
     'exp.addCol': '+ Sütun',
     'exp.book1': 'Book1 (Veri Sayfası)',
@@ -2326,6 +2361,8 @@ const I18N = {
     'ws.addBracket': '+ *** Parantez',
     'ws.addRow': '+ Satır',
     'ws.addCol': '+ Sütun',
+    'ws.explorer': 'Gezgin',
+    'ws.inspector': 'Ayarlar',
     'graph.hint': 'Yakınlaştır: Tekerlek • Kaydır: Sürükle • Oto-Ölçek: Çift Tık',
     'rep.emptyTitle': 'Henüz Analiz Raporu Oluşturulmadı',
     'rep.emptyDesc': 'Yayın raporu oluşturmak için yukarıdaki Analiz şeridinden Doğrusal Fit, Polinom Fit, Gauss/Lorentz Pik Fit, FFT veya ANOVA çalıştırın.',
@@ -2502,7 +2539,6 @@ function applyLanguage() {
   const dict = I18N[state.lang] || I18N.en;
   document.documentElement.lang = state.lang;
   if (typeof syncWelcomeLanguage === 'function') syncWelcomeLanguage();
-  if (typeof syncAutoSaveUI === 'function') syncAutoSaveUI();
   if (typeof refreshWelcomeResumeCard === 'function') refreshWelcomeResumeCard();
   if (typeof renderBooksExplorer === 'function') renderBooksExplorer();
   if (typeof updateActiveBookTabLabels === 'function') updateActiveBookTabLabels();
@@ -2526,6 +2562,7 @@ function applyLanguage() {
       el.textContent = dict[key];
     }
   });
+  if (typeof syncAutoSaveUI === 'function') syncAutoSaveUI();
 
   const formulaInput = document.getElementById('formulaBarInput');
   if (formulaInput) {
@@ -3307,6 +3344,7 @@ function renderWorkbook() {
             onfocus="selectCell(${r}, ${c})"
             onblur="commitCellEdit(${r}, ${c}, this.innerText)"
             onkeydown="handleCellKeyDown(event, ${r}, ${c})"
+            onpaste="handleCellPaste(event, ${r}, ${c})"
             class="sheet-cell ${cellAlign}">${displayVal}</div>
         </td>`;
     }
@@ -3366,6 +3404,77 @@ function handleCellKeyDown(e, r, c) {
     e.preventDefault();
     e.target.blur();
   }
+}
+
+function handleCellPaste(e, startRow, startCol) {
+  const text = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+  if (!text || (!text.includes('\t') && !text.includes('\n') && !text.includes('\r'))) return;
+
+  e.preventDefault();
+  if (e.target) e.target.onblur = null;
+
+  const rawRows = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\n$/, '').split('\n');
+  const hasTab = rawRows.some(l => l.includes('\t'));
+  const hasSemi = !hasTab && rawRows.some(l => l.includes(';'));
+  const hasComma = !hasTab && !hasSemi && rawRows.some(l => l.includes(','));
+  const sep = hasTab ? '\t' : hasSemi ? ';' : hasComma ? ',' : null;
+  const grid = rawRows.map(line => (sep ? line.split(sep) : [line]));
+
+  const maxCols = grid.reduce((m, row) => Math.max(m, row.length), 0);
+  if (!grid.length || !maxCols) return;
+
+  const neededRows = startRow + grid.length;
+  const neededCols = startCol + maxCols;
+  const existingRows = state.columns.reduce((m, col) => Math.max(m, col.data.length), 0);
+  const targetRows = Math.max(existingRows, neededRows);
+
+  while (state.columns.length < neededCols) {
+    const idx = state.columns.length;
+    state.columns.push({
+      letter: getColLetter(idx),
+      designation: idx === 0 ? 'X' : 'Y',
+      longName: `Col ${getColLetter(idx)}`,
+      units: '',
+      comments: '',
+      data: Array.from({ length: targetRows }, () => NaN)
+    });
+  }
+
+  state.columns.forEach(col => {
+    while (col.data.length < targetRows) col.data.push(NaN);
+  });
+
+  for (let dr = 0; dr < grid.length; dr++) {
+    const rowVals = grid[dr];
+    for (let dc = 0; dc < rowVals.length; dc++) {
+      const col = state.columns[startCol + dc];
+      if (!col) continue;
+      const trimmed = rowVals[dc].trim();
+      if (trimmed === '') {
+        col.data[startRow + dr] = NaN;
+      } else {
+        let num = Number(trimmed);
+        if (!Number.isFinite(num) && sep !== ',' && /^-?\d+,\d+$/.test(trimmed)) {
+          num = Number(trimmed.replace(',', '.'));
+        }
+        if (Number.isFinite(num)) {
+          col.data[startRow + dr] = num;
+        } else if (col.designation === 'X') {
+          col.data[startRow + dr] = trimmed;
+        } else {
+          col.data[startRow + dr] = NaN;
+        }
+      }
+    }
+  }
+
+  wbCommit();
+  renderWorkbook();
+  drawGraph();
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+  showToast(state.lang === 'tr'
+    ? `${grid.length} × ${maxCols} hücre yapıştırıldı`
+    : `Pasted ${grid.length} × ${maxCols} cells`);
 }
 
 function handleFormulaBarKey(e) {
@@ -7221,6 +7330,7 @@ function syncWelcomeLanguage() {
   set('wlcIlabBtn', tr ? 'Görsel Analizi Aç →' : 'Open Image Analysis →');
   set('hdrImgLabLbl', tr ? 'Görsel Analiz' : 'Image Analysis');
   if (typeof syncImageLabLang === 'function') syncImageLabLang();
+  if (typeof syncDrugReleaseLang === 'function') syncDrugReleaseLang();
   set('wlcTplTitle', tr ? 'Hazır Şablonla Başla' : 'Start with a Template');
   set('wlcTplDesc', tr
     ? 'Biyoloji, Nanomalzeme, Spektroskopi ve Fizik alanları için önceden yapılandırılmış 22 yayına hazır bilimsel grafik şablonu.'
@@ -7729,6 +7839,8 @@ function addNewBook(customName) {
 
   state.books.push(newBook);
   loadBookIntoState(state.books.length - 1, true);
+  const errCb = document.getElementById('propShowErrorBars');
+  if (errCb) errCb.checked = !!freshStyle.showErrorBars;
   setActiveWorkspaceTab('split');
   if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
   showToast(state.lang === 'tr' ? `${bName} oluşturuldu` : `Created ${bName}`);
@@ -7768,7 +7880,7 @@ window.createImageLabBook = function(opts) {
   const newBook = {
     id: 'book_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
     name: bName,
-    source: 'imagelab',
+    source: (opts && opts.source) || 'imagelab',
     columns: cloneColsKeepNaN(opts.columns || []),
     plotType: opts.plotType || 'bar',
     targetYColIndex: opts.targetYColIndex !== undefined ? opts.targetYColIndex : 1,
@@ -7787,6 +7899,8 @@ window.createImageLabBook = function(opts) {
   if (typeof closeWelcomeOverlay === 'function') closeWelcomeOverlay(true);
   state.books.push(newBook);
   loadBookIntoState(state.books.length - 1, true);
+  const errCb = document.getElementById('propShowErrorBars');
+  if (errCb) errCb.checked = !!freshStyle.showErrorBars;
   setActiveWorkspaceTab('split');
   if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
   return newBook;
@@ -7803,8 +7917,9 @@ function switchBook(idx, targetTab) {
 function renameBookPrompt(idx, e) {
   if (e) e.stopPropagation();
   if (!state.books[idx]) return;
+  const dict = I18N[state.lang] || I18N.en;
   const cur = state.books[idx].name;
-  const next = prompt(state.lang === 'tr' ? 'Book adını girin:' : 'Enter Book name:', cur);
+  const next = prompt(dict['exp.renamePrompt'] || 'Enter Book name:', cur);
   if (!next || !next.trim()) return;
   state.books[idx].name = next.trim();
   renderBooksExplorer();
@@ -7812,19 +7927,43 @@ function renameBookPrompt(idx, e) {
   if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
 }
 
+function renameBook(idOrIdx, e) {
+  const idx = typeof idOrIdx === 'number'
+    ? idOrIdx
+    : state.books.findIndex(b => b.id === idOrIdx);
+  if (idx >= 0) renameBookPrompt(idx, e);
+}
+
 function deleteBookAt(idx, e) {
   if (e) e.stopPropagation();
+  if (!state.books[idx]) return;
+  const dict = I18N[state.lang] || I18N.en;
   if (state.books.length <= 1) {
-    showToast(state.lang === 'tr' ? 'Projede en az 1 Book bulunmalıdır' : 'Project must have at least 1 Book');
+    showToast(dict['exp.deleteLastWarn'] || 'Project must have at least 1 Book');
     return;
   }
   const removedName = state.books[idx].name;
+  const confirmMsg = (dict['exp.deleteConfirm'] || 'Delete "{name}"?').replace('{name}', removedName);
+  if (!confirm(confirmMsg)) return;
+  const wasActive = idx === state.activeBookIndex;
   snapshotActiveBook();
   state.books.splice(idx, 1);
-  const nextIdx = Math.min(idx, state.books.length - 1);
-  loadBookIntoState(nextIdx, true);
+  if (wasActive) {
+    loadBookIntoState(0, true);
+  } else {
+    if (idx < state.activeBookIndex) state.activeBookIndex -= 1;
+    renderBooksExplorer();
+    updateActiveBookTabLabels();
+  }
   if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
-  showToast(state.lang === 'tr' ? `${removedName} silindi` : `Deleted ${removedName}`);
+  showToast((dict['exp.deletedToast'] || 'Deleted {name}').replace('{name}', removedName));
+}
+
+function deleteBook(idOrIdx, e) {
+  const idx = typeof idOrIdx === 'number'
+    ? idOrIdx
+    : state.books.findIndex(b => b.id === idOrIdx);
+  if (idx >= 0) deleteBookAt(idx, e);
 }
 
 function updateActiveBookTabLabels() {
@@ -7845,6 +7984,9 @@ function renderBooksExplorer() {
   if (!box) return;
   if (!Array.isArray(state.books) || !state.books.length) return;
   const tr = state.lang === 'tr';
+  const dict = I18N[state.lang] || I18N.en;
+  const renameTip = dict['exp.renameBook'] || 'Rename Book';
+  const deleteTip = dict['exp.deleteBook'] || 'Delete Book';
 
   box.innerHTML = state.books.map((b, idx) => {
     const active = idx === state.activeBookIndex;
@@ -7852,7 +7994,7 @@ function renderBooksExplorer() {
     const colCount = active ? state.columns.length : (b.columns || []).length;
     const ovCount = active ? (state.overlays || []).length : (b.overlays || []).length;
     const delBtn = state.books.length > 1
-      ? `<button type="button" onclick="deleteBookAt(${idx}, event)" title="${tr ? 'Sil' : 'Delete'}" class="px-1 text-slate-400 hover:text-rose-500">×</button>`
+      ? `<button type="button" onclick="deleteBook(${idx}, event)" title="${escapeHtml(deleteTip)}" class="px-1 text-slate-400 hover:text-rose-500">×</button>`
       : '';
     const subItems = active ? `
       <div class="pl-3 mt-0.5 space-y-0.5 border-l border-slate-200 dark:border-sci-border ml-2">
@@ -7876,7 +8018,7 @@ function renderBooksExplorer() {
 
     return `
       <div>
-        <div onclick="switchBook(${idx})" ondblclick="renameBookPrompt(${idx}, event)"
+        <div onclick="switchBook(${idx})" ondblclick="renameBook(${idx}, event)"
           class="flex items-center justify-between gap-1 px-2 py-1.5 rounded-md cursor-pointer transition ${active ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-semibold' : 'hover:bg-slate-200/60 dark:hover:bg-white/5 text-slate-700 dark:text-slate-300'}">
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="text-[10px] opacity-70">${active ? '▾' : '▸'}</span>
@@ -7885,7 +8027,7 @@ function renderBooksExplorer() {
           </div>
           <div class="flex items-center gap-0.5 shrink-0">
             <span class="text-[9px] font-mono opacity-60 mr-0.5">${colCount}c</span>
-            <button type="button" onclick="renameBookPrompt(${idx}, event)" title="${tr ? 'Yeniden Adlandır' : 'Rename'}" class="px-1 text-[10px] text-slate-400 hover:text-blue-600">✎</button>
+            <button type="button" onclick="renameBook(${idx}, event)" title="${escapeHtml(renameTip)}" class="px-1 text-[10px] text-slate-400 hover:text-blue-600">✎</button>
             ${delBtn}
           </div>
         </div>
@@ -13013,6 +13155,19 @@ document.addEventListener('keyup',e=>{if(e.code==='Space'){ilSpaceDown=false;if(
 }
 </style>
 <script>
+function toggleLeftSidebar(){
+  var el=document.getElementById('leftSidebar');
+  if(el)el.classList.toggle('hidden');
+}
+function toggleRightSidebar(){
+  var el=document.getElementById('rightSidebar');
+  if(!el)return;
+  if(window.innerWidth<=820){
+    el.classList.toggle('mob-open');
+  }else{
+    el.classList.toggle('hidden');
+  }
+}
 document.addEventListener('pointerdown',function(e){
   if(window.innerWidth>820)return;
   var ilRp=document.querySelector('#imgLab .il-rp.mob-open');
@@ -13030,6 +13185,752 @@ document.addEventListener('pointerdown',function(e){
 header nav button[onclick="openStudio('schema')"]:hover{background:rgba(37,99,235,.12)!important;box-shadow:0 0 12px -2px rgba(37,99,235,.32)!important}
 .dark header nav button[onclick="openStudio('schema')"]:hover{background:rgba(59,130,246,.18)!important;box-shadow:0 0 14px -2px rgba(59,130,246,.42)!important}
 </style>
+
+
+<style id="drugRelCSS">
+#hdrDrugRelBtn{transition:background .16s ease,color .16s ease,box-shadow .18s ease}
+#hdrDrugRelBtn:hover{background:rgba(2,132,199,.12)!important;color:#0369a1!important;box-shadow:0 0 12px -2px rgba(2,132,199,.32)!important}
+.dark #hdrDrugRelBtn:hover{background:rgba(56,189,248,.18)!important;color:#38bdf8!important;box-shadow:0 0 14px -2px rgba(56,189,248,.42)!important}
+
+#drugRelLab{position:fixed;inset:0;z-index:73;display:none;flex-direction:column;background:#11151e;color:#e2e8f0;font:12px Inter,system-ui,sans-serif;color-scheme:dark}
+#drugRelLab.on{display:flex;animation:stuModalIn .18s cubic-bezier(.16,1,.3,1) both}
+#drugRelLab [hidden]{display:none!important}
+#drugRelLab select,#drugRelLab option{background-color:#161b26!important;color:#e2e8f0!important}
+#drugRelLab .dr-bar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#141821;border-bottom:1px solid #262e3f;flex-shrink:0}
+#drugRelLab .dr-brand{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#f8fafc;white-space:nowrap}
+#drugRelLab .dr-brand .dr-sub{color:#38bdf8;font-weight:600}
+#drugRelLab button,#drugRelLab input,#drugRelLab select,#drugRelLab textarea{font:inherit;background:#202736;border:1px solid #303b52;color:#e2e8f0;border-radius:7px;padding:4px 8px;transition:all .14s}
+#drugRelLab button{cursor:pointer}
+#drugRelLab button:hover{background:#2b3549;border-color:#3b82f6;color:#fff}
+#drugRelLab button.pri{background:linear-gradient(135deg,#2563eb,#0284c7)!important;border-color:transparent!important;color:#fff!important;font-weight:600}
+#drugRelLab button.teal{background:linear-gradient(135deg,#0d9488,#0284c7)!important;border-color:transparent!important;color:#fff!important;font-weight:600}
+#drugRelLab button.act{background:#2563eb!important;border-color:#2563eb!important;color:#fff!important;font-weight:600}
+#drugRelLab input:focus,#drugRelLab select:focus{outline:none;border-color:#38bdf8;box-shadow:0 0 0 2px rgba(56,189,248,.22)}
+#drugRelLab .dr-main{flex:1;display:grid;grid-template-columns:310px minmax(380px,1fr) 400px;min-height:0;overflow:hidden}
+@media(max-width:1180px){#drugRelLab .dr-main{grid-template-columns:280px 1fr 350px}}
+@media(max-width:960px){#drugRelLab .dr-main{grid-template-columns:1fr;overflow-y:auto}}
+#drugRelLab .dr-col{display:flex;flex-direction:column;gap:9px;padding:10px;overflow-y:auto;min-height:0;border-right:1px solid #252e40}
+#drugRelLab .dr-col:last-child{border-right:0}
+#drugRelLab .dr-sec{padding:10px;border-radius:10px;background:#161b26;border:1px solid #252e40;display:flex;flex-direction:column;gap:7px}
+#drugRelLab .dr-sec h4{margin:0;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;display:flex;align-items:center;justify-content:space-between;gap:6px}
+#drugRelLab .dr-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#drugRelLab .dr-row label{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;color:#cbd5e1}
+#drugRelLab .dr-row label.ck{justify-content:flex-start;cursor:pointer}
+#drugRelLab .dr-row input[type=number],#drugRelLab .dr-row input[type=text]{width:82px;padding:4px 6px;font-family:'JetBrains Mono',monospace;font-size:11.5px}
+#drugRelLab .dr-tabs{display:flex;gap:4px;background:#11151e;padding:3px;border-radius:8px;border:1px solid #252e40}
+#drugRelLab .dr-tabs button{flex:1;padding:4px 6px;font-size:11px;border:0;background:transparent;color:#94a3b8}
+#drugRelLab .dr-tblwrap{overflow:auto;border:1px solid #252e40;border-radius:9px;background:#11151e;flex:1;min-height:180px}
+#drugRelLab table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:11px}
+#drugRelLab th,#drugRelLab td{padding:5px 6px;border-bottom:1px solid #1e2636;text-align:left;white-space:nowrap}
+#drugRelLab th{position:sticky;top:0;background:#161b26;color:#94a3b8;font-size:10px;font-weight:700;z-index:2}
+#drugRelLab td input{width:100%;min-width:54px;padding:3px 5px;font-family:'JetBrains Mono',monospace;font-size:11px;background:#161b26;border:1px solid #2b3549}
+#drugRelLab .dr-ro{color:#38bdf8;font-weight:600}
+#drugRelLab .dr-pct{color:#34d399;font-weight:700}
+#drugRelLab .dr-kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#drugRelLab .dr-kpi{padding:8px 10px;border-radius:9px;background:#11151e;border:1px solid #252e40}
+#drugRelLab .dr-kpi span{display:block;font-size:10px;color:#94a3b8;margin-bottom:2px}
+#drugRelLab .dr-kpi b{font-family:'JetBrains Mono',monospace;font-size:14px;color:#f8fafc}
+#drugRelLab .dr-best{background:rgba(16,185,129,.14)!important}
+#drugRelLab .dr-badge{display:inline-block;font-size:9.5px;padding:1px 6px;border-radius:999px;font-weight:700;background:rgba(16,185,129,.2);color:#34d399}
+#drugRelLab .dr-warn{padding:6px 9px;border-radius:8px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);color:#fbbf24;font-size:11px}
+#drugRelLab #drChart{width:100%;height:230px;display:block;border-radius:9px;background:#0f141e;border:1px solid #252e40}
+#drugRelLab .dr-grp-bar{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#drugRelLab .dr-grp-pill{padding:4px 9px;border-radius:999px;font-size:11px;font-weight:600}
+/* Light theme */
+#drugRelLab.dr-light{color-scheme:light;background:#eef2f7;color:#0f172a}
+#drugRelLab.dr-light select,#drugRelLab.dr-light option{background-color:#fff!important;color:#0f172a!important}
+#drugRelLab.dr-light .dr-bar{background:#fff;border-bottom-color:#cbd5e1}
+#drugRelLab.dr-light .dr-brand{color:#0f172a}
+#drugRelLab.dr-light .dr-brand .dr-sub{color:#0284c7}
+#drugRelLab.dr-light .dr-col{border-color:#cbd5e1}
+#drugRelLab.dr-light .dr-sec{background:#fff;border-color:#cbd5e1}
+#drugRelLab.dr-light .dr-row label{color:#334155}
+#drugRelLab.dr-light button,#drugRelLab.dr-light input,#drugRelLab.dr-light select,#drugRelLab.dr-light textarea{background:#f8fafc;border-color:#cbd5e1;color:#0f172a}
+#drugRelLab.dr-light button:hover{background:#e2e8f0;color:#0f172a}
+#drugRelLab.dr-light .dr-tabs,#drugRelLab.dr-light .dr-tblwrap,#drugRelLab.dr-light .dr-kpi{background:#f8fafc;border-color:#cbd5e1}
+#drugRelLab.dr-light th{background:#f1f5f9;color:#475569}
+#drugRelLab.dr-light th,#drugRelLab.dr-light td{border-color:#e2e8f0}
+#drugRelLab.dr-light td input{background:#fff;border-color:#cbd5e1}
+#drugRelLab.dr-light .dr-ro{color:#0369a1}
+#drugRelLab.dr-light .dr-pct{color:#047857}
+#drugRelLab.dr-light .dr-kpi b{color:#0f172a}
+#drugRelLab.dr-light #drChart{background:#fff;border-color:#cbd5e1}
+#drugRelLab.dr-light .dr-warn{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+</style>
+
+<div id="drugRelLab">
+  <div class="dr-bar">
+    <div class="dr-brand">
+      <svg width="16" height="16" fill="none" stroke="#38bdf8" stroke-width="2" viewBox="0 0 24 24"><path d="M10.5 20.5L3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 0 1-7 7z"/><path d="M8.5 8.5l7 7"/></svg>
+      <span>Abscissa</span><span style="opacity:.4">|</span><span id="drTitleTxt" class="dr-sub">İlaç Salınımı</span>
+    </div>
+    <button type="button" class="teal" id="drSampleBtn" onclick="drLoadSample()">🧪 Örnek Veri (pH 7.4 / 5.5)</button>
+    <span style="flex:1"></span>
+    <button type="button" id="drLangBtn" onclick="toggleLanguage()">EN</button>
+    <button type="button" onclick="toggleTheme();syncDrugReleaseTheme()" title="Tema">◐</button>
+    <button type="button" id="drCloseBtn" onclick="closeDrugRelease()">✕ Kapat</button>
+  </div>
+
+  <div class="dr-main">
+    <!-- A. Kalibrasyon, Blank & Deney Parametreleri -->
+    <div class="dr-col">
+      <div class="dr-sec">
+        <h4 id="drSecBlank">1. Blank (Kör) Absorbans</h4>
+        <div class="dr-row">
+          <label><span id="drLblBlank">Blank Absorbans (A₀):</span><input type="number" id="drBlankVal" value="0.000" step="0.001" oninput="drOnParamChange()"></label>
+        </div>
+        <div class="dr-row">
+          <label class="ck"><input type="checkbox" id="drBlankOn" checked onchange="drOnParamChange()"><span id="drLblBlankOn">Blank değerini tüm ölçümlerden çıkar</span></label>
+        </div>
+      </div>
+
+      <div class="dr-sec">
+        <h4 id="drSecCal">2. Kalibrasyon Doğrusu (y = m·x + b)</h4>
+        <div class="dr-tabs">
+          <button type="button" id="drCalTabDirect" class="act" onclick="drSetCalMode('direct')">Doğrudan Katsayı</button>
+          <button type="button" id="drCalTabStd" onclick="drSetCalMode('std')">Standart Eğri</button>
+        </div>
+        <div id="drCalDirectPane" style="display:flex;flex-direction:column;gap:6px">
+          <div class="dr-row"><label><span id="drLblSlope">Eğim (m):</span><input type="number" id="drSlope" value="0.0450" step="0.0001" oninput="drOnParamChange()"></label></div>
+          <div class="dr-row"><label><span id="drLblInter">Kesişim (b):</span><input type="number" id="drIntercept" value="0.0020" step="0.0001" oninput="drOnParamChange()"></label></div>
+          <div class="dr-row"><label><span>R²:</span><input type="number" id="drCalR2" value="0.9994" step="0.0001" oninput="drOnParamChange()"></label></div>
+          <div class="dr-row"><label><span id="drLblDefDF">Varsayılan Seyreltme (DF):</span><input type="number" id="drDefDF" value="1" step="0.5" min="0.01" oninput="drOnParamChange()"></label></div>
+        </div>
+        <div id="drCalStdPane" hidden style="display:flex;flex-direction:column;gap:6px">
+          <div style="max-height:150px;overflow:auto;border:1px solid #252e40;border-radius:7px">
+            <table><thead><tr><th id="drThStdC">Kons. (µg/mL)</th><th id="drThStdA">Abs. (AU)</th><th></th></tr></thead><tbody id="drStdBody"></tbody></table>
+          </div>
+          <button type="button" id="drAddStdBtn" onclick="drAddStdRow()" style="font-size:11px">+ Standart Ekle</button>
+          <div id="drStdEq" style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#38bdf8"></div>
+        </div>
+      </div>
+
+      <div class="dr-sec">
+        <h4 id="drSecEnv">3. Salınım Ortamı Parametreleri</h4>
+        <div class="dr-row">
+          <label><span id="drLblM0">Başlangıç İlaç (M₀):</span>
+            <span style="display:inline-flex;gap:4px">
+              <input type="number" id="drM0" value="2.0" step="any" min="0.0001" style="width:66px" oninput="drOnParamChange()">
+              <select id="drM0Unit" style="width:54px" onchange="drOnParamChange()"><option value="mg">mg</option><option value="ug">µg</option></select>
+            </span>
+          </label>
+        </div>
+        <div class="dr-row"><label><span id="drLblVt">Ortam Hacmi (Vₜ, mL):</span><input type="number" id="drVt" value="50" step="any" min="0.1" oninput="drOnParamChange()"></label></div>
+        <div class="dr-row"><label><span id="drLblVs">Örnek Hacmi (Vₛ, mL):</span><input type="number" id="drVs" value="2" step="any" min="0" oninput="drOnParamChange()"></label></div>
+        <div class="dr-row"><label class="ck"><input type="checkbox" id="drFreshBuf" checked onchange="drOnParamChange()"><span id="drLblFresh">Örnek sonrası taze tampon eklendi (Kümülatif)</span></label></div>
+        <div class="dr-row"><label class="ck"><input type="checkbox" id="drClampZero" checked onchange="drOnParamChange()"><span id="drLblClamp">Negatif konsantrasyonları 0'a sabitle</span></label></div>
+        <div id="drNegWarn" class="dr-warn" hidden>⚠ Negatif konsantrasyon tespit edildi (Blank / b değerini kontrol edin).</div>
+      </div>
+    </div>
+
+    <!-- B. Zaman – Absorbans Veri Tablosu -->
+    <div class="dr-col">
+      <div class="dr-sec" style="flex:1;min-height:0">
+        <h4>
+          <span id="drSecTable">Zaman – Absorbans Veri Tablosu</span>
+          <span style="display:inline-flex;gap:4px">
+            <button type="button" id="drAddRowBtn" class="pri" onclick="drAddRow()">+ Saat Ekle</button>
+            <button type="button" id="drPasteBtn" onclick="drPasteModal()">📋 Panodan Yapıştır</button>
+            <button type="button" id="drClearRowsBtn" onclick="drClearActiveRows()">🗑</button>
+          </span>
+        </h4>
+        <div class="dr-grp-bar">
+          <div id="drGroupTabs" style="display:flex;gap:4px;flex-wrap:wrap;flex:1"></div>
+          <button type="button" id="drAddGrpBtn" onclick="drAddGroup()" style="font-size:11px">+ Grup</button>
+          <button type="button" onclick="drRenameGroup()" title="Yeniden Adlandır" style="font-size:11px">✎</button>
+          <button type="button" onclick="drDeleteGroup()" title="Grubu Sil" style="font-size:11px">×</button>
+        </div>
+        <div class="dr-row" style="font-size:11px;opacity:.9">
+          <label><span id="drLblGrpM0">Grup M₀ (boş = genel):</span>
+            <input type="number" id="drGrpM0" placeholder="Genel" step="any" style="width:78px" oninput="drOnGrpM0Change(this.value)">
+          </label>
+          <span id="drRepHint" style="font-size:10.5px;opacity:.7">Replikat için virgül kullanın: 0.24, 0.25, 0.23</span>
+        </div>
+        <div class="dr-tblwrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="drThT">Saat (t)</th>
+                <th id="drThAbs">Absorbans (AU)</th>
+                <th>DF</th>
+                <th id="drThCorr">Düz. A</th>
+                <th>C (µg/mL)</th>
+                <th id="drThQ">Qₙ (µg)</th>
+                <th id="drThRel">Salınım (%)</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="drTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- C. Canlı Grafik, Özet, Kinetik Modeller & Aktarım -->
+    <div class="dr-col">
+      <div class="dr-sec">
+        <h4>
+          <span id="drSecChart">Canlı Salınım Grafiği</span>
+          <select id="drFitOverlay" onchange="drRecalcAndRender()" style="font-size:10.5px;padding:2px 6px">
+            <option value="best">Fit: En İyi Uyum</option>
+            <option value="none">Fit: Yok</option>
+            <option value="zero">Fit: Zero-Order</option>
+            <option value="first">Fit: First-Order</option>
+            <option value="higuchi">Fit: Higuchi</option>
+            <option value="kp">Fit: Korsmeyer-Peppas</option>
+          </select>
+        </h4>
+        <canvas id="drChart" width="760" height="460"></canvas>
+      </div>
+
+      <div class="dr-kpis">
+        <div class="dr-kpi"><span id="drKpiMaxL">Maks. Salınım</span><b id="drKpiMax">—</b></div>
+        <div class="dr-kpi"><span id="drKpiBurstL">Burst (≤1 saat)</span><b id="drKpiBurst">—</b></div>
+        <div class="dr-kpi"><span>t₅₀%</span><b id="drKpiT50">—</b></div>
+        <div class="dr-kpi"><span>t₈₀%</span><b id="drKpiT80">—</b></div>
+      </div>
+
+      <div class="dr-sec">
+        <h4 id="drSecKin">Salınım Kinetiği Modelleri (Aktif Grup)</h4>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th id="drThMod">Model</th><th id="drThParam">Parametre</th><th>R²</th><th id="drThNote">Durum / Mekanizma</th></tr></thead>
+            <tbody id="drKinBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="dr-sec">
+        <button type="button" class="pri" id="drSendWbBtn" onclick="drSendToWorkbook()" style="width:100%;padding:8px;font-size:12px">📊 Ana Grafiğe &amp; Tabloya Aktar</button>
+        <div class="dr-row">
+          <button type="button" id="drCsvBtn" onclick="drExportCSV()" style="flex:1">📄 CSV İndir</button>
+          <button type="button" id="drPngBtn" onclick="drExportPNG()" style="flex:1">💾 PNG Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const DR_KEY='abscissa_drug_release_v1';
+const DR_COLORS=['#38bdf8','#34d399','#f59e0b','#f472b6','#a78bfa','#fb7185'];
+
+let drState={
+ blank:0.005, blankOn:true, calMode:'direct',
+ m:0.045, b:0.002, r2:0.9994, defDF:1,
+ stdRows:[{c:0,a:0.005},{c:5,a:0.230},{c:10,a:0.456},{c:20,a:0.908},{c:40,a:1.805}],
+ m0:2.0, m0Unit:'mg', vt:50, vs:2, freshBuf:true, clampZero:true,
+ activeGroupIdx:0, fitOverlay:'best',
+ groups:[{name:'pH 7.4', m0Override:'', rows:[{t:0,abs:'0.005',df:''},{t:1,abs:'0.220',df:''},{t:4,abs:'0.580',df:''},{t:24,abs:'1.310',df:''}]}]
+};
+
+function tr(){return (typeof state!=='undefined'?state.lang:'tr')==='tr';}
+function toast(m){if(typeof showToast==='function')showToast(m);}
+
+function drSave(){try{localStorage.setItem(DR_KEY,JSON.stringify(drState));}catch(e){}}
+function drLoad(){
+ try{
+  const raw=localStorage.getItem(DR_KEY);if(!raw)return;
+  const p=JSON.parse(raw);if(p&&Array.isArray(p.groups)&&p.groups.length)drState=Object.assign(drState,p);
+ }catch(e){}
+}
+
+function parseAbsReplicates(str){
+ const parts=String(str==null?'':str).replace(/;/g,',').split(',').map(s=>parseFloat(s.trim())).filter(Number.isFinite);
+ if(!parts.length)return{mean:NaN,sd:0,n:0};
+ const mean=parts.reduce((a,b)=>a+b,0)/parts.length;
+ const sd=parts.length>1?Math.sqrt(parts.reduce((s,v)=>s+(v-mean)*(v-mean),0)/(parts.length-1)):0;
+ return{mean,sd,n:parts.length};
+}
+
+function olsLinear(xs,ys){
+ const n=xs.length;if(n<2)return null;
+ let sx=0,sy=0,sxx=0,sxy=0;
+ for(let i=0;i<n;i++){sx+=xs[i];sy+=ys[i];sxx+=xs[i]*xs[i];sxy+=xs[i]*ys[i];}
+ const den=n*sxx-sx*sx;if(Math.abs(den)<1e-12)return null;
+ const slope=(n*sxy-sx*sy)/den, intercept=(sy-slope*sx)/n;
+ const my=sy/n;let ssTot=0,ssRes=0;
+ for(let i=0;i<n;i++){const yh=slope*xs[i]+intercept;ssTot+=(ys[i]-my)*(ys[i]-my);ssRes+=(ys[i]-yh)*(ys[i]-yh);}
+ const r2=ssTot>1e-12?Math.max(0,1-ssRes/ssTot):0;
+ return{slope,intercept,r2,n};
+}
+
+function computeStdCurve(){
+ const xs=[],ys=[],bl=drState.blankOn?(Number(drState.blank)||0):0;
+ (drState.stdRows||[]).forEach(r=>{
+  const c=parseFloat(r.c),a=parseFloat(r.a);
+  if(Number.isFinite(c)&&Number.isFinite(a)){xs.push(c);ys.push(a-bl);}
+ });
+ const fit=olsLinear(xs,ys);
+ const eqEl=$('drStdEq');
+ if(fit&&Math.abs(fit.slope)>1e-9){
+  drState.m=+fit.slope.toFixed(6);drState.b=+fit.intercept.toFixed(6);drState.r2=+fit.r2.toFixed(5);
+  $('drSlope').value=drState.m;$('drIntercept').value=drState.b;$('drCalR2').value=drState.r2;
+  if(eqEl)eqEl.textContent=`A = ${drState.m.toFixed(4)}·C ${drState.b>=0?'+':'−'} ${Math.abs(drState.b).toFixed(4)}  (R² = ${drState.r2.toFixed(4)})`;
+ }else if(eqEl){
+  eqEl.textContent=tr()?'En az 2 geçerli standart nokta girin':'Enter at least 2 valid standard points';
+ }
+}
+
+function calcGroupSeries(grp){
+ const bl=drState.blankOn?(Number(drState.blank)||0):0;
+ const m=Number(drState.m)||1, b=Number(drState.b)||0;
+ const defDF=Number(drState.defDF)||1;
+ const rawM0=(grp.m0Override!==''&&grp.m0Override!=null&&Number.isFinite(Number(grp.m0Override))&&Number(grp.m0Override)>0)?Number(grp.m0Override):(Number(drState.m0)||1);
+ const m0Ug=drState.m0Unit==='mg'?rawM0*1000:rawM0;
+ const vt=Number(drState.vt)||50, vs=Number(drState.vs)||0;
+ let hasNeg=false, cumPrevC=0;
+ // Sort indices by time ascending for cumulative sum while keeping original row index
+ const indexed=grp.rows.map((r,idx)=>({r,idx,t:parseFloat(r.t)}));
+ const sorted=[...indexed].sort((a,b)=>(Number.isFinite(a.t)?a.t:1e9)-(Number.isFinite(b.t)?b.t:1e9));
+ const outMap=new Map();
+ sorted.forEach(item=>{
+  const {r,idx,t}=item;
+  const rep=parseAbsReplicates(r.abs);
+  const df=(r.df!==''&&r.df!=null&&Number.isFinite(Number(r.df)))?Number(r.df):defDF;
+  if(!Number.isFinite(rep.mean)||Math.abs(m)<1e-12){
+   outMap.set(idx,{t,rep,df,corrA:NaN,c:NaN,cSd:0,q:NaN,pct:NaN,pctSd:0});return;
+  }
+  const corrA=rep.mean-bl;
+  let c=((corrA-b)/m)*df;
+  if(c<0){hasNeg=true;if(drState.clampZero)c=0;}
+  const cSd=(rep.sd/Math.abs(m))*df;
+  const q=drState.freshBuf?(c*vt+vs*cumPrevC):(c*vt);
+  cumPrevC+=c;
+  const pct=(q/m0Ug)*100;
+  const pctSd=((cSd*vt)/m0Ug)*100;
+  outMap.set(idx,{t,rep,df,corrA,c,cSd,q,pct,pctSd});
+ });
+ return{rows:grp.rows.map((_,i)=>outMap.get(i)), sorted:sorted.map(it=>outMap.get(it.idx)).filter(x=>Number.isFinite(x.t)&&Number.isFinite(x.pct)), hasNeg, m0Ug};
+}
+
+function interpTimeForPct(pts,target){
+ for(let i=0;i<pts.length;i++){
+  if(pts[i].pct>=target){
+   if(i===0)return pts[i].t;
+   const a=pts[i-1],b=pts[i];
+   if(b.pct===a.pct)return b.t;
+   return a.t+((target-a.pct)/(b.pct-a.pct))*(b.t-a.t);
+  }
+ }
+ return null;
+}
+function interpPctAtTime(pts,tTarget){
+ if(!pts.length)return null;
+ for(let i=0;i<pts.length;i++){
+  if(Math.abs(pts[i].t-tTarget)<1e-6)return pts[i].pct;
+  if(pts[i].t>tTarget){
+   if(i===0)return pts[0].pct;
+   const a=pts[i-1],b=pts[i];
+   return a.pct+((tTarget-a.t)/(b.t-a.t))*(b.pct-a.pct);
+  }
+ }
+ return pts[pts.length-1].pct;
+}
+
+function fitKinetics(pts){
+ // 1. Zero-Order: Q = k0 * t + c
+ const zPts=pts.filter(p=>p.t>=0&&Number.isFinite(p.pct));
+ const zFit=olsLinear(zPts.map(p=>p.t),zPts.map(p=>p.pct));
+ // 2. First-Order: ln(100 - Q) = ln(100) - k1 * t (Q < 100)
+ const fPts=pts.filter(p=>p.t>=0&&p.pct>=0&&p.pct<100);
+ const fFit=olsLinear(fPts.map(p=>p.t),fPts.map(p=>Math.log(100-p.pct)));
+ // 3. Higuchi: Q = kH * sqrt(t) + c
+ const hPts=pts.filter(p=>p.t>=0&&Number.isFinite(p.pct));
+ const hFit=olsLinear(hPts.map(p=>Math.sqrt(p.t)),hPts.map(p=>p.pct));
+ // 4. Korsmeyer-Peppas: ln(Q) = ln(kKP) + n * ln(t) (t > 0, 0 < Q <= 60)
+ const kpPts=pts.filter(p=>p.t>0&&p.pct>0&&p.pct<=60);
+ const kpFit=olsLinear(kpPts.map(p=>Math.log(p.t)),kpPts.map(p=>Math.log(p.pct)));
+
+ const models=[
+  {key:'zero',name:tr()?'Sıfırıncı Derece (Zero-Order)':'Zero-Order',fit:zFit,
+   param:zFit?`k₀ = ${zFit.slope.toFixed(3)} %/h`:'—',r2:zFit?zFit.r2:NaN,
+   pred:t=>zFit?(zFit.slope*t+zFit.intercept):NaN,note:''},
+  {key:'first',name:tr()?'Birinci Derece (First-Order)':'First-Order',fit:fFit,
+   param:fFit?`k₁ = ${(-fFit.slope).toFixed(4)} h⁻¹`:'—',r2:fFit?fFit.r2:NaN,
+   pred:t=>fFit?(100-Math.exp(fFit.intercept+fFit.slope*t)):NaN,note:''},
+  {key:'higuchi',name:'Higuchi',fit:hFit,
+   param:hFit?`k_H = ${hFit.slope.toFixed(3)} %/h½`:'—',r2:hFit?hFit.r2:NaN,
+   pred:t=>hFit?(hFit.slope*Math.sqrt(Math.max(0,t))+hFit.intercept):NaN,note:''},
+  {key:'kp',name:'Korsmeyer-Peppas',fit:kpFit,
+   param:kpFit?`n = ${kpFit.slope.toFixed(3)}, k = ${Math.exp(kpFit.intercept).toFixed(2)}`:'—',r2:kpFit?kpFit.r2:NaN,
+   pred:t=>(kpFit&&t>0)?Math.min(100,Math.exp(kpFit.intercept)*Math.pow(t,kpFit.slope)):0,
+   note:kpFit?(kpFit.slope<=0.45?(tr()?'Fickian difüzyon':'Fickian diffusion'):kpFit.slope<0.89?(tr()?'Anomalous (Non-Fickian)':'Anomalous (Non-Fickian)'):(tr()?'Case-II / Erozyon':'Case-II transport')):(tr()?'0<Q≤60% en az 2 nokta':'Need ≥2 pts (0<Q≤60%)')}
+ ];
+ let bestIdx=-1,bestR2=-1;
+ models.forEach((m,i)=>{if(Number.isFinite(m.r2)&&m.r2>bestR2){bestR2=m.r2;bestIdx=i;}});
+ return{models,bestIdx};
+}
+
+function drawDrChart(allCalc,kin){
+ const cv=$('drChart');if(!cv)return;
+ const g=cv.getContext('2d'),W=cv.width,H=cv.height;
+ const light=$('drugRelLab').classList.contains('dr-light');
+ g.clearRect(0,0,W,H);
+ g.fillStyle=light?'#ffffff':'#0f141e';g.fillRect(0,0,W,H);
+ const pad={l:66,r:24,t:34,b:52},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;
+ const allPts=allCalc.flatMap(s=>s.sorted);
+ const maxT=Math.max(1,...allPts.map(p=>p.t));
+ const maxY=Math.max(100,Math.ceil(Math.max(100,...allPts.map(p=>p.pct+(p.pctSd||0)))/10)*10);
+ const toX=t=>pad.l+(t/maxT)*pw, toY=y=>pad.t+ph-(y/maxY)*ph;
+ const axCol=light?'#0f172a':'#cbd5e1', grCol=light?'rgba(15,23,42,.08)':'rgba(148,163,184,.12)';
+ // Grid & Ticks
+ g.strokeStyle=grCol;g.lineWidth=1;
+ for(let i=0;i<=5;i++){
+  const yv=(maxY/5)*i,sy=toY(yv);
+  g.beginPath();g.moveTo(pad.l,sy);g.lineTo(pad.l+pw,sy);g.stroke();
+  g.fillStyle=axCol;g.font='12px "JetBrains Mono",monospace';g.textAlign='right';g.textBaseline='middle';
+  g.fillText(yv.toFixed(0),pad.l-10,sy);
+ }
+ for(let i=0;i<=5;i++){
+  const tv=(maxT/5)*i,sx=toX(tv);
+  g.fillStyle=axCol;g.font='12px "JetBrains Mono",monospace';g.textAlign='center';g.textBaseline='top';
+  g.fillText(tv>=10?tv.toFixed(0):tv.toFixed(1),sx,pad.t+ph+8);
+ }
+ // Axes
+ g.strokeStyle=axCol;g.lineWidth=1.8;
+ g.beginPath();g.moveTo(pad.l,pad.t);g.lineTo(pad.l,pad.t+ph);g.lineTo(pad.l+pw,pad.t+ph);g.stroke();
+ // Axis Titles
+ g.fillStyle=axCol;g.font='600 13px Inter,sans-serif';g.textAlign='center';
+ g.fillText(tr()?'Zaman (saat)':'Time (h)',pad.l+pw/2,H-14);
+ g.save();g.translate(18,pad.t+ph/2);g.rotate(-Math.PI/2);
+ g.fillText(tr()?'Kümülatif Salınım (%)':'Cumulative Release (%)',0,0);g.restore();
+
+ // Plot each group
+ allCalc.forEach((sc,gi)=>{
+  const pts=sc.sorted;if(!pts.length)return;
+  const col=DR_COLORS[gi%DR_COLORS.length];
+  g.strokeStyle=col;g.lineWidth=gi===drState.activeGroupIdx?2.8:2;
+  g.beginPath();pts.forEach((p,i)=>{const x=toX(p.t),y=toY(p.pct);if(i===0)g.moveTo(x,y);else g.lineTo(x,y);});g.stroke();
+  pts.forEach(p=>{
+   const x=toX(p.t),y=toY(p.pct);
+   if(p.pctSd>0){
+    const yt=toY(p.pct+p.pctSd),yb=toY(Math.max(0,p.pct-p.pctSd));
+    g.strokeStyle=col;g.lineWidth=1.4;g.beginPath();g.moveTo(x,yt);g.lineTo(x,yb);g.moveTo(x-4,yt);g.lineTo(x+4,yt);g.moveTo(x-4,yb);g.lineTo(x+4,yb);g.stroke();
+   }
+   g.fillStyle=col;g.strokeStyle=light?'#fff':'#0f141e';g.lineWidth=1.5;
+   g.beginPath();g.arc(x,y,4.5,0,Math.PI*2);g.fill();g.stroke();
+  });
+ });
+
+ // Optional Kinetic Fit Curve Overlay (dashed) for Active Group
+ const fMode=$('drFitOverlay')?.value||'best';
+ if(fMode!=='none'&&kin){
+  const mObj=fMode==='best'?(kin.bestIdx>=0?kin.models[kin.bestIdx]:null):kin.models.find(m=>m.key===fMode);
+  if(mObj&&mObj.fit){
+   g.save();g.strokeStyle='#f43f5e';g.lineWidth=2.2;g.setLineDash([7,5]);g.beginPath();
+   let started=false;
+   for(let s=0;s<=80;s++){
+    const t=(s/80)*maxT, y=mObj.pred(t);
+    if(!Number.isFinite(y)||y<0||y>maxY*1.05)continue;
+    const px=toX(t),py=toY(y);
+    if(!started){g.moveTo(px,py);started=true;}else g.lineTo(px,py);
+   }
+   g.stroke();g.restore();
+  }
+ }
+
+ // Legend
+ let lx=pad.l+10,ly=14;
+ drState.groups.forEach((gr,gi)=>{
+  const col=DR_COLORS[gi%DR_COLORS.length];
+  g.fillStyle=col;g.fillRect(lx,ly-4,12,4);
+  g.fillStyle=axCol;g.font='600 12px Inter,sans-serif';g.textAlign='left';g.textBaseline='middle';
+  g.fillText(gr.name,lx+16,ly-2);lx+=g.measureText(gr.name).width+34;
+ });
+}
+
+function renderStdTable(){
+ $('drStdBody').innerHTML=drState.stdRows.map((r,i)=>
+  `<tr><td><input type="number" step="any" value="${r.c}" oninput="drUpdateStd(${i},'c',this.value)"></td>`+
+  `<td><input type="number" step="any" value="${r.a}" oninput="drUpdateStd(${i},'a',this.value)"></td>`+
+  `<td><button type="button" onclick="drDelStd(${i})" style="padding:1px 5px;border:0;background:transparent;color:#f87171">×</button></td></tr>`
+ ).join('');
+}
+
+window.drRecalcAndRender=()=>{
+ if(drState.calMode==='std')computeStdCurve();
+ const allCalc=drState.groups.map(calcGroupSeries);
+ const act=allCalc[drState.activeGroupIdx]||allCalc[0];
+ const anyNeg=allCalc.some(s=>s.hasNeg);
+ $('drNegWarn').hidden=!(anyNeg&&!drState.clampZero);
+
+ // Render Group Tabs
+ $('drGroupTabs').innerHTML=drState.groups.map((gr,i)=>
+  `<button type="button" class="dr-grp-pill${i===drState.activeGroupIdx?' act':''}" onclick="drSelectGroup(${i})">${gr.name}</button>`
+ ).join('');
+ const ag=drState.groups[drState.activeGroupIdx];
+ $('drGrpM0').value=ag.m0Override??'';
+
+ // Render Data Table
+ $('drTableBody').innerHTML=ag.rows.map((r,i)=>{
+  const c=act.rows[i];
+  const pctStr=Number.isFinite(c.pct)?(c.pct.toFixed(2)+(c.pctSd>0?` ± ${c.pctSd.toFixed(2)}`:'')):'—';
+  return `<tr>`+
+   `<td><input type="number" step="any" value="${r.t}" oninput="drUpdateCell(${i},'t',this.value)"></td>`+
+   `<td><input type="text" value="${r.abs}" oninput="drUpdateCell(${i},'abs',this.value)" style="min-width:86px"></td>`+
+   `<td><input type="number" step="any" placeholder="${drState.defDF}" value="${r.df}" oninput="drUpdateCell(${i},'df',this.value)" style="min-width:46px"></td>`+
+   `<td class="dr-ro">${Number.isFinite(c.corrA)?c.corrA.toFixed(4):'—'}</td>`+
+   `<td class="dr-ro">${Number.isFinite(c.c)?c.c.toFixed(2):'—'}</td>`+
+   `<td class="dr-ro">${Number.isFinite(c.q)?c.q.toFixed(1):'—'}</td>`+
+   `<td class="dr-pct">${pctStr}</td>`+
+   `<td><button type="button" onclick="drDelRow(${i})" style="padding:1px 5px;border:0;background:transparent;color:#f87171">×</button></td>`+
+  `</tr>`;
+ }).join('');
+
+ // KPIs
+ const pts=act.sorted;
+ const maxRel=pts.length?Math.max(...pts.map(p=>p.pct)):NaN;
+ const t50=interpTimeForPct(pts,50), t80=interpTimeForPct(pts,80), b1=interpPctAtTime(pts,1);
+ $('drKpiMax').textContent=Number.isFinite(maxRel)?maxRel.toFixed(1)+'%':'—';
+ $('drKpiT50').textContent=t50!==null?t50.toFixed(2)+' h':'—';
+ $('drKpiT80').textContent=t80!==null?t80.toFixed(2)+' h':'—';
+ $('drKpiBurst').textContent=b1!==null?b1.toFixed(1)+'%':'—';
+
+ // Kinetics Table
+ const kin=fitKinetics(pts);
+ $('drKinBody').innerHTML=kin.models.map((m,i)=>{
+  const isBest=i===kin.bestIdx;
+  const badge=isBest?`<span class="dr-badge">★ ${tr()?'En İyi Uyum':'Best Fit'}</span> `:'';
+  return `<tr class="${isBest?'dr-best':''}"><td><b>${m.name}</b></td><td>${m.param}</td><td><b>${Number.isFinite(m.r2)?m.r2.toFixed(4):'—'}</b></td><td>${badge}${m.note}</td></tr>`;
+ }).join('');
+
+ drawDrChart(allCalc,kin);
+ drSave();
+};
+
+function syncInputsFromState(){
+ $('drBlankVal').value=drState.blank;
+ $('drBlankOn').checked=!!drState.blankOn;
+ $('drSlope').value=drState.m;
+ $('drIntercept').value=drState.b;
+ $('drCalR2').value=drState.r2;
+ $('drDefDF').value=drState.defDF;
+ $('drM0').value=drState.m0;
+ $('drM0Unit').value=drState.m0Unit;
+ $('drVt').value=drState.vt;
+ $('drVs').value=drState.vs;
+ $('drFreshBuf').checked=!!drState.freshBuf;
+ $('drClampZero').checked=!!drState.clampZero;
+ $('drFitOverlay').value=drState.fitOverlay||'best';
+ drSetCalMode(drState.calMode,true);
+ renderStdTable();
+}
+
+window.drSetCalMode=(mode,skipRecalc)=>{
+ drState.calMode=mode;
+ $('drCalTabDirect').classList.toggle('act',mode==='direct');
+ $('drCalTabStd').classList.toggle('act',mode==='std');
+ $('drCalDirectPane').hidden=mode!=='direct';
+ $('drCalStdPane').hidden=mode!=='std';
+ if(!skipRecalc)drRecalcAndRender();
+};
+window.drOnParamChange=()=>{
+ drState.blank=parseFloat($('drBlankVal').value)||0;
+ drState.blankOn=$('drBlankOn').checked;
+ drState.m=parseFloat($('drSlope').value)||1;
+ drState.b=parseFloat($('drIntercept').value)||0;
+ drState.r2=parseFloat($('drCalR2').value)||0;
+ drState.defDF=parseFloat($('drDefDF').value)||1;
+ drState.m0=parseFloat($('drM0').value)||1;
+ drState.m0Unit=$('drM0Unit').value;
+ drState.vt=parseFloat($('drVt').value)||50;
+ drState.vs=parseFloat($('drVs').value)||0;
+ drState.freshBuf=$('drFreshBuf').checked;
+ drState.clampZero=$('drClampZero').checked;
+ drState.fitOverlay=$('drFitOverlay').value;
+ drRecalcAndRender();
+};
+window.drUpdateStd=(i,k,v)=>{if(drState.stdRows[i]){drState.stdRows[i][k]=v;drRecalcAndRender();}};
+window.drAddStdRow=()=>{drState.stdRows.push({c:'',a:''});renderStdTable();};
+window.drDelStd=i=>{if(drState.stdRows.length>2){drState.stdRows.splice(i,1);renderStdTable();drRecalcAndRender();}};
+window.drSelectGroup=i=>{drState.activeGroupIdx=i;drRecalcAndRender();};
+window.drOnGrpM0Change=v=>{drState.groups[drState.activeGroupIdx].m0Override=v;drRecalcAndRender();};
+window.drAddGroup=()=>{
+ const n=prompt(tr()?'Yeni seri / grup adı (ör. pH 5.5, Serbest İlaç):':'New group name (e.g. pH 5.5):',`Grup ${drState.groups.length+1}`);
+ if(!n||!n.trim())return;
+ const baseT=drState.groups[drState.activeGroupIdx].rows.map(r=>({t:r.t,abs:'',df:''}));
+ drState.groups.push({name:n.trim(),m0Override:'',rows:baseT.length?baseT:[{t:0,abs:'',df:''}]});
+ drState.activeGroupIdx=drState.groups.length-1;drRecalcAndRender();
+};
+window.drRenameGroup=()=>{
+ const ag=drState.groups[drState.activeGroupIdx];
+ const n=prompt(tr()?'Grup adını düzenle:':'Rename group:',ag.name);
+ if(n&&n.trim()){ag.name=n.trim();drRecalcAndRender();}
+};
+window.drDeleteGroup=()=>{
+ if(drState.groups.length<=1){toast(tr()?'En az 1 grup bulunmalıdır':'At least 1 group required');return;}
+ drState.groups.splice(drState.activeGroupIdx,1);
+ drState.activeGroupIdx=Math.max(0,drState.activeGroupIdx-1);drRecalcAndRender();
+};
+window.drUpdateCell=(i,k,v)=>{
+ const row=drState.groups[drState.activeGroupIdx].rows[i];if(!row)return;
+ row[k]=v;drRecalcAndRender();
+};
+window.drAddRow=()=>{
+ const rows=drState.groups[drState.activeGroupIdx].rows;
+ const lastT=rows.length?parseFloat(rows[rows.length-1].t):0;
+ rows.push({t:Number.isFinite(lastT)?+(lastT+2).toFixed(2):0,abs:'',df:''});
+ drRecalcAndRender();
+};
+window.drDelRow=i=>{
+ const rows=drState.groups[drState.activeGroupIdx].rows;
+ if(rows.length>1){rows.splice(i,1);drRecalcAndRender();}
+};
+window.drClearActiveRows=()=>{
+ drState.groups[drState.activeGroupIdx].rows=[{t:0,abs:'',df:''}];drRecalcAndRender();
+};
+window.drPasteModal=()=>{
+ const raw=prompt(tr()?'Excel/tablo verisini yapıştırın (Saat[TAB]Absorbans[TAB]DF):':'Paste Excel/tabular data (Time[TAB]Absorbance[TAB]DF):','');
+ if(!raw||!raw.trim())return;
+ const parsed=[];
+ raw.trim().split(/\r?\n/).forEach(line=>{
+  const c=line.split(/\t|;/).map(s=>s.trim());
+  const t=parseFloat(c[0]);if(!Number.isFinite(t))return;
+  parsed.push({t,abs:c[1]||'',df:c[2]||''});
+ });
+ if(parsed.length){drState.groups[drState.activeGroupIdx].rows=parsed;drRecalcAndRender();toast(`${parsed.length} satır eklendi`);}
+};
+
+window.drLoadSample=()=>{
+ drState.blank=0.005;drState.blankOn=true;drState.calMode='direct';
+ drState.m=0.045;drState.b=0.002;drState.r2=0.9994;drState.defDF=1;
+ drState.m0=2.0;drState.m0Unit='mg';drState.vt=50;drState.vs=2;drState.freshBuf=true;drState.clampZero=true;
+ drState.activeGroupIdx=0;drState.fitOverlay='best';
+ drState.groups=[
+  {name:'pH 7.4 (Fizyolojik)',m0Override:'',rows:[
+   {t:0,abs:'0.006, 0.005',df:''},{t:0.5,abs:'0.185, 0.192, 0.188',df:''},{t:1,abs:'0.310, 0.322, 0.315',df:''},
+   {t:2,abs:'0.460, 0.478, 0.468',df:''},{t:4,abs:'0.680, 0.705, 0.690',df:''},{t:8,abs:'0.950, 0.985, 0.965',df:''},
+   {t:12,abs:'1.120, 1.150, 1.135',df:''},{t:24,abs:'1.340, 1.380, 1.360',df:''},{t:48,abs:'1.440, 1.470, 1.455',df:''}
+  ]},
+  {name:'pH 5.5 (Tümör Mikroçevresi)',m0Override:'',rows:[
+   {t:0,abs:'0.006, 0.005',df:''},{t:0.5,abs:'0.290, 0.305, 0.298',df:''},{t:1,abs:'0.495, 0.515, 0.505',df:''},
+   {t:2,abs:'0.740, 0.765, 0.752',df:''},{t:4,abs:'1.050, 1.080, 1.065',df:''},{t:8,abs:'1.310, 1.350, 1.330',df:''},
+   {t:12,abs:'1.450, 1.485, 1.468',df:''},{t:24,abs:'1.560, 1.595, 1.578',df:''},{t:48,abs:'1.610, 1.640, 1.625',df:''}
+  ]}
+ ];
+ syncInputsFromState();drRecalcAndRender();
+ toast(tr()?'Örnek ilaç salınım verisi (pH 7.4 / 5.5) yüklendi':'Loaded sample drug release data (pH 7.4 / 5.5)');
+};
+
+window.drSendToWorkbook=()=>{
+ const allCalc=drState.groups.map(calcGroupSeries);
+ const tSet=new Set();
+ allCalc.forEach(s=>s.sorted.forEach(p=>tSet.add(p.t)));
+ const times=Array.from(tSet).sort((a,b)=>a-b);
+ if(!times.length){toast(tr()?'Aktarılacak veri yok':'No data to export');return;}
+ const cols=[{letter:'A',designation:'X',longName:tr()?'Zaman':'Time',units:tr()?'saat':'h',comments:'Drug Release',data:times}];
+ drState.groups.forEach((gr,gi)=>{
+  const sc=allCalc[gi], map=new Map(sc.sorted.map(p=>[p.t,p]));
+  cols.push({letter:getColLetter(cols.length),designation:'Y',longName:gr.name,units:'%',comments:'Cumulative Release',data:times.map(t=>map.has(t)?+map.get(t).pct.toFixed(2):NaN)});
+  if(sc.sorted.some(p=>p.pctSd>0)){
+   cols.push({letter:getColLetter(cols.length),designation:'yEr',longName:`±SD (${gr.name})`,units:'%',comments:'Replicate SD',data:times.map(t=>map.has(t)?+map.get(t).pctSd.toFixed(2):NaN)});
+  }
+ });
+ const actKin=fitKinetics(allCalc[drState.activeGroupIdx].sorted);
+ const kinRows=actKin.models.map((m,i)=>`<tr><td class="pr-3 py-1 font-semibold">${m.name}${i===actKin.bestIdx?' ★':''}</td><td class="pr-3 font-mono">${m.param}</td><td class="pr-3 font-mono">${Number.isFinite(m.r2)?m.r2.toFixed(4):'—'}</td><td>${m.note}</td></tr>`).join('');
+ const repHtml=`<div class="p-4 rounded-xl border border-sky-200 dark:border-sky-800/60 bg-sky-50/50 dark:bg-sky-950/25 text-xs space-y-2">
+  <div class="font-bold text-sky-700 dark:text-sky-300">💊 İlaç Salınımı Kinetik Özeti (${drState.groups[drState.activeGroupIdx].name})</div>
+  <div>Kalibrasyon: <b>A = ${drState.m}·C + ${drState.b}</b> (R²=${drState.r2}) · M₀ = <b>${drState.m0} ${drState.m0Unit==='mg'?'mg':'µg'}</b> · Vₜ = <b>${drState.vt} mL</b> · Vₛ = <b>${drState.vs} mL</b></div>
+  <table class="w-full text-left border-collapse"><thead><tr class="border-b text-[10px] uppercase opacity-75"><th class="pr-3 py-1">Model</th><th class="pr-3">Parametre</th><th class="pr-3">R²</th><th>Mekanizma</th></tr></thead><tbody>${kinRows}</tbody></table>
+ </div>`;
+ closeDrugRelease();
+ createImageLabBook({
+  name:tr()?'İlaç Salınımı':'DrugRelease_Results',
+  source:'drugrelease',
+  plotType:'linesymbol',
+  title:tr()?'Kümülatif İlaç Salınım Profili':'Cumulative Drug Release Profile',
+  xLabel:tr()?'Zaman (saat)':'Time (h)',
+  yLabel:tr()?'Kümülatif Salınım (%)':'Cumulative Release (%)',
+  yMinManual:0,
+  showErrorBars:true,
+  boxAxes:true,
+  reportHtml:repHtml,
+  columns:cols
+ });
+ toast(tr()?'İlaç salınım verisi yeni Book olarak aktarıldı':'Drug release data sent to new Book');
+};
+
+window.drExportCSV=()=>{
+ const allCalc=drState.groups.map(calcGroupSeries);
+ const lines=['Group,Time_h,Raw_Abs,SD_Abs,DF,Corr_Abs,Conc_ug_mL,Cum_Q_ug,Release_Pct,Release_SD'];
+ drState.groups.forEach((gr,gi)=>{
+  allCalc[gi].rows.forEach((c,ri)=>{
+   lines.push(`"${gr.name}",${gr.rows[ri].t},"${gr.rows[ri].abs}",${c.rep.sd.toFixed(4)},${c.df},${Number.isFinite(c.corrA)?c.corrA.toFixed(4):''},${Number.isFinite(c.c)?c.c.toFixed(3):''},${Number.isFinite(c.q)?c.q.toFixed(2):''},${Number.isFinite(c.pct)?c.pct.toFixed(2):''},${c.pctSd.toFixed(2)}`);
+  });
+ });
+ const blob=new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8;'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='abscissa_drug_release.csv';a.click();
+};
+window.drExportPNG=()=>{
+ const a=document.createElement('a');a.href=$('drChart').toDataURL('image/png');a.download='abscissa_drug_release.png';a.click();
+};
+
+window.syncDrugReleaseTheme=()=>{
+ const el=$('drugRelLab');if(el)el.classList.toggle('dr-light',!document.documentElement.classList.contains('dark'));
+ if(el&&el.classList.contains('on'))drRecalcAndRender();
+};
+window.syncDrugReleaseLang=()=>{
+ const t=tr(), set=(id,v)=>{const el=$(id);if(el)el.textContent=v;};
+ set('hdrDrugRelLbl',t?'İlaç Salınımı':'Drug Release');
+ set('drTitleTxt',t?'İlaç Salınımı':'Drug Release');
+ set('drSampleBtn',t?'🧪 Örnek Veri (pH 7.4 / 5.5)':'🧪 Sample Data (pH 7.4 / 5.5)');
+ set('drLangBtn',t?'EN':'TR');
+ set('drCloseBtn',t?'✕ Kapat':'✕ Close');
+ set('drSecBlank',t?'1. Blank (Kör) Absorbans':'1. Blank Absorbance');
+ set('drLblBlank',t?'Blank Absorbans (A₀):':'Blank Absorbance (A₀):');
+ set('drLblBlankOn',t?'Blank değerini tüm ölçümlerden çıkar':'Subtract blank from all measurements');
+ set('drSecCal',t?'2. Kalibrasyon Doğrusu (y = m·x + b)':'2. Calibration Curve (y = m·x + b)');
+ set('drCalTabDirect',t?'Doğrudan Katsayı':'Direct Coefficients');
+ set('drCalTabStd',t?'Standart Eğri':'Standard Curve');
+ set('drLblSlope',t?'Eğim (m):':'Slope (m):');
+ set('drLblInter',t?'Kesişim (b):':'Intercept (b):');
+ set('drLblDefDF',t?'Varsayılan Seyreltme (DF):':'Default Dilution (DF):');
+ set('drAddStdBtn',t?'+ Standart Ekle':'+ Add Standard');
+ set('drSecEnv',t?'3. Salınım Ortamı Parametreleri':'3. Release Medium Parameters');
+ set('drLblM0',t?'Başlangıç İlaç (M₀):':'Initial Drug (M₀):');
+ set('drLblVt',t?'Ortam Hacmi (Vₜ, mL):':'Medium Volume (Vₜ, mL):');
+ set('drLblVs',t?'Örnek Hacmi (Vₛ, mL):':'Sample Volume (Vₛ, mL):');
+ set('drLblFresh',t?'Örnek sonrası taze tampon eklendi (Kümülatif)':'Fresh buffer added after sampling (Cumulative)');
+ set('drLblClamp',t?"Negatif konsantrasyonları 0'a sabitle":'Clamp negative concentrations to 0');
+ set('drSecTable',t?'Zaman – Absorbans Veri Tablosu':'Time – Absorbance Data Table');
+ set('drAddRowBtn',t?'+ Saat Ekle':'+ Add Time');
+ set('drPasteBtn',t?'📋 Panodan Yapıştır':'📋 Paste Excel');
+ set('drAddGrpBtn',t?'+ Grup':'+ Group');
+ set('drLblGrpM0',t?'Grup M₀ (boş = genel):':'Group M₀ (blank = global):');
+ set('drRepHint',t?'Replikat için virgül kullanın: 0.24, 0.25, 0.23':'Use commas for replicates: 0.24, 0.25, 0.23');
+ set('drThT',t?'Saat (t)':'Time (h)');
+ set('drThAbs',t?'Absorbans (AU)':'Absorbance (AU)');
+ set('drThCorr',t?'Düz. A':'Corr. A');
+ set('drThRel',t?'Salınım (%)':'Release (%)');
+ set('drSecChart',t?'Canlı Salınım Grafiği':'Live Release Profile');
+ set('drKpiMaxL',t?'Maks. Salınım':'Max Release');
+ set('drKpiBurstL',t?'Burst (≤1 saat)':'Burst (≤1 h)');
+ set('drSecKin',t?'Salınım Kinetiği Modelleri (Aktif Grup)':'Release Kinetics Models (Active Group)');
+ set('drThMod',t?'Model':'Model');
+ set('drThParam',t?'Parametre':'Parameter');
+ set('drThNote',t?'Durum / Mekanizma':'Status / Mechanism');
+ set('drSendWbBtn',t?'📊 Ana Grafiğe & Tabloya Aktar':'📊 Send to Workbook & Graph');
+ set('drCsvBtn',t?'📄 CSV İndir':'📄 Download CSV');
+ set('drPngBtn',t?'💾 PNG Kaydet':'💾 Save PNG');
+ if($('drugRelLab').classList.contains('on'))drRecalcAndRender();
+};
+
+window.openDrugRelease=()=>{
+ drLoad();
+ $('drugRelLab').classList.add('on');
+ syncDrugReleaseTheme();syncDrugReleaseLang();
+ syncInputsFromState();drRecalcAndRender();
+};
+window.closeDrugRelease=()=>{$('drugRelLab').classList.remove('on');};
+
+document.addEventListener('keydown',e=>{
+ if($('drugRelLab').classList.contains('on')&&e.key==='Escape')closeDrugRelease();
+});
+})();
+</script>
 
 </body>
 </html>
