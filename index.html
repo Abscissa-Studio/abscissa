@@ -1844,6 +1844,24 @@
               </div>
             </div>
 
+            <!-- Card 5: İlaç Salınımı (Drug Release Kinetics) -->
+            <div class="wlc-choice stu">
+              <div>
+                <div class="wlc-badge-ico sky">
+                  <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.5 20.5L3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 0 1-7 7z"/><path d="M8.5 8.5l7 7"/></svg>
+                </div>
+                <h3 id="wlcDrugTitle">İlaç Salınımı</h3>
+                <p id="wlcDrugDesc">UV-Vis kalibrasyon doğrusu, blank düzeltme, kümülatif salınım (%) ve Zero-Order, First-Order, Higuchi, Korsmeyer-Peppas kinetik analizleri.</p>
+              </div>
+              <div>
+                <button type="button" onclick="welcomeOpenDrugRelease()" id="wlcDrugBtn" class="wlc-cta sky">İlaç Salınımını Aç →</button>
+                <div class="wlc-sublinks">
+                  <button type="button" onclick="welcomeOpenDrugRelease()" id="wlcDrugPill1" class="wlc-pill">Kalibrasyon (y=mx+b)</button>
+                  <button type="button" onclick="welcomeOpenDrugRelease()" id="wlcDrugPill2" class="wlc-pill">Kinetik Modeller</button>
+                </div>
+              </div>
+            </div>
+
             <!-- Card 5: Resume Last Session -->
             <div id="wlcResumeCard" class="wlc-choice res">
               <div>
@@ -7328,6 +7346,13 @@ function syncWelcomeLanguage() {
     ? 'Temas açısı (Contact Angle), ölçek kalibrasyonu, yoğunluk profili, LUT, filtreler, Western Blot dansitometrisi ve parçacık/hücre sayımı.'
     : 'Contact angle (θ), scale calibration, line intensity profile, LUTs, filters, Western Blot densitometry & particle/cell counting.');
   set('wlcIlabBtn', tr ? 'Görsel Analizi Aç →' : 'Open Image Analysis →');
+  set('wlcDrugTitle', tr ? 'İlaç Salınımı' : 'Drug Release');
+  set('wlcDrugDesc', tr
+    ? 'UV-Vis kalibrasyon doğrusu, blank düzeltme, kümülatif salınım (%) ve Zero-Order, First-Order, Higuchi, Korsmeyer-Peppas kinetik analizleri.'
+    : 'UV-Vis calibration curve, blank subtraction, cumulative release (%) & Zero-Order, First-Order, Higuchi, Korsmeyer-Peppas kinetics.');
+  set('wlcDrugBtn', tr ? 'İlaç Salınımını Aç →' : 'Open Drug Release →');
+  set('wlcDrugPill1', tr ? 'Kalibrasyon (y=mx+b)' : 'Calibration (y=mx+b)');
+  set('wlcDrugPill2', tr ? 'Kinetik Modeller' : 'Kinetic Models');
   set('hdrImgLabLbl', tr ? 'Görsel Analiz' : 'Image Analysis');
   if (typeof syncImageLabLang === 'function') syncImageLabLang();
   if (typeof syncDrugReleaseLang === 'function') syncDrugReleaseLang();
@@ -13255,6 +13280,13 @@ header nav button[onclick="openStudio('schema')"]:hover{background:rgba(37,99,23
 #drugRelLab.dr-light .dr-pct{color:#047857}
 #drugRelLab.dr-light .dr-kpi b{color:#0f172a}
 #drugRelLab.dr-light #drChart{background:#fff;border-color:#cbd5e1}
+#drugRelLab #drChart{cursor:zoom-in}
+#drChartModal{position:fixed;inset:0;z-index:210;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,.76);backdrop-filter:blur(4px);padding:18px}
+#drChartModal.on{display:flex}
+#drChartModal .dr-mcard{width:min(1120px,96vw);max-height:92vh;overflow:auto;background:#111722;color:#e2e8f0;border:1px solid #263248;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#drugRelLab.dr-light #drChartModal .dr-mcard{background:#ffffff;color:#0f172a;border-color:#cbd5e1}
+#drChartModal #drChartBig{width:100%;height:auto;max-height:52vh;display:block;border-radius:10px;border:1px solid #252e40;background:#0f141e}
+#drugRelLab.dr-light #drChartModal #drChartBig{background:#fff;border-color:#cbd5e1}
 #drugRelLab.dr-light .dr-warn{background:#fef3c7;border-color:#f59e0b;color:#92400e}
 </style>
 
@@ -13264,7 +13296,6 @@ header nav button[onclick="openStudio('schema')"]:hover{background:rgba(37,99,23
       <svg width="16" height="16" fill="none" stroke="#38bdf8" stroke-width="2" viewBox="0 0 24 24"><path d="M10.5 20.5L3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 0 1-7 7z"/><path d="M8.5 8.5l7 7"/></svg>
       <span>Abscissa</span><span style="opacity:.4">|</span><span id="drTitleTxt" class="dr-sub">İlaç Salınımı</span>
     </div>
-    <button type="button" class="teal" id="drSampleBtn" onclick="drLoadSample()">🧪 Örnek Veri (pH 7.4 / 5.5)</button>
     <span style="flex:1"></span>
     <button type="button" id="drLangBtn" onclick="toggleLanguage()">EN</button>
     <button type="button" onclick="toggleTheme();syncDrugReleaseTheme()" title="Tema">◐</button>
@@ -13291,6 +13322,7 @@ header nav button[onclick="openStudio('schema')"]:hover{background:rgba(37,99,23
           <button type="button" id="drCalTabStd" onclick="drSetCalMode('std')">Standart Eğri</button>
         </div>
         <div id="drCalDirectPane" style="display:flex;flex-direction:column;gap:6px">
+          <div class="dr-row"><label><span id="drLblFormula">Formül (y = mx + b):</span><input type="text" id="drCalFormula" placeholder="y = 0.045x + 0.002" style="width:155px;font-family:'JetBrains Mono',monospace;font-size:11px" oninput="drOnFormulaInput(this.value)"></label></div>
           <div class="dr-row"><label><span id="drLblSlope">Eğim (m):</span><input type="number" id="drSlope" value="0.0450" step="0.0001" oninput="drOnParamChange()"></label></div>
           <div class="dr-row"><label><span id="drLblInter">Kesişim (b):</span><input type="number" id="drIntercept" value="0.0020" step="0.0001" oninput="drOnParamChange()"></label></div>
           <div class="dr-row"><label><span>R²:</span><input type="number" id="drCalR2" value="0.9994" step="0.0001" oninput="drOnParamChange()"></label></div>
@@ -13380,7 +13412,7 @@ header nav button[onclick="openStudio('schema')"]:hover{background:rgba(37,99,23
             <option value="kp">Fit: Korsmeyer-Peppas</option>
           </select>
         </h4>
-        <canvas id="drChart" width="760" height="460"></canvas>
+        <canvas id="drChart" width="760" height="460" onclick="drOpenChartModal()" title="Büyütmek için tıklayın"></canvas>
       </div>
 
       <div class="dr-kpis">
@@ -13405,6 +13437,37 @@ header nav button[onclick="openStudio('schema')"]:hover{background:rgba(37,99,23
         <div class="dr-row">
           <button type="button" id="drCsvBtn" onclick="drExportCSV()" style="flex:1">📄 CSV İndir</button>
           <button type="button" id="drPngBtn" onclick="drExportPNG()" style="flex:1">💾 PNG Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enlarged Chart + Info Modal -->
+  <div id="drChartModal" onclick="if(event.target===this)drCloseChartModal()">
+    <div class="dr-mcard">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <span id="drModalTitle" style="font-weight:700;font-size:14px">Canlı Salınım Grafiği</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <select id="drModalFitOverlay" onchange="document.getElementById('drFitOverlay').value=this.value;drOnParamChange()" style="font-size:11.5px;padding:3px 8px">
+            <option value="best">Fit: En İyi Uyum</option>
+            <option value="none">Fit: Yok</option>
+            <option value="zero">Fit: Zero-Order</option>
+            <option value="first">Fit: First-Order</option>
+            <option value="higuchi">Fit: Higuchi</option>
+            <option value="kp">Fit: Korsmeyer-Peppas</option>
+          </select>
+          <button type="button" id="drModalCloseBtn" onclick="drCloseChartModal()">✕ Kapat</button>
+        </div>
+      </div>
+      <canvas id="drChartBig" width="1280" height="620"></canvas>
+      <div id="drModalKpis" class="dr-kpis"></div>
+      <div class="dr-sec" style="margin:0">
+        <h4 id="drModalKinTitle">Salınım Kinetiği Modelleri (Aktif Grup)</h4>
+        <div style="overflow-x:auto">
+          <table>
+            <thead id="drModalKinHead"></thead>
+            <tbody id="drModalKinBody"></tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -13564,8 +13627,8 @@ function fitKinetics(pts){
  return{models,bestIdx};
 }
 
-function drawDrChart(allCalc,kin){
- const cv=$('drChart');if(!cv)return;
+function drawDrChart(allCalc,kin,targetCv){
+ const cv=targetCv||$('drChart');if(!cv)return;
  const g=cv.getContext('2d'),W=cv.width,H=cv.height;
  const light=$('drugRelLab').classList.contains('dr-light');
  g.clearRect(0,0,W,H);
@@ -13698,7 +13761,59 @@ window.drRecalcAndRender=()=>{
  }).join('');
 
  drawDrChart(allCalc,kin);
+ if($('drChartModal')&&$('drChartModal').classList.contains('on')){
+  drawDrChart(allCalc,kin,$('drChartBig'));
+  syncDrChartModalInfo();
+ }
  drSave();
+};
+
+function syncDrChartModalInfo(){
+ const kpis=document.querySelector('#drugRelLab .dr-main .dr-kpis');
+ if(kpis&&$('drModalKpis'))$('drModalKpis').innerHTML=kpis.innerHTML;
+ const srcHead=$('drKinBody')?.previousElementSibling;
+ if(srcHead&&$('drModalKinHead'))$('drModalKinHead').innerHTML=srcHead.innerHTML;
+ if($('drKinBody')&&$('drModalKinBody'))$('drModalKinBody').innerHTML=$('drKinBody').innerHTML;
+ if($('drSecChart')&&$('drModalTitle'))$('drModalTitle').textContent=$('drSecChart').textContent;
+ if($('drSecKin')&&$('drModalKinTitle'))$('drModalKinTitle').textContent=$('drSecKin').textContent;
+ if($('drModalFitOverlay')&&$('drFitOverlay'))$('drModalFitOverlay').value=$('drFitOverlay').value;
+ if($('drModalCloseBtn'))$('drModalCloseBtn').textContent=tr()?'✕ Kapat':'✕ Close';
+}
+window.drOpenChartModal=()=>{
+ const m=$('drChartModal');if(!m)return;
+ m.classList.add('on');
+ drRecalcAndRender();
+};
+window.drCloseChartModal=()=>{
+ const m=$('drChartModal');if(m)m.classList.remove('on');
+};
+
+function formatCalFormula(m,b){
+ const mStr=Number.isFinite(m)?String(m):'0';
+ const bNum=Number.isFinite(b)?b:0;
+ const sign=bNum<0?' - ':' + ';
+ return `y = ${mStr}x${sign}${Math.abs(bNum)}`;
+}
+
+window.drOnFormulaInput=(raw)=>{
+ const s=String(raw||'').replace(/,/g,'.').replace(/\s+/g,'').replace(/^[yYaA]=/,'').replace(/[·*]/g,'');
+ if(!s)return;
+ const mMatch=s.match(/([+-]?(?:\d+\.?\d*|\.\d+)?)?[xXcC]/);
+ if(!mMatch)return;
+ const coefStr=mMatch[1];
+ const m=(coefStr===''||coefStr==='+'||coefStr===undefined)?1:(coefStr==='-'?-1:parseFloat(coefStr));
+ if(!Number.isFinite(m)||m===0)return;
+ const rest=s.replace(mMatch[0],'');
+ let b=0;
+ if(rest!==''){
+  const parsedB=parseFloat(rest);
+  if(!Number.isFinite(parsedB))return;
+  b=parsedB;
+ }
+ drState.m=m;drState.b=b;
+ $('drSlope').value=m;
+ $('drIntercept').value=b;
+ drRecalcAndRender();
 };
 
 function syncInputsFromState(){
@@ -13706,6 +13821,7 @@ function syncInputsFromState(){
  $('drBlankOn').checked=!!drState.blankOn;
  $('drSlope').value=drState.m;
  $('drIntercept').value=drState.b;
+ if($('drCalFormula')&&document.activeElement!==$('drCalFormula'))$('drCalFormula').value=formatCalFormula(drState.m,drState.b);
  $('drCalR2').value=drState.r2;
  $('drDefDF').value=drState.defDF;
  $('drM0').value=drState.m0;
@@ -13732,6 +13848,7 @@ window.drOnParamChange=()=>{
  drState.blankOn=$('drBlankOn').checked;
  drState.m=parseFloat($('drSlope').value)||1;
  drState.b=parseFloat($('drIntercept').value)||0;
+ if($('drCalFormula')&&document.activeElement!==$('drCalFormula'))$('drCalFormula').value=formatCalFormula(drState.m,drState.b);
  drState.r2=parseFloat($('drCalR2').value)||0;
  drState.defDF=parseFloat($('drDefDF').value)||1;
  drState.m0=parseFloat($('drM0').value)||1;
@@ -13876,7 +13993,6 @@ window.syncDrugReleaseLang=()=>{
  const t=tr(), set=(id,v)=>{const el=$(id);if(el)el.textContent=v;};
  set('hdrDrugRelLbl',t?'İlaç Salınımı':'Drug Release');
  set('drTitleTxt',t?'İlaç Salınımı':'Drug Release');
- set('drSampleBtn',t?'🧪 Örnek Veri (pH 7.4 / 5.5)':'🧪 Sample Data (pH 7.4 / 5.5)');
  set('drLangBtn',t?'EN':'TR');
  set('drCloseBtn',t?'✕ Kapat':'✕ Close');
  set('drSecBlank',t?'1. Blank (Kör) Absorbans':'1. Blank Absorbance');
@@ -13885,6 +14001,7 @@ window.syncDrugReleaseLang=()=>{
  set('drSecCal',t?'2. Kalibrasyon Doğrusu (y = m·x + b)':'2. Calibration Curve (y = m·x + b)');
  set('drCalTabDirect',t?'Doğrudan Katsayı':'Direct Coefficients');
  set('drCalTabStd',t?'Standart Eğri':'Standard Curve');
+ set('drLblFormula',t?'Formül (y = mx + b):':'Formula (y = mx + b):');
  set('drLblSlope',t?'Eğim (m):':'Slope (m):');
  set('drLblInter',t?'Kesişim (b):':'Intercept (b):');
  set('drLblDefDF',t?'Varsayılan Seyreltme (DF):':'Default Dilution (DF):');
@@ -13924,9 +14041,14 @@ window.openDrugRelease=()=>{
  syncDrugReleaseTheme();syncDrugReleaseLang();
  syncInputsFromState();drRecalcAndRender();
 };
+window.welcomeOpenDrugRelease=()=>{
+ if(typeof closeWelcomeOverlay==='function')closeWelcomeOverlay(true);
+ openDrugRelease();
+};
 window.closeDrugRelease=()=>{$('drugRelLab').classList.remove('on');};
 
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('drChartModal')&&$('drChartModal').classList.contains('on')){drCloseChartModal();return;}
  if($('drugRelLab').classList.contains('on')&&e.key==='Escape')closeDrugRelease();
 });
 })();
